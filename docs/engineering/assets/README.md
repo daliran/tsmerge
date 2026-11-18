@@ -24,6 +24,8 @@ Diagrams elsewhere:
 - [repository-map](../../assets/repository-map.mmd) in `docs/assets/` (shown in [docs/README.md](../../README.md#contents) and [overview.md](../overview.md))
 - [expert-review](../../../.claude/assets/expert-review.mmd) in `.claude/assets/` (shown in [.claude/README.md](../../../.claude/README.md#the-expert-review-in-short))
 - [docs-consolidate](../../../.claude/assets/docs-consolidate.mmd) in `.claude/assets/` (shown in [.claude/README.md](../../../.claude/README.md#the-docs-consolidation-in-short))
+- [method-runs](../../research/knowledge/evaluation/assets/method-runs.mmd) in `docs/research/knowledge/evaluation/assets/` (shown in [comparing-results.md](../../research/knowledge/evaluation/comparing-results.md#what-a-method-is))
+- [evaluation-map](../../research/knowledge/evaluation/assets/evaluation-map.mmd) in `docs/research/knowledge/evaluation/assets/` (shown in [overview.md](../../research/knowledge/evaluation/overview.md#the-map))
 
 ## How a diagram is stored
 

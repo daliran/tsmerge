@@ -1,0 +1,30 @@
+%% A method is a recipe; each run of it, with its own seed, gives a trained model and a score.
+%% Two methods differing in one ingredient, three runs each, compared at the end.
+%% Shown in docs/research/knowledge/evaluation/comparing-results.md.
+flowchart LR
+  subgraph B ["Method B: the same recipe, one ingredient changed"]
+    direction TB
+    Bd["training data"]
+    Ba["architecture"]
+    Bh["hyperparameters"]
+    Bt["training procedure Y"]
+  end
+  subgraph A ["Method A: a recipe"]
+    direction TB
+    Ad["training data"]
+    Aa["architecture"]
+    Ah["hyperparameters"]
+    At["training procedure X"]
+  end
+
+  A -->|"run, seed 1"| A1["trained model A1<br/>score 0.81"]
+  A -->|"run, seed 2"| A2["trained model A2<br/>score 0.78"]
+  A -->|"run, seed 3"| A3["trained model A3<br/>score 0.80"]
+  B -->|"run, seed 1"| B1["trained model B1<br/>score 0.80"]
+  B -->|"run, seed 2"| B2["trained model B2<br/>score 0.76"]
+  B -->|"run, seed 3"| B3["trained model B3<br/>score 0.79"]
+
+  A1 & A2 & A3 & B1 & B2 & B3 --> C["Is A better than B?<br/>Is the gap between the methods<br/>larger than the spread between seeds?"]
+
+  classDef changed fill:#ffe0b2,stroke:#e65100
+  class At,Bt changed

@@ -1,6 +1,6 @@
 # Regression errors
 
-**In one sentence:** when a model predicts numbers, its errors are summarized by their average size: the mean absolute error, the mean squared error and its square root.
+**In one sentence:** when a model predicts numbers, its errors are summarized by their average size (the mean absolute error, the mean squared error and its square root), by errors without units when series on different scales are compared, or by the share of variation the model explains (R²).
 
 - **Builds on:** nothing: a starting point.
 - **Used by:**
@@ -25,6 +25,14 @@ The errors are summarized by:
 
 FPP3 defines MAE and RMSE ([FPP3, 5.8][fpp-accuracy]); MSE is RMSE before the square root, and its units are the square of the data's ([Mean squared error][mse]).
 
+### MAE or RMSE
+
+- **MAE** is "easy to both understand and compute": an MAE of 2 means the predictions are off by 2 units on average ([FPP3, 5.8][fpp-accuracy]).
+- **RMSE** (and MSE) weigh large errors more: one error of 10 counts as much as a hundred errors of 1.
+- They reward different predictions: minimizing the MAE "will lead to forecasts of the median, while minimising the RMSE will lead to forecasts of the mean" ([FPP3, 5.8][fpp-accuracy]).
+
+So MAE suits a reader who wants a typical error in plain units; RMSE or MSE suit cases where large misses are much worse than small ones.
+
 ## Scale dependence
 
 All three are **scale-dependent**: they are computed from the errors alone, which are on the scale of the data.
@@ -32,20 +40,91 @@ All three are **scale-dependent**: they are computed from the errors alone, whic
 FPP3 says this of measures based only on $e_t$, naming MAE and RMSE: they "cannot be used to make comparisons between series that involve different units" ([FPP3, 5.8][fpp-accuracy]).
 The same holds for MSE, which is built from the same errors.
 
-So errors are comparable across series only when they are on a common scale.
+An MAE of 2 is small for a series in the thousands and large for one between 0 and 1. And an error in degrees can't be compared with one in euros.
+
 One way to get a common scale is to compute the errors on normalized data ([normalization](../time-series/data-preparation/normalization.md)).
 The numbers then depend on the scaling used, and are comparable only with results that use the same one.
+
+## Scale-free errors
+
+The other way is to make the errors themselves unit-free, by dividing them by something on the same scale ([FPP3, 5.8][fpp-accuracy]).
+
+### Percentage errors
+
+Divide each error by the true value: $p_t = 100\, e_t / y_t$. The usual summary is the **MAPE** (mean absolute percentage error), the average of $\lvert p_t \rvert$ ([FPP3, 5.8][fpp-accuracy]). It reads simply: a MAPE of 5 means the predictions are off by 5% on average.
+
+It is easy to read, but has three problems ([FPP3, 5.8][fpp-accuracy]):
+
+- **true values at or near zero:** the MAPE becomes infinite, undefined, or extreme;
+- **it needs a meaningful zero:** a percentage error on temperatures in Celsius makes no sense, since 0 °C is an arbitrary point;
+- **it is not symmetric:** it puts "a heavier penalty on negative errors than on positive errors", i.e. on predictions that are too high.
+
+A "symmetric" version, the **sMAPE**, is still widely used, but it is unstable near zero and can be negative; FPP3 cites a recommendation that it not be used ([FPP3, 5.8][fpp-accuracy]).
+
+### Scaled errors
+
+Divide each error by the error of a simple baseline: the average error, on the training data, of the **naive forecast** that predicts each value as the previous one ([FPP3, 5.8][fpp-accuracy]). The **MASE** (mean absolute scaled error) is the average of these scaled errors:
+
+- **below 1:** the model does better than the naive forecast;
+- **above 1:** it does worse.
+
+For seasonal data, the baseline repeats the value from one season before ([FPP3, 5.8][fpp-accuracy]).
+
+The MASE has none of the MAPE's problems with zeros, and answers a practical question: does the model beat the simplest possible forecast?
+
+## Coefficient of determination
+
+**R²**, the **coefficient of determination**, compares the model's errors with those of the simplest constant prediction, the average of the true values $\bar{y}$ ([scikit-learn, model evaluation][sk-r2]):
+
+$$R^2 = 1 - \frac{\sum_i (y_i - \hat{y}_i)^2}{\sum_i (y_i - \bar{y})^2}$$
+
+It is the share of the variation in the data that the model accounts for ([FPP3, 7.2][fpp-r2]):
+
+- **1:** perfect predictions;
+- **0:** no better than always predicting the average;
+- **below 0:** worse than that, which can happen on new data ([scikit-learn, `r2_score`][sk-r2-fn]).
+
+The numerator is the MSE times the number of items, the denominator the variance of the true values times the same number. So on a given set of data, R² is the MSE rescaled by the data's variance: a lower MSE always means a higher R².
+
+**Why it's rarely used to judge predictions.** R² is used "frequently, though often incorrectly, in forecasting" ([FPP3, 7.2][fpp-r2]):
+
+- measured on the training data, it "measures how well the model fits the historical data, but not how well the model will forecast future data" ([FPP3, 7.5][fpp-select]);
+- on the training data it never goes down when an input is added, even an irrelevant one, which leads to overfitting ([FPP3, 7.2][fpp-r2]; [FPP3, 7.5][fpp-select]);
+- there is no general rule for what a good value is: it depends on the data ([FPP3, 7.2][fpp-r2]).
+
+"Validating a model's forecasting performance on the test data is much better than measuring the R² value on the training data" ([FPP3, 7.2][fpp-r2]).
+
+## Which one to choose
+
+| Goal | Measure |
+|---|---|
+| A typical error, in the data's units, easy to explain | MAE |
+| Large errors much worse than small ones | RMSE or MSE |
+| Compare series with different units or scales | MASE (or MAPE, if no true value is near zero and the zero is meaningful) |
+| Know whether the model beats the simplest forecast | MASE |
+| Say how much of the variation is explained | R², on test data only |
+
+Whatever the measure, compute it on data the model has never seen.
 
 ## Key points
 
 - **MAE** averages $\lvert e_t \rvert$, in the units of the data; **MSE** averages $e_t^2$, in squared units, and punishes large errors more; **RMSE** is its square root, back in the data's units.
 - All three are **scale-dependent**: compare only results in the same units and the same scaling.
+- **Scale-free errors** remove the units: **MAPE** divides by the true value (breaks near zero), **MASE** by the error of the naive forecast (below 1 means better than naive).
+- **R²** is the share of variation explained: 1 is perfect, 0 is no better than the average. On training data it says little about predictions.
 - Measure them on data the model has never seen.
 
 ## Sources
 
-- Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed., [Section 5.8, Evaluating point forecast accuracy][fpp-accuracy]: forecast errors, MAE, RMSE, scale dependence. Read on 2026-11-09.
+- Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed., [Section 5.8, Evaluating point forecast accuracy][fpp-accuracy]: forecast errors, MAE, RMSE, scale dependence, percentage errors (MAPE, sMAPE), scaled errors (MASE). Read on 2026-11-09 and 2026-11-18.
+- Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed., [Section 7.2, Least squares estimation][fpp-r2]: R² as the share of variation explained, and its use in forecasting. Read on 2026-11-18.
+- Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed., [Section 7.5, Selecting predictors][fpp-select]: R² is not a good measure of predictive ability. Read on 2026-11-18.
+- scikit-learn 1.9 documentation, [model evaluation, R² score][sk-r2] and [`r2_score`][sk-r2-fn]: the R² formula, and negative values. Read on 2026-11-18.
 - [Mean squared error (Wikipedia)][mse]: the units of MSE and RMSE. Read on 2026-11-09.
 
-[fpp-accuracy]: https://otexts.com/fpp3/toolbox.html#sec-accuracy
+[fpp-accuracy]: https://otexts.com/fpp3/accuracy.html
+[fpp-r2]: https://otexts.com/fpp3/least-squares.html
+[fpp-select]: https://otexts.com/fpp3/selecting-predictors.html
+[sk-r2]: https://scikit-learn.org/stable/modules/model_evaluation.html#r2-score
+[sk-r2-fn]: https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html
 [mse]: https://en.wikipedia.org/wiki/Mean_squared_error

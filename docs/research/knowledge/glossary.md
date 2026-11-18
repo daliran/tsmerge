@@ -70,19 +70,33 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Accuracy:** the share of all calls, positive and negative, that were right: $(tp+tn)/(tp+tn+fp+fn)$ ([precision, recall and F1](evaluation/precision-recall-f1.md#accuracy)).
 - **AUPRC (area under the precision-recall curve):** the area under the precision-recall curve; random guessing scores the share of positives ([AUPRC](evaluation/auprc.md)).
 - **AUROC (area under the receiver operating characteristic curve):** the chance that a random positive scores above a random negative; 0.5 is random guessing ([AUROC](evaluation/auroc.md)).
-- **Average precision (AP):** the usual way to compute AUPRC: each precision weighted by the recall it adds ([AUPRC](evaluation/auprc.md#computing-the-area)).
+- **Average precision (AP):** the usual way to compute AUPRC: each precision weighted by the recall it adds ([AUPRC](evaluation/auprc.md#a-small-example)).
+- **Call:** a model's yes-or-no answer for one item: "positive" or "negative"; it can be right or wrong ([precision, recall and F1](evaluation/precision-recall-f1.md#positives-negatives-and-calls)).
+- **Coefficient of determination (R²):** the share of the variation in the data a model explains: 1 is perfect, 0 no better than predicting the average; judge it on test data only ([regression errors](evaluation/regression-errors.md#coefficient-of-determination)).
+- **Coefficient of variation:** the standard deviation divided by the mean; a spread without units ([comparing results](evaluation/comparing-results.md#mean-and-spread)).
 - **F1:** the harmonic mean of precision and recall ([precision, recall and F1](evaluation/precision-recall-f1.md)).
-- **False positive rate:** of the real negatives, the share wrongly called positive: $fp/(fp+tn)$ ([AUROC](evaluation/auroc.md#why-a-curve)).
+- **False positive rate:** of the real negatives, the share wrongly called positive: $fp/(fp+tn)$ ([AUROC](evaluation/auroc.md#the-curve-behind-the-name)).
 - **Forecast error:** the difference between an observed value and its forecast ([regression errors](evaluation/regression-errors.md)).
 - **MAE (mean absolute error):** the average absolute forecast error, in the units of the data ([regression errors](evaluation/regression-errors.md)).
+- **MAPE (mean absolute percentage error):** the average error as a percentage of the true value; breaks when true values are near zero ([regression errors](evaluation/regression-errors.md#percentage-errors)).
+- **MASE (mean absolute scaled error):** the average error divided by the error of the naive forecast on the training data; below 1 beats it ([regression errors](evaluation/regression-errors.md#scaled-errors)).
+- **Method:** a recipe for producing a model (training data, architecture, hyperparameters, training procedure); each run of it gives one trained model ([comparing results](evaluation/comparing-results.md#what-a-method-is)).
 - **MSE (mean squared error):** the average squared error, in squared units; it punishes large errors more ([regression errors](evaluation/regression-errors.md)).
+- **Naive forecast:** predicting each value as the previous one (or, for seasonal data, the one a season before) ([regression errors](evaluation/regression-errors.md#scaled-errors)).
+- **Pairing:** running two methods with the same seeds and data splits, and comparing them run by run ([comparing results](evaluation/comparing-results.md#how-to-compare-step-by-step)).
+- **Positive, negative:** the names of the two answers to a yes-or-no question: positive means "yes, this is what we are looking for" (e.g. an anomaly), negative means "no"; they say nothing about good or bad ([precision, recall and F1](evaluation/precision-recall-f1.md#positives-negatives-and-calls)).
+- **Precision-recall curve:** precision against recall, one point per threshold ([AUPRC](evaluation/auprc.md#the-idea)).
 - **Precision:** of the items called positive, the share that really are: $tp/(tp+fp)$ ([precision, recall and F1](evaluation/precision-recall-f1.md)).
-- **Precision-recall curve:** precision against recall, one point per threshold ([AUPRC](evaluation/auprc.md#the-precision-recall-curve)).
 - **Recall:** of the real positives, the share that were found: $tp/(tp+fn)$ ([precision, recall and F1](evaluation/precision-recall-f1.md)).
 - **RMSE (root mean squared error):** the square root of MSE, back in the units of the data ([regression errors](evaluation/regression-errors.md)).
-- **ROC (receiver operating characteristic) curve:** the true positive rate against the false positive rate, one point per threshold ([AUROC](evaluation/auroc.md#building-the-curve)).
+- **ROC (receiver operating characteristic) curve:** the true positive rate against the false positive rate, one point per threshold ([AUROC](evaluation/auroc.md#the-curve-behind-the-name)).
+- **Run:** one execution of a method, with its own seed, giving one trained model and one score ([comparing results](evaluation/comparing-results.md#what-a-method-is)).
+- **Scale-free error:** an error without units, so comparable across series: a percentage error or a scaled error ([regression errors](evaluation/regression-errors.md#scale-free-errors)).
+- **Seed:** the number that starts a random number generator; fixing it makes a run repeatable ([comparing results](evaluation/comparing-results.md#what-a-method-is)).
+- **sMAPE (symmetric mean absolute percentage error):** a variant of MAPE, still widely used but unstable near zero and not recommended ([regression errors](evaluation/regression-errors.md#percentage-errors)).
+- **Standard error of the mean:** the standard deviation divided by the square root of the number of runs: how precisely the mean is known ([comparing results](evaluation/comparing-results.md#mean-and-spread)).
 - **Threshold:** the value that turns a score into a yes-or-no call ([precision, recall and F1](evaluation/precision-recall-f1.md#the-threshold)).
-- **True positive rate:** another name for recall, used on the ROC curve ([AUROC](evaluation/auroc.md#why-a-curve)).
+- **True positive rate:** another name for recall, used on the ROC curve ([AUROC](evaluation/auroc.md#the-curve-behind-the-name)).
 
 ## Anomaly detection
 
@@ -91,6 +105,17 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Collective anomaly:** a group of items abnormal as a whole, though each looks normal alone ([kinds of anomalies](anomaly-detection/kinds-of-anomalies.md)).
 - **Contextual anomaly:** an item normal in general, but not in its context, such as the time or the place ([kinds of anomalies](anomaly-detection/kinds-of-anomalies.md)).
 - **Point anomaly:** a single item far from all the others ([kinds of anomalies](anomaly-detection/kinds-of-anomalies.md)).
+
+## Drift
+
+- **Concept drift:** a change over time of the rule linking inputs to outcomes, $P(y \mid x)$; some authors use it for any change of the data's distribution over time ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
+- **Covariate shift:** the inputs change, the rule linking them to outcomes doesn't ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
+- **Distribution shift:** the data a model meets come from a different distribution than the data it learned from ([distribution shift](drift/distribution-shift.md)).
+- **Drift detection:** noticing that data have changed, by watching a model's error or comparing recent with older data ([drift detection](drift/drift-detection.md)).
+- **Gradual, incremental, recurring, sudden drift:** the shapes a change takes over time ([kinds of drift](drift/kinds-of-drift.md)).
+- **In-distribution (ID), out-of-distribution (OOD):** data from the training distribution, or from a different one ([distribution shift](drift/distribution-shift.md#in-anomaly-detection)).
+- **Label shift:** how often each outcome occurs changes, what each outcome looks like doesn't ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
+- **Severity (of a drift):** how far apart the old and the new distribution are ([kinds of drift](drift/kinds-of-drift.md#why-the-shape-matters)).
 
 ## Learning
 

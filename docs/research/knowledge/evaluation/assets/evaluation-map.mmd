@@ -1,0 +1,25 @@
+%% The map of the evaluation measures: what the model outputs decides the family, the goal decides the measure.
+%% Shown in docs/research/knowledge/evaluation/overview.md.
+flowchart LR
+  Q{"What does the<br/>model output?"}
+
+  Q -->|"a call: a class,<br/>e.g. yes or no"| C{"Are the classes<br/>about equally common?"}
+  C -->|yes| ACC["accuracy"]
+  C -->|"no: the positives are rare"| PRF["precision, recall, F1"]
+
+  Q -->|"a score for a<br/>yes-or-no question"| S{"Are the positives rare?"}
+  S -->|no| AUROC["AUROC"]
+  S -->|yes| AUPRC["AUPRC, with AUROC"]
+  AUROC & AUPRC -.->|"in time series, anomalies<br/>lasting several steps"| TSA["point adjustment, VUS"]
+
+  Q -->|"a number"| N{"What should the<br/>error show?"}
+  N -->|"a typical error,<br/>in the data's units"| MAE["MAE"]
+  N -->|"large errors<br/>count more"| RMSE["MSE, RMSE"]
+  N -->|"compare series on<br/>different scales"| MASE["MASE, MAPE"]
+  N -->|"share of variation<br/>explained"| R2["R²"]
+  MAE & RMSE -.->|"in time series,<br/>over horizons and channels"| FE["forecast evaluation"]
+
+  classDef measure fill:#e3f2fd,stroke:#1565c0
+  classDef ts fill:#fff3e0,stroke:#e65100
+  class ACC,PRF,AUROC,AUPRC,MAE,RMSE,MASE,R2 measure
+  class TSA,FE ts

@@ -17,6 +17,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patches import FancyBboxPatch
 
 OUT = Path(__file__).resolve().parent
 RNG = np.random.default_rng(7)
@@ -148,6 +149,274 @@ def roc_pr_imbalance() -> None:
     save(fig, "roc-pr-imbalance")
 
 
+def paired_runs() -> None:
+    """Two methods run with the same ten seeds: seen as two clouds the scores
+    overlap, seen seed by seed one method wins almost every time."""
+    rng = np.random.default_rng(3)  # its own seed: the other figures don't change
+    seeds = np.arange(1, 11)
+    shared = rng.normal(0.0, 0.02, seeds.size)  # what a seed does to both methods
+    a = 0.80 + shared + rng.normal(0.0, 0.004, seeds.size)
+    b = 0.795 + shared + rng.normal(0.0, 0.004, seeds.size)
+    diff = a - b
+    wins = int(np.sum(diff > 0))
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4.2))
+    for x, (scores, color) in enumerate([(a, BLUE), (b, ORANGE)]):
+        left.scatter(np.full(scores.size, x), scores, color=color, s=30, zorder=3)
+        left.errorbar(
+            x + 0.18,
+            scores.mean(),
+            yerr=scores.std(ddof=1),
+            fmt="o",
+            color="black",
+            capsize=4,
+        )
+        left.text(x + 0.25, scores.mean(), f"mean {scores.mean():.3f}", fontsize=8)
+    for i in range(seeds.size):
+        left.plot([0, 1], [a[i], b[i]], color=GRAY, lw=0.6, alpha=0.6, zorder=1)
+    left.set(xticks=[0, 1], xticklabels=["method A", "method B"], xlim=(-0.4, 1.8))
+    left.set_ylabel("score (higher is better)")
+    left.set_title("Side by side: the spreads overlap", loc="left", fontsize=10)
+
+    right.bar(seeds, diff, color=[BLUE if d > 0 else ORANGE for d in diff])
+    right.axhline(0, color="black", lw=0.8)
+    right.set(xticks=seeds, xlabel="seed", ylabel="score of A minus score of B")
+    right.set_title(
+        f"Seed by seed: A wins {wins} of {seeds.size}", loc="left", fontsize=10
+    )
+    save(fig, "paired-runs")
+
+
+def mean_sd_se() -> None:
+    """One method run with ten seeds: the mean, the standard deviation (how far
+    a run strays) and the standard error (how far the mean may be off); then, as
+    runs are added, the standard deviation settles while the standard error
+    shrinks."""
+    rng = np.random.default_rng(5)  # its own seed: the other figures don't change
+    true_mean, true_sd = 0.80, 0.03
+    runs = rng.normal(true_mean, true_sd, 10)
+    mean, sd = runs.mean(), runs.std(ddof=1)
+    se = sd / np.sqrt(runs.size)
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.4))
+    x = np.arange(1, runs.size + 1)
+    left.axhspan(mean - sd, mean + sd, color=BLUE, alpha=0.12)
+    left.axhspan(mean - se, mean + se, color=BLUE, alpha=0.35)
+    left.axhline(mean, color="black", lw=1.2)
+    left.scatter(x, runs, color=BLUE, s=36, zorder=3)
+    left.text(10.7, mean, f"mean {mean:.3f}", va="center", fontsize=9)
+    left.text(10.7, mean + sd, f"+1 SD ({sd:.3f})", va="center", fontsize=9)
+    left.text(10.7, mean - sd, "-1 SD", va="center", fontsize=9)
+    left.text(10.7, mean + 1.4 * se, f"±1 SE ({se:.3f})", va="center", fontsize=9)
+    left.set(xticks=x, xlim=(0.3, 13.5), xlabel="run (seed)", ylabel="score")
+    left.set_title("Ten runs of one method", loc="left", fontsize=10)
+
+    many = rng.normal(true_mean, true_sd, 100)
+    ns = np.arange(2, many.size + 1)
+    sds = np.array([many[:n].std(ddof=1) for n in ns])
+    right.plot(ns, sds, color=BLUE, lw=1.6, label="standard deviation (SD)")
+    right.plot(ns, sds / np.sqrt(ns), color=ORANGE, lw=1.6, label="standard error (SE)")
+    right.axhline(true_sd, color=GRAY, ls="--", lw=1)
+    right.text(100, true_sd + 0.001, "true spread of one run", ha="right", fontsize=8)
+    right.set(xlabel="number of runs", ylabel="spread", ylim=(0, 0.045))
+    right.legend(frameon=False, fontsize=9, loc="center right")
+    right.set_title(
+        "More runs: SD settles, SE keeps shrinking", loc="left", fontsize=10
+    )
+    save(fig, "mean-sd-se")
+
+
+def four_cases() -> None:
+    """Forty items, ten real positives on the left and thirty real negatives on
+    the right; the box holds what the model called positive. Precision and
+    recall are counted from the picture."""
+    pos = np.array([(x, y) for x in (0.5, 1.2) for y in (0.5, 1.3, 2.1, 2.9, 3.7)])
+    neg = np.array(
+        [
+            (x, y)
+            for x in (2.3, 3.0, 3.7, 4.4, 5.1, 5.8)
+            for y in (0.5, 1.3, 2.1, 2.9, 3.7)
+        ]
+    )
+    # What the model called positive: a box over two columns of each class.
+    x0, x1, y0, y1 = 0.15, 2.65, 0.9, 4.05
+
+    def inside_box(points):
+        return (
+            (points[:, 0] > x0)
+            & (points[:, 0] < x1)
+            & (points[:, 1] > y0)
+            & (points[:, 1] < y1)
+        )
+
+    called_pos, called_neg = inside_box(pos), inside_box(neg)
+    tp, fn = int(called_pos.sum()), int((~called_pos).sum())
+    fp, tn = int(called_neg.sum()), int((~called_neg).sum())
+
+    fig, (ax, text) = plt.subplots(
+        1, 2, figsize=(11, 4.6), gridspec_kw={"width_ratios": [1.6, 1]}
+    )
+    ax.axvspan(0, 1.75, color=ORANGE, alpha=0.12)
+    ax.axvspan(1.75, 6.3, color=BLUE, alpha=0.08)
+    ax.text(0.85, 4.75, "real positives", ha="center", fontsize=9)
+    ax.text(4.05, 4.75, "real negatives", ha="center", fontsize=9)
+    for points, inside, color in [(pos, called_pos, ORANGE), (neg, called_neg, BLUE)]:
+        ax.scatter(*points[inside].T, s=70, color=color, edgecolor="black", zorder=3)
+        ax.scatter(*points[~inside].T, s=70, facecolor="white", edgecolor=color, lw=1.5)
+    ax.add_patch(
+        FancyBboxPatch(
+            (x0, y0),
+            x1 - x0,
+            y1 - y0,
+            boxstyle="round,pad=0.05,rounding_size=0.3",
+            fill=False,
+            color="black",
+            lw=1.8,
+        )
+    )
+    ax.text((x0 + x1) / 2, y1 + 0.18, "called positive", ha="center", fontsize=9)
+    ax.set(xlim=(0, 6.3), ylim=(0.1, 5.0), xticks=[], yticks=[], aspect="equal")
+    for side in ("left", "bottom"):
+        ax.spines[side].set_visible(False)
+    ax.set_title(
+        "Filled: called positive · hollow: called negative", loc="left", fontsize=10
+    )
+
+    precision, recall = tp / (tp + fp), tp / (tp + fn)
+    f1 = 2 * precision * recall / (precision + recall)
+    accuracy = (tp + tn) / (tp + tn + fp + fn)
+    lines = [
+        f"true positives   tp = {tp}   (filled orange)",
+        f"false positives  fp = {fp}   (filled blue)",
+        f"false negatives  fn = {fn}   (hollow orange)",
+        f"true negatives   tn = {tn}  (hollow blue)",
+        "",
+        f"precision = tp / (tp + fp) = {tp}/{tp + fp} = {precision:.2f}",
+        f"recall    = tp / (tp + fn) = {tp}/{tp + fn} = {recall:.2f}",
+        f"F1        = {f1:.2f}",
+        f"accuracy  = (tp + tn) / all = {tp + tn}/{tp + tn + fp + fn} = {accuracy:.2f}",
+    ]
+    text.text(0, 0.95, "\n".join(lines), va="top", family="monospace", fontsize=9.5)
+    text.axis("off")
+    save(fig, "four-cases")
+
+
+def threshold_tradeoff() -> None:
+    """Scores of positives and negatives overlap; moving the threshold trades
+    precision against recall."""
+    rng = np.random.default_rng(11)  # its own seed: the other figures don't change
+    pos = rng.normal(2.0, 1.0, 400)
+    neg = rng.normal(0.0, 1.0, 400)
+    shown = 1.2
+
+    thresholds = np.linspace(-1.5, 4, 300)
+    tp = np.array([(pos >= t).sum() for t in thresholds])
+    fp = np.array([(neg >= t).sum() for t in thresholds])
+    called = tp + fp
+    precision = np.where(called > 0, tp / np.maximum(called, 1), np.nan)
+    recall = tp / pos.size
+    f1 = 2 * precision * recall / (precision + recall)
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.2))
+    bins = np.linspace(-3.5, 5.5, 40)
+    left.hist(neg, bins=bins, color=BLUE, alpha=0.6, label="real negatives")
+    left.hist(pos, bins=bins, color=ORANGE, alpha=0.6, label="real positives")
+    left.axvline(shown, color="black", lw=1.5)
+    left.text(shown + 0.1, left.get_ylim()[1] * 0.92, "threshold", fontsize=9)
+    left.text(shown + 0.1, left.get_ylim()[1] * 0.83, "called positive →", fontsize=9)
+    left.set(xlabel="score", ylabel="number of items", yticks=[])
+    left.legend(frameon=False, fontsize=9, loc="upper left")
+    left.set_title("The scores of the two classes overlap", loc="left", fontsize=10)
+
+    right.plot(thresholds, precision, color=BLUE, lw=1.8, label="precision")
+    right.plot(thresholds, recall, color=ORANGE, lw=1.8, label="recall")
+    right.plot(thresholds, f1, color=GRAY, lw=1.4, ls="--", label="F1")
+    right.axvline(shown, color="black", lw=1.5)
+    right.set(xlabel="threshold", ylabel="value", ylim=(0, 1.03))
+    right.legend(frameon=False, fontsize=9, loc="lower left")
+    right.set_title(
+        "Raising the threshold: precision up, recall down", loc="left", fontsize=10
+    )
+    save(fig, "threshold-tradeoff")
+
+
+def auroc_pairs() -> None:
+    """The six items of the AUROC example on a score line, colored by their real
+    class; then every positive-negative pair, won when the positive scores higher."""
+    pos = [0.9, 0.7, 0.4]
+    neg = [0.8, 0.3, 0.2]
+    green, red = "#2ca02c", "#d62728"
+
+    fig, (line, grid) = plt.subplots(
+        1, 2, figsize=(12, 3.6), gridspec_kw={"width_ratios": [1.5, 1]}
+    )
+    line.axhline(0, color=GRAY, lw=1, zorder=1)
+    for s in pos:
+        line.scatter(s, 0, s=260, color=ORANGE, edgecolor="black", zorder=3)
+        line.text(s, 0.13, f"{s}", ha="center", fontsize=10)
+    for s in neg:
+        line.scatter(s, 0, s=260, color=BLUE, edgecolor="black", zorder=3)
+        line.text(s, 0.13, f"{s}", ha="center", fontsize=10)
+    line.scatter([], [], s=120, color=ORANGE, edgecolor="black", label="real positive")
+    line.scatter([], [], s=120, color=BLUE, edgecolor="black", label="real negative")
+    line.annotate(
+        "",
+        xy=(1.0, -0.22),
+        xytext=(0.1, -0.22),
+        arrowprops={"arrowstyle": "->", "color": GRAY},
+    )
+    line.text(
+        0.55,
+        -0.32,
+        "score given by the model (higher: more likely positive)",
+        ha="center",
+        fontsize=9,
+        color=GRAY,
+    )
+    line.set(xlim=(0.05, 1.05), ylim=(-0.4, 0.35), yticks=[], xticks=[])
+    for side in ("left", "bottom"):
+        line.spines[side].set_visible(False)
+    line.legend(loc="upper left", frameon=False, fontsize=9, ncol=2)
+    line.set_title("Six items on the score line", loc="left", fontsize=10)
+
+    for i, p in enumerate(pos):
+        for j, n in enumerate(neg):
+            won = p > n
+            grid.add_patch(
+                plt.Rectangle((j, 2 - i), 1, 1, color=green if won else red, alpha=0.3)
+            )
+            grid.text(
+                j + 0.5,
+                2 - i + 0.5,
+                f"{p} vs {n}\n{'won' if won else 'lost'}",
+                ha="center",
+                va="center",
+                fontsize=9,
+            )
+    grid.set(
+        xlim=(0, 3),
+        ylim=(0, 3),
+        xticks=[0.5, 1.5, 2.5],
+        xticklabels=[f"negative {n}" for n in neg],
+        yticks=[2.5, 1.5, 0.5],
+        yticklabels=[f"positive {p}" for p in pos],
+        aspect="equal",
+    )
+    grid.tick_params(length=0, labelsize=9)
+    wins = sum(p > n for p in pos for n in neg)
+    grid.set_title(
+        f"Every pair: the positive won {wins} of 9 → AUROC = {wins}/9 ≈ {wins / 9:.2f}",
+        loc="left",
+        fontsize=10,
+    )
+    save(fig, "auroc-pairs")
+
+
 if __name__ == "__main__":
     roc_example()
     roc_pr_imbalance()
+    paired_runs()
+    mean_sd_se()
+    four_cases()
+    threshold_tradeoff()
+    auroc_pairs()

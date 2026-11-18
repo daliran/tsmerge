@@ -1,6 +1,6 @@
 # AUROC
 
-**In one sentence:** AUROC (area under the receiver operating characteristic curve) judges a score over every threshold at once: it is the chance that a random positive scores above a random negative.
+**In one sentence:** pick one real positive and one real negative at random; AUROC (area under the receiver operating characteristic curve) is the chance that the model gives the positive the higher score.
 
 - **Builds on:** [Precision, recall and F1](precision-recall-f1.md).
 - **Used by:**
@@ -8,87 +8,104 @@
   - [Anomaly detection in time series](../time-series/tasks/anomaly-detection.md)
   - [VUS](../time-series/evaluation/vus.md)
 
-## Why a curve
+## Words used here
 
-Precision, recall and F1 describe one [threshold](precision-recall-f1.md#the-threshold), not the model. The ROC (receiver operating characteristic) curve shows every threshold at once.
+Each item has two numbers or labels attached, and they come from different places:
 
-It plots two rates against each other ([Fawcett, 2006][fawcett], Sections 2 and 3):
-
-| Rate | Formula | Question it answers |
+| Word | What it is | Where it comes from |
 |---|---|---|
-| **True positive rate** (recall) | $\dfrac{tp}{tp + fn}$ | of the real positives, how many were called positive? |
-| **False positive rate** | $\dfrac{fp}{fp + tn}$ | of the real negatives, how many were called positive by mistake? |
+| **Real class** | the true answer: the item *is* a **positive** (what we are looking for, e.g. an anomaly) or a **negative** (e.g. a normal item) | the labels of the test data, known to us; the model never sees them |
+| **Score** | a number the model computes for the item: the higher, the more the model thinks it is a positive, e.g. an anomaly score | the model's output |
+| **Threshold** | a cut-off value we choose on the score scale | our choice, not the model's |
+| **Call** | the model's yes-or-no answer: **called positive** if the score is at or above the threshold, **called negative** otherwise | the score compared with the threshold |
 
-The true positive rate goes on the vertical axis, the false positive rate on the horizontal one.
+So the **real class** is the truth, the **score** is what the model measures, and the **call** depends on where we put the threshold. Comparing calls with real classes gives the hits and the mistakes: a **false alarm** is a real negative called positive ([precision, recall and F1](precision-recall-f1.md#positives-negatives-and-calls)).
 
-## Building the curve
+AUROC uses only the **real classes** and the **scores**; it needs no threshold.
 
-Sort the items by score, highest first, then lower the threshold one score at a time ([Fawcett, 2006][fawcett], Sections 4 and 5):
+## The idea
 
-- with the threshold above every score, nothing is called positive: the point $(0, 0)$;
-- each time it passes a positive, the curve steps **up**;
-- each time it passes a negative, the curve steps **right**;
-- with the threshold below every score, everything is called positive: the point $(1, 1)$.
+Precision, recall and F1 need a [threshold](precision-recall-f1.md#the-threshold) to turn scores into calls, and change when it moves. AUROC judges the scores themselves, without any threshold.
 
-On a finite set of items the curve is a staircase. When a positive and a negative have the same score, they are passed together and the curve takes one diagonal step ([Fawcett, 2006][fawcett], Section 5).
+It asks one question: **does the model score the positives above the negatives?** ([Fawcett, 2006][fawcett], Section 7)
 
-### A small example
+| AUROC | Meaning |
+|---|---|
+| **1** | every positive scores above every negative: a perfect ranking |
+| **0.5** | no better than random guessing |
+| **below 0.5** | worse than random: the scores are mostly upside down |
 
-Six items, three positives and three negatives:
+In anomaly detection, for example, it is the chance that a random anomaly gets a higher anomaly score than a random normal item.
 
-| Score | 0.9 | 0.8 | 0.7 | 0.4 | 0.3 | 0.2 |
+## A small example
+
+Six test items. For each, we know its **real class** from the labels, and the model has given it a **score**:
+
+| Item | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Real class | positive | negative | positive | positive | negative | negative |
+| Real class (truth) | positive | negative | positive | positive | negative | negative |
+| Score (from the model) | 0.9 | 0.8 | 0.7 | 0.4 | 0.3 | 0.2 |
+
+A perfect model would give all three positives higher scores than all three negatives. This one almost does: the negative at 0.8 is placed above two positives.
+
+AUROC measures "almost" by comparing the items **two at a time**: take one real positive and one real negative, and check whether the positive got the higher score. If it did, the pair is **won**; if not, **lost**.
+
+There are $3 \times 3 = 9$ such pairs:
+
+![Left: the six items on a line by score, from 0.2 to 0.9, colored by real class: negatives at 0.2, 0.3 and 0.8, positives at 0.4, 0.7 and 0.9. Right: a grid of the nine positive-negative pairs; the positive at 0.9 wins all three pairs; the positives at 0.7 and 0.4 win against the negatives at 0.3 and 0.2 but lose against the negative at 0.8; 7 of 9 pairs are won, so AUROC is 7/9, about 0.78](assets/auroc-pairs.png)
+
+- **Left:** the items on the score line, colored by their real class. The negative at 0.8 sits among the positives.
+- **Right:** every pair. The positive at 0.9 wins all three; the positives at 0.7 and 0.4 each lose one, against the negative at 0.8.
+
+The positives win **7 of the 9 pairs**: **AUROC $= 7/9 \approx 0.78$**. Pick one positive and one negative at random, and there is a 78% chance the model scored the positive higher.
+
+## The curve behind the name
+
+The same number is the area under a curve, the ROC (receiver operating characteristic) curve. It shows what happens at every threshold, using two rates ([Fawcett, 2006][fawcett], Sections 2 and 3):
+
+- **true positive rate** (the recall), $tp/(tp + fn)$: of the real positives, how many are called positive;
+- **false positive rate**, $fp/(fp + tn)$: of the real negatives, how many are called positive by mistake.
+
+To draw it, set the **threshold** at each score in turn, from the highest down. At each threshold, the items scoring at or above it are **called positive**; compare those calls with the real classes, and compute the two rates ([Fawcett, 2006][fawcett], Sections 4 and 5):
+
+| Threshold | Called positive | Real positives among them | Real negatives among them | True positive rate | False positive rate |
+|---|---|---|---|---|---|
+| above 0.9 | none | 0 | 0 | 0/3 | 0/3 |
+| 0.9 | 0.9 | 1 | 0 | 1/3 | 0/3 |
+| 0.8 | 0.9, 0.8 | 1 | 1 | 1/3 | 1/3 |
+| 0.7 | 0.9, 0.8, 0.7 | 2 | 1 | 2/3 | 1/3 |
+| 0.4 | 0.9 … 0.4 | 3 | 1 | 3/3 | 1/3 |
+| 0.3 | 0.9 … 0.3 | 3 | 2 | 3/3 | 2/3 |
+| 0.2 | all six | 3 | 3 | 3/3 | 3/3 |
+
+Each row is one point of the curve: false positive rate across, true positive rate up. Lowering the threshold past a real positive moves the curve **up**; past a real negative, **right**.
 
 ![The ROC curve of the six scores: up at 0.9, right at 0.8, up at 0.7 and 0.4, right at 0.3 and 0.2; the shaded area is 0.78, above the diagonal of random guessing](assets/roc-example.png)
 
-The model ranks most positives above most negatives, but not all: the negative at 0.8 sits above two positives.
+Reading it ([Fawcett, 2006][fawcett], Sections 3 and 3.1):
 
-## Reading the curve
+- **the top-left corner** $(0, 1)$ is perfect: every positive found, no false alarm;
+- **the diagonal** is random guessing, with an area of 0.5;
+- **the closer the curve hugs the top-left corner,** the larger the area, and the better the ranking.
 
-A few points and lines have a fixed meaning ([Fawcett, 2006][fawcett], Sections 3 and 3.1):
+The shaded area is the same $7/9$ as the count of pairs ([Fawcett, 2006][fawcett], Section 7). A tie between a positive and a negative counts as half a pair, and draws a diagonal step.
 
-- **$(0, 1)$, the top-left corner:** perfect classification, every positive found and no false alarm;
-- **the diagonal $y = x$:** random guessing; a model that calls "positive" at random finds that same share of the positives and of the negatives;
-- **below the diagonal:** worse than random; reversing every call would move the point above it.
+## What it ignores
 
-The closer the curve hugs the top-left corner, the better the scores separate the two classes.
+- **The threshold:** AUROC says how well the scores rank, not how well any one threshold works.
+- **The actual score values:** only their order matters ([Fawcett, 2006][fawcett], Section 4.1). Doubling every score changes nothing, and the scores need not be probabilities.
+- **How rare the positives are:** each rate divides by one class only, so adding more negatives leaves the curve unchanged ([Fawcett, 2006][fawcett], Section 4.2).
 
-## The area under the curve
+The last point is the catch. When positives are rare, a false positive rate of 1% can still mean more false alarms than real finds, and the ROC curve won't show it: on imbalanced data it "can be deceptive" ([Saito & Rehmsmeier, 2015][saito]). [AUPRC (area under the precision-recall curve)](auprc.md) shows it.
 
-**AUROC** is the area under the ROC curve. It is a share of the unit square, so it lies between 0 and 1; random guessing, the diagonal, gives 0.5 ([Fawcett, 2006][fawcett], Section 7).
-
-The area has a direct meaning: it "is equivalent to the probability that the classifier will rank a randomly chosen positive instance higher than a randomly chosen negative instance", the same quantity as the Wilcoxon test of ranks ([Fawcett, 2006][fawcett], Section 7).
-
-In the example, take every positive-negative pair, $3 \times 3 = 9$ pairs, and count those where the positive scores higher:
-
-- the positive at 0.9 beats all three negatives: 3;
-- the positive at 0.7 beats 0.3 and 0.2: 2;
-- the positive at 0.4 beats 0.3 and 0.2: 2.
-
-That's $7$ of $9$ pairs: AUROC $= 7/9 \approx 0.78$, the shaded area in the figure.
-
-With a tie, a pair counts as half: that's the diagonal step.
-
-## What it measures, and what it doesn't
-
-- **No threshold:** it judges the scores, not one choice of threshold.
-- **Only the order matters:** the curve "shows the ability of the classifier to rank the positive instances relative to the negative instances" ([Fawcett, 2006][fawcett], Section 4.1). Any change of the scores that keeps their order, such as doubling them, leaves AUROC unchanged; the scores need not be probabilities.
-- **It doesn't change with the share of positives:** both rates divide by one class only, so "if the proportion of positive to negative instances changes in a test set, the ROC curves will not change" ([Fawcett, 2006][fawcett], Section 4.2).
-- **One number hides where curves cross:** a model with a higher AUROC can still be worse in one region of the curve, e.g. at the low false positive rates that matter most when false alarms are costly ([Fawcett, 2006][fawcett], Section 7).
-
-That third point is a strength and a weakness. When positives are rare, a small false positive rate can still mean many more false alarms than real finds, and the ROC curve doesn't show it. The visual reading of ROC plots on imbalanced data "can be deceptive" ([Saito & Rehmsmeier, 2015][saito]); [AUPRC (area under the precision-recall curve)](auprc.md) is the measure that shows it.
-
-![The same model on balanced data and with ten times as many negatives: the two ROC curves are the same, AUROC 0.87 for both; the precision-recall curves differ](assets/roc-pr-imbalance.png)
-
-In anomaly detection, AUROC is a common threshold-free measure: [cao2023anomaly](../../literature/cao2023anomaly.md), for example, reports AUROC averaged over three independent runs (p. 6).
+AUROC is a common measure in anomaly detection; [cao2023anomaly](../../literature/cao2023anomaly.md), for example, reports it averaged over three runs (p. 6).
 
 ## Key points
 
-- The **ROC curve** plots the true positive rate (recall) against the false positive rate, one point per threshold.
-- **AUROC** is its area: the chance that a random positive scores above a random negative. 1 is perfect, 0.5 is random guessing.
-- It needs **no threshold** and depends only on the **order** of the scores.
-- It **ignores the share of positives**: useful to compare models, but it can look good while most alarms are false when positives are rare; see [AUPRC](auprc.md).
+- **AUROC** is the chance that a random positive scores above a random negative: 1 is perfect, 0.5 is random.
+- It is the area under the **ROC curve**: true positive rate against false positive rate, one point per threshold.
+- It needs **no threshold** and looks only at the **order** of the scores.
+- It **ignores how rare the positives are**, so it can look good while most alarms are false; check [AUPRC](auprc.md) too.
 
 ## Sources
 

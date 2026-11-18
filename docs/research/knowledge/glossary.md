@@ -117,10 +117,41 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Label shift:** how often each outcome occurs changes, what each outcome looks like doesn't ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
 - **Severity (of a drift):** how far apart the old and the new distribution are ([kinds of drift](drift/kinds-of-drift.md#why-the-shape-matters)).
 
+## Models
+
+- **Attention:** how a token gathers information from the others: its query is compared with every key, and the resulting weights average the values ([transformers](models/transformers.md#attention-looking-at-the-others)).
+- **Causal mask:** setting the attention to later tokens to zero, so that each token looks only at itself and the tokens before ([transformers](models/transformers.md#the-original-transformer-encoder-and-decoder)).
+- **Decoder (masked autoencoder):** the small network that rebuilds the hidden patches from the encoded ones; thrown away after pre-training ([masked autoencoder](models/masked-autoencoder.md#two-parts-encoder-and-decoder)).
+- **Decoder (transformer):** the stack that writes the output one token at a time, looking backwards at what it wrote and at the encoder's output ([transformers](models/transformers.md#the-original-transformer-encoder-and-decoder)).
+- **Embedding:** the learned vector that stands for a token: a table row for a word, a learned matrix applied to the values of a patch ([transformers](models/transformers.md#embeddings-from-input-to-vectors)).
+- **Encoder:** the part of a transformer that turns tokens into vectors aware of their context: a stack of self-attention and feed-forward layers ([transformers](models/transformers.md#the-encoder-layer)).
+- **Encoder–decoder attention:** attention whose queries come from the decoder and keys and values from the encoder's output, so that the output can look at the whole input ([transformers](models/transformers.md#the-original-transformer-encoder-and-decoder)).
+- **Head (attention head):** one of several attentions run side by side, each with its own learned matrices ([transformers](models/transformers.md#several-heads)).
+- **Masked autoencoder (MAE):** a model pre-trained by hiding most of its input patches and rebuilding them ([masked autoencoder](models/masked-autoencoder.md)).
+- **Positional encoding:** information on where each token is, added to its vector, since attention alone ignores order ([transformers](models/transformers.md#position)).
+- **Query, key, value:** the three roles of a token in attention: what it looks for, what it offers, what it passes on ([transformers](models/transformers.md#attention-looking-at-the-others)).
+- **Self-attention:** attention among the tokens of one input, each looking at all the others ([transformers](models/transformers.md#attention-looking-at-the-others)).
+- **Token:** one piece of the input a transformer works on: a word, an image patch, a step or a stretch of a series ([transformers](models/transformers.md#the-idea)).
+- **Transformer:** a network that cuts its input into tokens and lets them look at each other through self-attention, layer after layer ([transformers](models/transformers.md)).
+
 ## Learning
 
-- **Foundation model:** a model "trained on vast datasets so that it can be applied across a wide range of use cases" ([Foundation model][foundation]; doc: [foundation models](learning/foundation-models.md)).
-- **Joint training:** training one model on all the data at once; the reference that strategies learning in steps are compared with (e.g. joint multi-task training in [ilharco2023editing](../literature/ilharco2023editing.md), p. 25; doc: [joint training](learning/joint-training.md)).
+- **Adapter:** a small module added inside a frozen pre-trained model, and the only part trained ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md#the-options)).
+- **Contrastive learning:** self-supervised learning that makes altered views of the same example close, and of different examples far apart ([self-supervised learning](learning/self-supervised-learning.md#two-families)).
+- **Fine-tuning:** continuing to train a pre-trained model on a specific task's data ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md)).
+- **Foundation model:** a large model pre-trained once on broad data and used for many tasks, as it is or after adapting it ([foundation models](learning/foundation-models.md)).
+- **Frozen (weights):** kept as pre-trained, not changed during training ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md#the-problem)).
+- **Joint training:** training one model on all the data at once, every chunk shuffled together; the reference for learning one chunk at a time ([joint training](learning/joint-training.md)).
+- **Linear probing:** freezing a pre-trained model and training only a new last layer ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md#how-much-of-the-model-to-change)).
+- **LoRA (low-rank adaptation):** fine-tuning that learns the change to each weight matrix as the product of two thin matrices, keeping the original frozen ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md#the-options)).
+- **Masked modeling:** self-supervised learning that hides part of the input and reconstructs it ([self-supervised learning](learning/self-supervised-learning.md#two-families)).
+- **Multi-task training:** joint training when the chunks are different tasks ([joint training](learning/joint-training.md#the-idea)).
+- **Parameter-efficient fine-tuning:** fine-tuning only a small part of a pre-trained model and freezing the rest ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md)).
+- **Pre-training:** a first, long training on lots of data, often without labels, to learn general knowledge ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md)).
+- **Pretext task:** a made-up task whose answer is in the data, such as predicting hidden words, used for self-supervised learning ([self-supervised learning](learning/self-supervised-learning.md#the-idea)).
+- **Self-supervised learning:** learning without human labels, by hiding part of the data and predicting it ([self-supervised learning](learning/self-supervised-learning.md)).
+- **Transfer learning:** reusing what a model learned on one task for another ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md#the-idea)).
+- **Zero-shot:** using a pre-trained model as it is, with no further training ([foundation models](learning/foundation-models.md#three-ways-to-use-one)).
 
 ## Continual learning and model merging
 
@@ -130,4 +161,3 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Task vector:** the difference between a model's weights after fine-tuning on a task and its pre-trained weights ([ilharco2023editing](../literature/ilharco2023editing.md), p. 2; doc: [task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md)).
 
 [forgetting]: https://en.wikipedia.org/wiki/Catastrophic_interference
-[foundation]: https://en.wikipedia.org/wiki/Foundation_model

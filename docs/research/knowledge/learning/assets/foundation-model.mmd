@@ -1,0 +1,14 @@
+%% A foundation model: pre-trained once on broad data, then used for many tasks, as it is or after adapting it.
+%% Shown in docs/research/knowledge/learning/foundation-models.md.
+flowchart LR
+  DATA["broad data<br/>(text, images, many series),<br/>mostly without labels"] --> PRE["self-supervised<br/>pre-training at scale"]
+  PRE --> FM["foundation model"]
+  FM -->|"as it is"| ZS["zero-shot:<br/>no further training"]
+  FM -->|"a new last layer,<br/>a few layers,<br/>or small added parts"| PE["parameter-efficient<br/>adaptation"]
+  FM -->|"every weight"| FT["full fine-tuning"]
+  ZS --> TASKS["many tasks:<br/>forecasting, classification,<br/>anomaly detection, …"]
+  PE --> TASKS
+  FT --> TASKS
+
+  classDef fm fill:#e3f2fd,stroke:#1565c0
+  class PRE,FM fm

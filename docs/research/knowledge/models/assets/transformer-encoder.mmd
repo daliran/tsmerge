@@ -1,0 +1,16 @@
+%% A transformer encoder: tokens, then a stack of identical layers, each with self-attention and a feed-forward network.
+%% Shown in docs/research/knowledge/models/transformers.md.
+flowchart LR
+  IN["input<br/>(words, image patches,<br/>stretches of a series)"] --> TOK["tokens:<br/>one vector each"]
+  TOK --> POS["+ position<br/>(where each token is)"]
+  subgraph L ["one encoder layer, repeated N times"]
+    direction LR
+    ATT["self-attention:<br/>each token looks at<br/>all the others"] --> AN1["add + normalize"]
+    AN1 --> FF["feed-forward network:<br/>each token on its own"]
+    FF --> AN2["add + normalize"]
+  end
+  POS --> ATT
+  AN2 --> OUT["one output vector per token,<br/>now aware of its context"]
+
+  classDef core fill:#e3f2fd,stroke:#1565c0
+  class ATT,FF core

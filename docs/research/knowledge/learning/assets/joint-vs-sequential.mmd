@@ -1,0 +1,20 @@
+%% Joint training sees all the data at once; training in sequence sees one chunk at a time.
+%% Shown in docs/research/knowledge/learning/joint-training.md.
+%% The sequence group is declared first: the renderer draws the first group at the bottom.
+flowchart LR
+  subgraph S ["training in sequence"]
+    direction LR
+    T1["train on chunk 1"] --> T2["train on chunk 2"] --> T3["train on chunk 3"] --> SM["final model"]
+  end
+  subgraph J ["joint training"]
+    direction LR
+    J3["chunk 3"] --> JALL["all chunks,<br/>shuffled together"]
+    J2["chunk 2"] --> JALL
+    J1["chunk 1"] --> JALL
+    JALL --> JT["one training"] --> JM["one model"]
+  end
+
+  classDef joint fill:#e3f2fd,stroke:#1565c0
+  classDef seq fill:#fff3e0,stroke:#e65100
+  class JALL,JT,JM joint
+  class T1,T2,T3,SM seq

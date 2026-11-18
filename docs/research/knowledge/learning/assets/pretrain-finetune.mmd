@@ -1,0 +1,16 @@
+%% Pre-training once on broad data, then fine-tuning a copy for each task.
+%% Shown in docs/research/knowledge/learning/pretraining-and-fine-tuning.md.
+flowchart LR
+  BIG["lots of data,<br/>often without labels"] --> PRE["pre-training<br/>(long, costly, once)"]
+  PRE --> M0["pre-trained model"]
+  M0 --> FA["fine-tuning on<br/>task A's data<br/>(short)"]
+  M0 --> FB["fine-tuning on<br/>task B's data<br/>(short)"]
+  M0 --> FC["fine-tuning on<br/>task C's data<br/>(short)"]
+  FA --> A["model for A"]
+  FB --> B["model for B"]
+  FC --> C["model for C"]
+
+  classDef pre fill:#e3f2fd,stroke:#1565c0
+  classDef fine fill:#fff3e0,stroke:#e65100
+  class PRE,M0 pre
+  class FA,FB,FC fine

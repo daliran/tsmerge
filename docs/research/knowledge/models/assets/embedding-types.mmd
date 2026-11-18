@@ -1,0 +1,20 @@
+%% How each kind of input becomes token vectors of the same length: a lookup table for words, a learned matrix for patches and steps.
+%% Shown in docs/research/knowledge/models/transformers.md.
+flowchart LR
+  subgraph TS ["time series"]
+    direction LR
+    T1["a patch of steps,<br/>e.g. 0.2, 0.5, 0.9, 0.4"] --> T2["× learned matrix"] --> T3["vector of<br/>d_model numbers"]
+  end
+  subgraph IM ["image"]
+    direction LR
+    I1["a patch of pixels,<br/>laid out as one list"] --> I2["× learned matrix"] --> I3["vector of<br/>d_model numbers"]
+  end
+  subgraph TX ["text"]
+    direction LR
+    W1["a word, e.g. cat"] --> W2["its number<br/>in the vocabulary"] --> W3["that row of a<br/>learned table"] --> W4["vector of<br/>d_model numbers"]
+  end
+
+  classDef learned fill:#fff3e0,stroke:#e65100
+  classDef vec fill:#e3f2fd,stroke:#1565c0
+  class W3,I2,T2 learned
+  class W4,I3,T3 vec

@@ -24,8 +24,8 @@ Read top-down the first time; the numbers are a suggested path, not a requiremen
 | 4 | [evaluation/](evaluation/overview.md) | the [evaluation overview](evaluation/overview.md), a map of the measures (start here); [precision, recall and F1](evaluation/precision-recall-f1.md), [regression errors](evaluation/regression-errors.md); [AUROC (area under the receiver operating characteristic curve)](evaluation/auroc.md), [AUPRC (area under the precision-recall curve)](evaluation/auprc.md), [comparing results](evaluation/comparing-results.md) | 6 written |
 | 5 | [anomaly-detection/](anomaly-detection/) | [anomaly detection](anomaly-detection/anomaly-detection.md), [kinds of anomalies](anomaly-detection/kinds-of-anomalies.md), [methods](anomaly-detection/methods.md) | 3 written |
 | 6 | [drift/](drift/) | [distribution shift](drift/distribution-shift.md), [kinds of drift](drift/kinds-of-drift.md), [drift detection](drift/drift-detection.md), [responding to drift](drift/responding-to-drift.md) | 4 written |
-| 7 | [models/](models/) | [transformers](models/transformers.md), [masked autoencoder](models/masked-autoencoder.md) | 2 placeholders |
-| 8 | [learning/](learning/README.md) | pretraining and fine-tuning, joint training, foundation models, continual learning, model merging | 25 placeholders |
+| 7 | [models/](models/) | [transformers](models/transformers.md), [masked autoencoder](models/masked-autoencoder.md) | 2 written |
+| 8 | [learning/](learning/README.md) | pretraining and fine-tuning, joint training, foundation models, continual learning, model merging | 5 written, 20 placeholders |
 
 The generic areas (3 to 7) come before the time-series docs that build on them; the [time-series README](time-series/README.md) says where.
 

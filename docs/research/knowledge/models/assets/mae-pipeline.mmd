@@ -1,0 +1,15 @@
+%% The masked autoencoder in pre-training: hide most patches, encode only the visible ones, decode all of them, score only the hidden ones.
+%% Shown in docs/research/knowledge/models/masked-autoencoder.md.
+flowchart LR
+  X["input split<br/>into patches"] --> M{"hide 75%<br/>at random"}
+  M -->|"visible 25%"| E["encoder<br/>(large stack of transformer<br/>encoder blocks)<br/>sees only the visible patches"]
+  M -->|"hidden 75%"| T["target:<br/>the hidden patches"]
+  E --> D["decoder<br/>(small stack of transformer<br/>encoder blocks)<br/>encoded patches + placeholders<br/>for the hidden ones"]
+  D --> R["reconstruction<br/>of every patch"]
+  R --> LOSS["error, on the<br/>hidden patches only"]
+  T --> LOSS
+
+  classDef kept fill:#e3f2fd,stroke:#1565c0
+  classDef dropped fill:#eeeeee,stroke:#9e9e9e
+  class E kept
+  class D dropped

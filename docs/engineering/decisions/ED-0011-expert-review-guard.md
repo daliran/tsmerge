@@ -7,7 +7,7 @@
 
 ## Problem
 
-The repository's skills ([.claude/README.md](../../../.claude/README.md)) run several AI agents: the expert review's reviewers, aggregator and fixer, and the docs consolidation's agents.
+The repository's skills ([.claude/README.md](../../../.claude/README.md)) run several AI (artificial intelligence) agents: the expert review's reviewers, aggregator and fixer, and the docs consolidation's agents.
 
 They must never contact the cluster, and each must write only what its job needs: the reviewers their review folder, the fixer and the consolidation's agents the docs, never the agent instructions or secrets.
 

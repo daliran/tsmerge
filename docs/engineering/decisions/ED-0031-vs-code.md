@@ -18,10 +18,10 @@
 
 Option A ([.vscode/](../../../.vscode/)):
 
-- **tasks:** run locally, submit (GPU or CPU), status, logs, pull, set up the cluster environment, start the session, checks, render diagrams, runs summary; each runs the repository script with the same arguments as on the command line;
+- **tasks:** run locally, submit (a GPU job or a CPU-only job; GPU: graphics processing unit, CPU: central processing unit), status, logs, pull, set up the cluster environment, start the session, checks, render diagrams, runs summary; each runs the repository script with the same arguments as on the command line;
 - **debug configurations:** *Debug a module* and *Debug current file*, from the working tree, with the repository root on the import path; their outputs go to `outputs/scratch/`;
-- **extensions:** Python, debugger, Ruff, ShellCheck, Mermaid preview, WSL, Remote-SSH;
-- **settings:** the project's `.venv`, pytest, LF line endings, and **Ruff exactly as the checks run it:**
+- **extensions:** Python, debugger, Ruff, ShellCheck, Mermaid preview, WSL (Windows Subsystem for Linux), Remote-SSH (SSH: Secure Shell);
+- **settings:** the project's `.venv`, pytest, LF (line feed) line endings, and **Ruff exactly as the checks run it:**
   - the Ruff executable in `.venv` (`ruff.importStrategy: fromEnvironment`), the version `uv.lock` pins, not the extension's bundled copy;
   - the rules in `pyproject.toml` win over personal editor settings (`ruff.configurationPreference: filesystemFirst`);
   - format on save, and sort imports on save (the lint rule `I`); other lint fixes are left to you;

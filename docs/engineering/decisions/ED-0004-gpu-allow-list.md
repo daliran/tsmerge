@@ -4,10 +4,12 @@
 - **Date:** 2026-11-01
 - **Decided by:** the author
 
-## Context
+## Problem
+
+A job can land on a GPU (graphics processing unit) that this project's PyTorch can't use, and it fails only after it has started. Jobs therefore have to name the GPU models they accept, and that list has to stay correct as the cluster's hardware changes.
 
 - On the Unimore cluster, `all_usr_prod` mixes GPUs from Pascal to Blackwell ([cluster.md](../cluster.md#partitions-and-gpus)).
-- This project's PyTorch build can't run on Blackwell ([ED-0001](ED-0001-python-and-pytorch.md)). A job that lands there looks healthy for about 30 seconds, then fails at the first CUDA operation with "no kernel image is available".
+- This project's PyTorch build can't run on Blackwell ([ED-0001](ED-0001-python-and-pytorch.md)). A job that lands there looks healthy for about 30 seconds, then fails at the first CUDA (Compute Unified Device Architecture, NVIDIA's GPU computing platform) operation with "no kernel image is available".
 - GPU models are chosen with `--constraint`. Slurm can't exclude a model, and the cluster rejects `--exclude`, so a job must list the models it allows.
 - The cluster's hardware changes over time. A fixed list goes stale:
   - a **new** model is never used, silently;

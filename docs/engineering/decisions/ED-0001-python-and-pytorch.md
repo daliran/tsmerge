@@ -9,10 +9,10 @@
 
 The same environment must run in two places:
 
-- the local workstation, with an NVIDIA Turing GPU;
-- the GPU nodes of the Unimore AImageLab-HPC Slurm cluster ([cluster.md](../cluster.md)).
+- the local workstation, with an NVIDIA Turing GPU (graphics processing unit);
+- the GPU nodes of the Unimore AImageLab-HPC (high-performance computing) Slurm cluster ([cluster.md](../cluster.md)).
 
-PyTorch wheels ship their own CUDA runtime. So on each machine only two things matter:
+PyTorch wheels ship their own CUDA (Compute Unified Device Architecture, NVIDIA's GPU computing platform) runtime. So on each machine only two things matter:
 
 - **the GPU architecture:** the wheel must contain kernels for it;
 - **the driver:** it must support the wheel's CUDA version, natively or through CUDA's compatibility within a major version.
@@ -70,7 +70,7 @@ GPU coverage is counted on the 87 GPUs of `all_usr_prod`.
 
 **Verified** (2026-11-02):
 
-- locally, on the RTX 2070 SUPER (driver supporting CUDA 13.4): matrix multiply, a cuDNN convolution and a backward pass;
+- locally, on the RTX 2070 SUPER (driver supporting CUDA 13.4): matrix multiply, a cuDNN (NVIDIA's CUDA Deep Neural Network library) convolution and a backward pass;
 - on the cluster, with driver 535.247.01: the same operations on an RTX 2080-class node (`germano`) and an RTX A5000 node (`huber`), through CUDA's compatibility within 12.x; then the project environment, rebuilt with 2.14.1, ran the `hello` job.
 - Not tested directly: RTX 2080 Ti nodes (out of service at the time; same architecture as `germano`) and L40S (refused alone on `all_usr_prod` by the 24 GB rule, [ED-0027](ED-0027-gpu-pool.md)).
 
@@ -78,7 +78,7 @@ GPU coverage is counted on the 87 GPUs of `all_usr_prod`.
 
 - **Cluster jobs must never land on Blackwell nodes.** Slurm constraints can't exclude a feature, so every GPU job lists the allowed GPU features with `--constraint`: [ED-0004](ED-0004-gpu-allow-list.md).
 - **The environment is built on the cluster with uv** from the same `uv.lock`, in the home folder ([ED-0008](ED-0008-environment-integrity.md)).
-- **Installing from the CUDA 12.6 index only:** `pyproject.toml` points torch at it. With PyPI as an extra index, uv would pick PyPI's default `+cu130` build, which needs a driver ≥ 580.
+- **Installing from the CUDA 12.6 index only:** `pyproject.toml` points torch at it. With PyPI (the Python Package Index) as an extra index, uv would pick PyPI's default `+cu130` build, which needs a driver ≥ 580.
 
 ## Revisit if
 

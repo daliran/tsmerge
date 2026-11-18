@@ -4,9 +4,9 @@
 - **Date:** 2026-11-01
 - **Decided by:** the author
 
-## Context
+## Problem
 
-**The problem.** The first build of the environment on the Unimore cluster (`setup_remote.sh`) failed twice with `Disk quota exceeded` in the home folder, while uv was unpacking PyTorch.
+The first build of the environment on the Unimore cluster (`setup_remote.sh`) failed twice with `Disk quota exceeded` in the home folder, while uv was unpacking PyTorch.
 
 - **Space was not the cause:** about 25 of 100 GB were used.
 - **The number of files is the likely cause:**
@@ -49,7 +49,7 @@ Option B.
 
 - The home holds only the environment itself (about 17,600 files now), not a second copy of it.
 - A rebuild takes a few minutes longer for the downloads.
-- The file-count limit of `/homes` stays a hypothesis until the HPC helpdesk confirms it ([EQ-0012](../questions/EQ-0012-home-file-limit.md)); [cluster.md](../cluster.md#observed-behavior) records the observation.
+- The file-count limit of `/homes` stays a hypothesis until the HPC (high-performance computing) helpdesk confirms it ([EQ-0012](../questions/EQ-0012-home-file-limit.md)); [cluster.md](../cluster.md#observed-behavior) records the observation.
 - Other things in the cluster home add to the file count and are not managed by this repository (VS Code's server, other projects, other caches): see [cluster.md](../cluster.md#observed-behavior).
 
 ## Revisit if

@@ -25,24 +25,12 @@
 
 Option A:
 
-- every run writes **`results/metrics.json`**: a list of records, one per metric value, in "long" form, so new metrics or phases never change the format:
-
-  ```json
-  [
-    {"phase": "merged", "split": "test", "metric": "mse", "value": 0.412},
-    {"phase": "finetune_0", "split": "val", "metric": "mse", "value": 0.388}
-  ]
-  ```
-
-  - `phase`: which model the value belongs to, when a run produces several (e.g. a base model, fine-tuned models, a merged model); omitted when there is one;
-  - `split`: `train`, `val` or `test`;
-  - `metric`: the metric's name; `value`: a number;
+- every run writes **`results/metrics.json`**: a list of records, one per metric value, in "long" form, so new metrics or phases never change the format. The format and the meaning of each field are in [runs.md](../runs.md#resultsmetricsjson-what-the-run-measured);
 - one aggregation script, written with the first experiment, joins each run's `run.json`, `config.json` and `metrics.json` into one table per sweep or experiment; thesis tables and figures are produced from those tables.
 
 ## Consequences
 
 - The experiment code writes `metrics.json` in this format from its first version.
-- Documented in [runs.md](../runs.md#resultsmetricsjson-what-the-run-measured).
 
 ## Revisit if
 

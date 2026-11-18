@@ -26,7 +26,7 @@ Knowledge flows one way: sources → literature notes → concepts → questions
 
 *Source: [assets/repository-map.mmd](assets/repository-map.mmd)*
 
-- [engineering/](engineering/README.md): all the technical work around the research: setup, the environment, the Unimore cluster, running and recording runs, checks and tooling, with its decisions (`ED-`) and open questions (`EQ-`).
+- [engineering/](engineering/README.md): all the technical work around the research: setup, the environment, the Unimore cluster, running and recording runs, checks and tooling, with its [decisions](engineering/decisions/README.md) (`ED-`) and open [questions](engineering/questions/README.md) (`EQ-`).
 - [research/](research/README.md): the research itself:
   - [literature/](research/literature/README.md) (what others published: paper notes and the bibliography);
   - [knowledge/](research/knowledge/README.md) (general theory, one concept per doc);

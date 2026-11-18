@@ -6,7 +6,7 @@
 
 ## Problem
 
-- AI agents work in this repository. If they commit, push or rewrite history on their own, changes land without a human understanding or approving them, and the history stops reflecting deliberate steps.
+- AI (artificial intelligence) agents work in this repository. If they commit, push or rewrite history on their own, changes land without a human understanding or approving them, and the history stops reflecting deliberate steps.
 - Commits must stay small, purposeful and readable, so the history explains itself.
 
 ## Options
@@ -37,4 +37,4 @@ Option A ([CONTRIBUTING.md](../../../CONTRIBUTING.md)):
 
 ## Revisit if
 
-- the repository gets other contributors, or a CI that should commit (e.g. generated results).
+- the repository gets other contributors, or a CI (continuous integration) that should commit (e.g. generated results).

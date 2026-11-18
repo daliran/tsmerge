@@ -8,7 +8,7 @@
 ## Problem
 
 - A setup like this one (scripts, cluster rules, reproducibility, docs) has failure paths that a single reading misses.
-- A review by one AI agent anchors on its own first reading; several agents that see each other's work converge on the same opinions.
+- A review by one AI (artificial intelligence) agent anchors on its own first reading; several agents that see each other's work converge on the same opinions.
 - AI reviewers can be confidently wrong: findings must be checked against the files, not trusted.
 - Agreement between AI reviewers is not evidence: they make correlated errors (research on multi-judge panels shows several AI judges are worth far fewer independent votes than their number).
 

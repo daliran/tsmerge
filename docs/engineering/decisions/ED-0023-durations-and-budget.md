@@ -7,7 +7,7 @@
 
 ## Problem
 
-- The cluster's yearly budget is a hard limit, and one run per GPU job ([ED-0003](ED-0003-runs-and-jobs.md)) bills at least 6 standard hours per GPU-hour, busy or not.
+- The cluster's yearly budget is a hard limit, and one run per GPU (graphics processing unit) job ([ED-0003](ED-0003-runs-and-jobs.md)) bills at least 6 standard hours per GPU-hour, busy or not.
 - More pressing in practice: choosing time limits. A run that hits its limit is lost and restarted from scratch ([ED-0021](ED-0021-runs-and-their-inputs.md)), and a run gets its limit minus 2 minutes ([ED-0006](ED-0006-run-endings.md)).
 - The author's budget for this project is ample: cost is a secondary concern.
 
@@ -15,7 +15,7 @@
 
 ### A — look at durations and cost from the run records
 
-- `run.json` already holds start, end, time limit, CPUs and GPUs: a small script turns them into a table.
+- `run.json` already holds start, end, time limit, CPUs (central processing units) and GPUs: a small script turns them into a table.
 
 ### B — no tracking
 

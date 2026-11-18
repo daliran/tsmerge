@@ -12,10 +12,10 @@
 
 ## Options
 
-- **A. wandb,** offline on the cluster and synced from your machine after pulling: live dashboards and a shared UI.
+- **A. wandb,** offline on the cluster and synced from your machine after pulling: live dashboards and a shared UI (user interface).
   - Costs:
-    - a new dependency (several thousand files in the cluster environment, which already hit the home's file limit, [ED-0005](ED-0005-uv-cache-on-the-cluster.md)),
-    - an API key
+    - a new dependency (several thousand files in the cluster environment, which already ran into the home's suspected file limit, [ED-0005](ED-0005-uv-cache-on-the-cluster.md)),
+    - an API (application programming interface) key
     - and a sync step.
   - Whether compute nodes reach the internet wasn't verified ([EQ-0014](../questions/EQ-0014-compute-node-internet.md)).
 - **B. Curves in the run folder:** a file written by the run helper, pulled and backed up with the run; no setup, no dashboard.

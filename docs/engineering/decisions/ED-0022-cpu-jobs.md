@@ -7,7 +7,7 @@
 
 ## Problem
 
-- [ED-0002](ED-0002-cluster-partition.md) sends CPU-only and light work (data preparation, aggregating results) to `all_serial`, but `submit.sh` only supported GPU jobs: it always requested a GPU and the GPU allow-list, and every job checked its GPU.
+- [ED-0002](ED-0002-cluster-partition.md) sends work that needs only the CPU (central processing unit), and light work (data preparation, aggregating results), to `all_serial`, but `submit.sh` only supported GPU (graphics processing unit) jobs: it always requested a GPU and the GPU allow-list, and every job checked its GPU.
 - So such work ran either by hand (no frozen code, no `run.json`) or as a billed GPU job.
 
 ## Options

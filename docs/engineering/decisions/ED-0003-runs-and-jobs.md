@@ -33,52 +33,13 @@ Two known pitfalls to avoid:
 
 ## Decision
 
-Option A.
+Option A: one run per job, each run in its own folder, named by a run id generated locally.
 
-### Concepts
-
-- **Experiment:** a named study (lowercase letters, digits, `-`, `_`). It groups runs. Experiment names and ids: [ED-0032](ED-0032-experiment-ids.md).
-- **Run:** one execution of one configuration, one seed included.
-- **Job:** one Slurm submission. One job runs exactly one run.
-- **Sweep:** a set of runs, each still one job (or one task of a Slurm job array), grouped by a sweep id ([ED-0009](ED-0009-run-records.md)).
-
-### Run id
-
-`<YYYYMMDD-HHMMSS>-<4 hex>`, e.g. `20261102-141503-a3f9`.
-
-- Generated on your machine when the run is launched, never from the Slurm job id.
-- The same id names the run folder, the line in `outputs/jobs.log`, and the wandb run if wandb is added later.
-- A run folder is never reused ([ED-0010](ED-0010-safe-submissions.md)).
-
-### Run folder
-
-The same locally and on the cluster:
-
-```
-<runs root>/<experiment>/<run id>/
-├─ run.json      how the run was launched and how it went (ED-0009, ED-0006)
-├─ config.json   what the run computed with (ED-0009)
-├─ code/         frozen copy of the code the run executes (kept on the cluster, not pulled;
-│                deleted at the end of local runs, ED-0029)
-├─ provenance/   uncommitted changes: patch.diff, git-status.txt (ED-0007)
-├─ output.log    everything the command printed
-├─ results/      small result files (json, csv)
-├─ checkpoints/  model weights (pulled only on request)
-└─ wandb/        reserved for wandb's local files, if wandb is added
-```
-
-### Roots
-
-| Where | Path |
-|---|---|
-| Local runs root | `outputs/runs/` (git-ignored) |
-| Cluster runs root | `/work/<account>/<user>/tsmerge/runs/` |
-| Cluster code mirror (latest submitted code, for remote debugging) | `/homes/<user>/tsmerge/code/` |
-| Cluster environment | `/homes/<user>/tsmerge/venv/` |
-| Cluster per-job temporary files | `/work/<account>/<user>/tsmerge/tmp/<job id>/`, deleted at job end |
-
-- **Pull:** cluster runs are copied into `outputs/runs/` with the same paths, without `code/`; checkpoints only on request.
-- **Code changes:** only locally, never on the cluster, wherever a run is executed or debugged.
+- **One job, one run:** an experiment groups runs; a sweep is a set of runs, each still one job (or one task of a Slurm job array). The terms are defined in [runs.md](../runs.md#concepts); experiment names and ids in [ED-0032](ED-0032-experiment-ids.md).
+- **Run id:** a timestamp plus 4 hex characters, generated on your machine when the run is launched, never from the Slurm job id ([runs.md](../runs.md#run-id)).
+- **Run folder:** one per run, with the same layout locally and on the cluster, and never reused ([runs.md](../runs.md#run-folder), [ED-0010](ED-0010-safe-submissions.md)). Configuration lives in the run's records, never in folder names ([ED-0009](ED-0009-run-records.md)).
+- **Pulled back:** cluster runs are copied into the local runs root with the same paths, without the code copy; checkpoints only on request ([runs.md](../runs.md#run-folder)).
+- **Code changes** happen only locally, never on the cluster, wherever a run is executed or debugged ([running.md](../running.md#the-model-local-first)).
 
 ## Consequences
 

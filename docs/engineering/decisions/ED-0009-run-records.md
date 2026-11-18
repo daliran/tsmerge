@@ -10,7 +10,7 @@ A result is only useful if you can later say what produced it and compare it wit
 
 - **M3:** runs recorded their command line, but no resolved configuration, seed, data version or determinism settings; analysis would have had to parse command lines.
 - **M14:** [ED-0003](ED-0003-runs-and-jobs.md) promised a sweep id in `run.json`, but nothing set one.
-- **M15:** the Slurm options a job actually got (time limit, GPUs, overrides) weren't recorded, and `sacct`'s records expire.
+- **M15:** the Slurm options a job actually got, such as its time limit, its GPUs (graphics processing units) and any overrides, weren't recorded, and `sacct`'s records expire.
 
 ## Options
 
@@ -25,22 +25,19 @@ A result is only useful if you can later say what produced it and compare it wit
 
 ## Decision
 
-Option A.
+Option A: two records per run, each with fixed contents. Their fields are listed in [runs.md](../runs.md).
 
-**`run.json`**, written by `submit.sh` and completed by the job:
-
-- identity: run id, experiment, **sweep id** (`SWEEP=<id> scripts/cluster/submit.sh …`), command;
-- code and environment: commit, uncommitted changes (yes/no), `uv.lock` hash, uv version;
-- **the Slurm options actually used:** account, partition, GPU constraint, nodes, tasks, CPUs, GPUs, time limit, warning signal, extra options;
-- where it ran: host, job id, GPU model and compute capability, driver, Python, PyTorch, CUDA and cuDNN versions;
-- how it ended ([ED-0006](ED-0006-run-endings.md)).
-
-**`config.json`**, written by the experiment code when the run starts, locally and on the cluster:
-
-- `config`: every setting with its final value, **defaults included**;
-- `seeds`: a training seed and a separate evaluation seed (default: training + 1), so evaluation sampling doesn't depend on training;
-- `data`: each dataset's name, source or version, files checksum and split definition;
-- `determinism`: `cudnn.deterministic`, `cudnn.benchmark`, `allow_tf32` (matmul and cuDNN), `use_deterministic_algorithms`.
+- **[`run.json`](../runs.md#runjson-how-the-run-was-launched-and-how-it-went)**, written by `submit.sh` and completed by the job, records five groups:
+  - the run's identity, its **sweep id** included (`SWEEP=<id> scripts/cluster/submit.sh …`);
+  - the code and environment;
+  - **the Slurm options actually used**;
+  - where it ran;
+  - how it ended ([ED-0006](ED-0006-run-endings.md)).
+- **[`config.json`](../runs.md#configjson-what-the-run-computed-with)**, written by the experiment code when the run starts, locally and on the cluster, records four:
+  - every setting with its final value, **defaults included**;
+  - the seeds: a training seed and a separate evaluation seed, so evaluation sampling doesn't depend on training;
+  - each dataset, with its version, checksum and split;
+  - the PyTorch determinism settings.
 
 ## Consequences
 

@@ -22,13 +22,13 @@ Why: results must be traceable months later, by you and by examiners; cluster st
 | Piece | What it does | Why |
 |---|---|---|
 | **uv** | Installs Python and every package, locally and on the cluster | One tool, one lockfile: identical environments on every machine ([ED-0001](decisions/ED-0001-python-and-pytorch.md)) |
-| `pyproject.toml` | Lists the dependencies (PyTorch 2.14.1 for CUDA 12.6, numpy; pytest and ruff for development) and the tools' settings | The single place where dependencies are chosen |
+| `pyproject.toml` | Lists the dependencies (PyTorch 2.14.1 for CUDA (Compute Unified Device Architecture) 12.6, numpy; pytest and ruff for development) and the tools' settings | The single place where dependencies are chosen |
 | `uv.lock` | Pins the exact version of every package | Reproducibility: the same lockfile gives the same environment |
 | `.python-version` | Pins Python 3.12.16 | Not just "3.12": every machine runs the identical build |
 
 - Locally the environment is `.venv/` (`uv sync`); on the cluster it's built by `setup_remote.sh` ([section 4](#4-running-on-the-cluster)).
 - **Why CUDA 12.6:** the newest PyTorch build the cluster's drivers (535) support.
-  - It covers 72 of the cluster's 87 GPUs.
+  - It covers 72 of the cluster's 87 GPUs (graphics processing units).
   - Blackwell GPUs can't run it, so they're always excluded ([ED-0001](decisions/ED-0001-python-and-pytorch.md), [ED-0004](decisions/ED-0004-gpu-allow-list.md)).
 
 Reference: [setup.md](setup.md#4-python-with-uv).
@@ -47,11 +47,15 @@ Reference: [setup.md](setup.md#4-python-with-uv).
 
 ![A recorded local run, step by step](assets/local-run.png)
 
+*Source: [assets/local-run.mmd](assets/local-run.mmd)*
+
 Reference: [running.md](running.md#running-locally).
 
 ## 4. Running on the cluster
 
 ![Your machine and the cluster: where code, environments, runs and data live](assets/machines-and-storage.png)
+
+*Source: [assets/machines-and-storage.mmd](assets/machines-and-storage.mmd)*
 
 | Script (`scripts/cluster/`) | What it does | Why |
 |---|---|---|
@@ -60,16 +64,18 @@ Reference: [running.md](running.md#running-locally).
 | `job.sbatch` | The generic job: checks the environment and the GPU, runs the command, **always records how it ended** | A run's status is reliable even on time-outs and cancels ([ED-0006](decisions/ED-0006-run-endings.md)) |
 | `status.sh`, `logs.sh` | Your queue or one job's state; the end of a job's output | Follow jobs without remembering Slurm commands |
 | `pull.sh` | Copies runs back into `outputs/runs/`, without code and (unless asked) checkpoints | Cluster storage isn't backed up ([ED-0025](decisions/ED-0025-run-safety.md)) |
-| `defaults.sh` | Every Slurm setting: partition, allowed GPU models, CPUs, time limit | Settings are decisions, so they're committed in one place ([ED-0002](decisions/ED-0002-cluster-partition.md), [ED-0027](decisions/ED-0027-gpu-pool.md)) |
+| `defaults.sh` | Every Slurm setting: partition, allowed GPU models, CPUs (central processing units), time limit | Settings are decisions, so they're committed in one place ([ED-0002](decisions/ED-0002-cluster-partition.md), [ED-0027](decisions/ED-0027-gpu-pool.md)) |
 | `common.sh` | Shared helpers: loads `.env`, checks the connection, copies code, builds the provenance patch | Written once, used by every script |
 | `run_info.py` | Adds where and how a run ran (host, GPU, versions, start, end, status) to `run.json` | Used by cluster jobs and local runs alike |
 | `check_gpu.py` | Stops a job at once on a GPU this PyTorch can't use | A clear error instead of a cryptic one ([ED-0004](decisions/ED-0004-gpu-allow-list.md)) |
 
-- **Before using the cluster each session:** `scripts/start-session.sh` unlocks your SSH keys and opens one shared connection, so scripts never ask for passwords ([ED-0015](decisions/ED-0015-session-unlock.md)).
+- **Before using the cluster each session:** `scripts/start-session.sh` unlocks your SSH (Secure Shell) keys and opens one shared connection, so scripts never ask for passwords ([ED-0015](decisions/ED-0015-session-unlock.md)).
 - **Personal values** (account, paths, keys) live in the git-ignored `.env`; its template is `.env.example` ([ED-0014](decisions/ED-0014-personal-values.md)).
 - **Lessons the cluster taught us** are in [cluster.md](cluster.md#observed-behavior): the file limit suspected on `/homes`, the 24 GB rule, no requeueing, the unreachable data node.
 
 ![One cluster run, from submit.sh to the pulled results](assets/cluster-run.png)
+
+*Source: [assets/cluster-run.mmd](assets/cluster-run.mmd)*
 
 Reference: [running.md](running.md#running-on-the-cluster), [scripts/cluster/README.md](../../scripts/cluster/README.md).
 
@@ -88,6 +94,8 @@ Every run folder, local or cluster, holds the same files ([runs.md](runs.md)):
 
 ![The statuses a run goes through](assets/run-statuses.png)
 
+*Source: [assets/run-statuses.mmd](assets/run-statuses.mmd)*
+
 Experiments are named `e<NNNN>-<slug>`, e.g. `e0001-joint-vs-merge` ([ED-0032](decisions/ED-0032-experiment-ids.md)).
 
 ## 6. Quality gates: what keeps the repository clean
@@ -99,9 +107,9 @@ Experiments are named `e<NNNN>-<slug>`, e.g. `e0001-joint-vs-merge` ([ED-0032](d
 | `.githooks/commit-msg` | Rejects messages that aren't Conventional Commits | A readable history |
 | `.shellcheckrc` | ShellCheck's options, shared by `check.sh` and the editor | Both check scripts the same way |
 | [`tests/`](../../tests/README.md) | The tests of the scripts and the helper | Behavior that matters (run endings, the guard, GPU rules) can't silently break |
-| `.gitignore`, `.gitattributes` | What git never stores; line endings (LF) and binary files | No personal data, outputs or datasets in git; scripts that run on Linux |
+| `.gitignore`, `.gitattributes` | What git never stores; line endings (LF, line feed) and binary files | No personal data, outputs or datasets in git; scripts that run on Linux |
 
-- People run every git command; AI agents only propose commits ([ED-0017](decisions/ED-0017-git-by-people.md)).
+- People run every git command; AI (artificial intelligence) agents only propose commits ([ED-0017](decisions/ED-0017-git-by-people.md)).
 - Committed files hold no personal data and no references to earlier implementations ([ED-0018](decisions/ED-0018-self-contained-repository.md)).
 
 Reference: [CONTRIBUTING.md](../../CONTRIBUTING.md).
@@ -123,6 +131,8 @@ Setting it up: [setup.md](setup.md#9-vs-code); using it: [running.md](running.md
 
 ![How a question becomes a decision](assets/questions-and-decisions.png)
 
+*Source: [assets/questions-and-decisions.mmd](assets/questions-and-decisions.mmd)*
+
 ## 9. AI agent tooling
 
 - `CLAUDE.md`: the rules AI agents follow in this repository.
@@ -133,7 +143,7 @@ Setting it up: [setup.md](setup.md#9-vs-code); using it: [running.md](running.md
 
 - `docs/research/literature/`: one verified distillation note per paper, the source of truth for what it says, and code references (a checklist per library).
   - `references.bib` there is the bibliography, one entry per source, keyed by bibkey (`ilharco2023editing`).
-- `docs/research/knowledge/`: general theory for people, one concept per doc (signals, time series, evaluation, anomaly detection, drift, models, learning); figures drawn by one script per `assets/` folder.
+- `docs/research/knowledge/`: general theory for people, one concept per doc (signals, time series, data preparation, evaluation, anomaly detection, drift, models, learning); figures drawn by one script per `assets/` folder.
 - `docs/research/method/`: everything specific to this work (protocol, experiments, findings), created as it's needed.
 - `docs/research/decisions/` and `docs/research/questions/`: research decisions (`RD-`) and open research questions (`RQ-`), including how the research docs themselves work.
 - The PDFs themselves stay local, in the git-ignored `docs/research/literature/papers/` folder, beside their notes: the repository is public, and most papers can't be redistributed ([RD-0001](../research/decisions/RD-0001-literature.md)).

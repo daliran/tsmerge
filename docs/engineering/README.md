@@ -4,13 +4,25 @@ How this repository works: setting it up, running experiments, and making change
 
 This folder is only about the machinery. What the research is about lives in [research/](../research/README.md).
 
+## Reading order
+
+New to the repository? Read in this order; the [contents](#contents) below say when to come back to each file.
+
+1. [overview.md](overview.md): how the pieces fit together and why each exists.
+2. [setup.md](setup.md): prepare your machine and your cluster account, once.
+3. [running.md](running.md): run things day to day, locally and on the cluster.
+4. [runs.md](runs.md): what a run is and what it records, to read and analyze results.
+5. [cluster.md](cluster.md): the cluster's facts and rules, when you need one.
+6. [decisions/](decisions/README.md) and [questions/](questions/README.md): why things are as they are, and what is still open.
+7. [CONTRIBUTING.md](../../CONTRIBUTING.md): how a change gets in.
+
 ## Contents
 
 | File | Concern | When you read it |
 |---|---|---|
 | [overview.md](overview.md) | A guided tour: how the pieces fit together, why each exists, and every file in the repository | first, to understand the repository; whenever a file's purpose is unclear |
-| [setup.md](setup.md) | One-time setup: your machine (Linux or WSL2: tools, git, SSH, Python with uv, GPU) and your cluster account | once per machine or account |
-| [cluster.md](cluster.md) | Reference facts about the Unimore AImageLab-HPC cluster: access, partitions, GPUs, accounts, storage, rules | when you need a fact |
+| [setup.md](setup.md) | One-time setup of your machine and your cluster account. For the machine, Linux or WSL2 (Windows Subsystem for Linux): tools, git, SSH (Secure Shell), Python with uv, the GPU (graphics processing unit) | once per machine or account |
+| [cluster.md](cluster.md) | Reference facts about the Unimore AImageLab-HPC (high-performance computing) cluster: access, partitions, GPUs, accounts, storage, rules | when you need a fact |
 | [running.md](running.md) | Daily operation: running locally and on the cluster, debugging, getting results back | every working day |
 | [runs.md](runs.md) | What a run is: concepts, experiment names, run ids, folder layout, what each record holds (`run.json`, `config.json`, metrics, curves), statuses, provenance | when reading or analyzing runs |
 | [assets/](assets/README.md) | The diagrams shown in these docs (Mermaid sources and rendered images), and how diagrams work everywhere in the repository | when changing a diagram |

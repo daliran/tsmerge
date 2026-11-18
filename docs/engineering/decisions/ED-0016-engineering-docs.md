@@ -6,7 +6,7 @@
 
 ## Problem
 
-- The first engineering docs (then called project docs) mixed reference facts, one-time setup, daily how-to and contribution rules: hard to find things, and the same fact ended up in several places.
+- The first engineering docs mixed reference facts, one-time setup, daily how-to and contribution rules: hard to find things, and the same fact ended up in several places.
 - Open points and resolved ones were tracked in different ways (a review record, questions, decisions), duplicating information.
 - Decisions taken in conversation were lost unless written down.
 

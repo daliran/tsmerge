@@ -5,13 +5,13 @@
 
 ## Why it matters
 
-- `all_serial` is free, and its 8 P100 GPUs are the only ones there this PyTorch build supports (the K80s are too old) ([ED-0002](../decisions/ED-0002-cluster-partition.md)).
+- `all_serial` is free, and its 8 P100 GPUs (graphics processing units) are the only ones there this PyTorch build supports (the K80s are too old) ([ED-0002](../decisions/ED-0002-cluster-partition.md)).
 - If they work, light GPU work (short checks, small evaluations) can run without spending the budget; if not, every GPU job is billed.
-- PyTorch 2.14.1 with CUDA 12.6 has kernels for the P100 (`sm_60`, [ED-0001](../decisions/ED-0001-python-and-pytorch.md)); what isn't known is the node's driver: CUDA 12.x needs a driver of at least the 525 series.
+- PyTorch 2.14.1 with CUDA 12.6 (Compute Unified Device Architecture, NVIDIA's GPU computing platform) has kernels for the P100 (`sm_60`, [ED-0001](../decisions/ED-0001-python-and-pytorch.md)); what isn't known is the node's driver: CUDA 12.x needs a driver of at least the 525 series.
 
 ## Options
 
-- **A. Test it once:** a short CPU-profile job on `all_serial` that requests the P100 (`CLUSTER_PROFILE=cpu SBATCH_OPTS="--constraint=gpu_P100_16G --gres=gpu:1" scripts/cluster/submit.sh hello python -m tsmerge.hello`).
+- **A. Test it once:** a short job with the CPU profile (CPU: central processing unit) on `all_serial` that requests the P100 (`CLUSTER_PROFILE=cpu SBATCH_OPTS="--constraint=gpu_P100_16G --gres=gpu:1" scripts/cluster/submit.sh hello python -m tsmerge.hello`).
   - Then read the driver and the result in `run.json`.
   - About a minute, free.
 - **B. Never use GPUs on `all_serial`:** simpler; light GPU work goes to `all_usr_prod`, billed.

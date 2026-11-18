@@ -10,10 +10,10 @@
 
 ## Options
 
-- **A. Test it once:** a short CPU job that tries an HTTPS request to a public site and records the result.
+- **A. Test it once:** a short CPU (central processing unit) job that tries an HTTPS (Hypertext Transfer Protocol Secure) request to a public site and records the result.
   - About a minute, free on `all_serial`.
-  - Though `all_serial` runs on the login nodes, which may differ from the GPU nodes: the test would also need one short job on `all_usr_prod`, billed: a fraction of a standard hour.
-- **B. Ask the HPC helpdesk.**
+  - Though `all_serial` runs on the login nodes, which may differ from the GPU (graphics processing unit) nodes: the test would also need one short job on `all_usr_prod`, billed: a fraction of a standard hour.
+- **B. Ask the HPC (high-performance computing) helpdesk.**
 - **C. Assume no:** design anything online to run offline in jobs and sync from your machine.
 
 ## Recommendation

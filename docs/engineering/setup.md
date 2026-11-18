@@ -1,10 +1,10 @@
 # Setup
 
-How to prepare a local machine to work on this repository: base tools, git, SSH (GitHub and the Unimore AImageLab-HPC cluster), Python, the GPU, optionally Docker for the diagrams, and VS Code.
+How to prepare a local machine to work on this repository: base tools, git, SSH (Secure Shell) access to GitHub and to the Unimore AImageLab-HPC (high-performance computing) cluster, Python, the GPU (graphics processing unit), optionally Docker for the diagrams, and VS Code.
 
 Facts about the cluster are in [cluster.md](cluster.md); daily use in [running.md](running.md).
 
-Everything here works on **native Linux** and on **WSL2 on Windows**. Where the two differ, both are given; the differences are summed up in [Native Linux or WSL2](#native-linux-or-wsl2).
+Everything here works on **native Linux** and on **WSL2 on Windows** (the Windows Subsystem for Linux, version 2). Where the two differ, both are given; the differences are summed up in [Native Linux or WSL2](#native-linux-or-wsl2).
 
 **WSL2:**
 
@@ -28,17 +28,19 @@ sudo apt update
 sudo apt install make rsync openssh-client curl keychain git-lfs shellcheck
 ```
 
-(Ubuntu/Debian; Ubuntu 24.04 LTS recommended, since older releases ship outdated packages. On other distributions, install the same packages with their package manager.)
+(Ubuntu/Debian; Ubuntu 24.04 LTS (long-term support) recommended, since older releases ship outdated packages. On other distributions, install the same packages with their package manager.)
+
+What three of them are for:
+
+- `keychain` keeps SSH keys unlocked for the session ([step 3](#3-ssh-github-and-the-cluster)).
+- `git-lfs` (Git Large File Storage) stores large binary files outside the normal git history, if the repository ever needs it.
+- `shellcheck` checks the shell scripts for bugs (see [CONTRIBUTING.md](../../CONTRIBUTING.md#checks-before-committing)).
 
 **Upgrading an older Ubuntu** goes one LTS at a time (20.04 → 22.04 → 24.04): run `sudo do-release-upgrade`, restart (on WSL2: `wsl --shutdown`), and repeat.
 
 - On WSL2, enable systemd first (above).
 - When the upgrade asks whether to keep a locally modified configuration file you never edited on purpose, take the package maintainer's version.
-- Afterwards, re-add any PPA (the upgrade disables them) and run `sudo apt autoremove`.
-
-- `keychain` keeps SSH keys unlocked for the session ([step 3](#3-ssh-github-and-the-cluster)).
-- `git-lfs` stores large binary files outside the normal git history, if the repository ever needs it.
-- `shellcheck` checks the shell scripts for bugs (see [CONTRIBUTING.md](../../CONTRIBUTING.md#checks-before-committing)).
+- Afterwards, re-add any PPA (personal package archive; the upgrade disables them) and run `sudo apt autoremove`.
 
 ## 2. Git
 
@@ -76,7 +78,7 @@ git config --global push.autoSetupRemote true     # the first push sets the upst
 git config --global push.followTags true          # push annotated tags with their commits
 git config --global fetch.prune true              # drop refs to branches deleted on the remote
 
-# Line endings: convert CRLF to LF on commit, never the other way
+# Line endings: convert CRLF (carriage return + line feed) to LF (line feed) on commit, never the other way
 git config --global core.autocrlf input
 
 # Editor for commit messages and rebases ("nano" works too)
@@ -117,7 +119,7 @@ Use **one key per host**: one for GitHub, one for the cluster.
 - This guide names each key `id_<type>_<host>`, e.g. `id_ed25519_github` or `id_rsa_github`: the type is the algorithm, the suffix is the host it opens.
 - Any name works, since ssh only uses the file `IdentityFile` points to.
 - For new keys, use **Ed25519**: the modern default, short and fast.
-- Existing RSA keys (2048 bits or more) are fine to keep.
+- Existing RSA (Rivest–Shamir–Adleman) keys (2048 bits or more) are fine to keep.
 
 **New keys** (any machine):
 
@@ -194,13 +196,7 @@ eval "$(keychain --eval --quiet --noask)"
 scripts/start-session.sh
 ```
 
-It:
-
-- loads the SSH keys into the agent, asking only for the passphrases of keys not loaded yet;
-- opens the shared connection to the cluster (`ssh -fN ailb`), asking for the cluster password only if no connection is open;
-- checks GitHub and the cluster, and prints what is unlocked.
-
-It is safe to rerun: whatever is already unlocked is skipped.
+It unlocks the keys and the cluster connection, asking only for what isn't unlocked yet, and checks both; it is safe to rerun. Its steps: [scripts/README.md](../../scripts/README.md#start-sessionsh).
 
 **How long a session lasts:**
 
@@ -227,7 +223,7 @@ ssh ailb hostname        # second time: returns instantly (connection reused)
 
 **If the cluster asks for a password after the key** (`ssh -v` shows `Authenticated using "publickey" with partial success`), it requires both.
 
-Scripts can't type the password, so open the shared connection by hand at the start of each working session, as described in [running.md](running.md#start-each-session).
+Scripts can't type the password, so start each working session with `scripts/start-session.sh`: it opens the shared connection and asks for the password once ([running.md](running.md#start-each-session)).
 
 Your cluster account is prepared once, in [step 7](#7-the-cluster-once-per-account).
 
@@ -255,7 +251,7 @@ uv can run a project with two kinds of Python:
 By default, uv uses a system Python when it matches the project's version. This project uses **managed Pythons only** (`python-preference = "only-managed"`):
 
 - every machine (your workstation, the cluster) runs the identical Python build;
-- an OS upgrade, which replaces the system Python, never changes the project's Python;
+- an operating-system upgrade, which replaces the system Python, never changes the project's Python;
 - the cluster's system Python (a different version) is never picked up by mistake.
 
 The setting lives in two places:
@@ -289,7 +285,7 @@ The cluster uses uv the same way, so local and cluster runs use the same Python 
 
 ## 5. GPU and CUDA (optional)
 
-A local NVIDIA GPU is optional: without one, everything runs on CPU, only slower. You only need the **driver**. You don't need the CUDA toolkit, because PyTorch wheels ship their own CUDA runtime.
+A local NVIDIA GPU is optional: without one, everything runs on the CPU (central processing unit), only slower. You only need the **driver**. You don't need the CUDA (Compute Unified Device Architecture, NVIDIA's platform for computing on GPUs) toolkit, because PyTorch wheels ship their own CUDA runtime.
 
 | | Native Linux | WSL2 on Windows |
 |---|---|---|
@@ -325,7 +321,7 @@ scripts/run_local.sh hello python -m tsmerge.hello
   git config core.hooksPath .githooks
   ```
 
-- An existing clone made over HTTPS can switch to SSH: `git remote set-url origin git@github.com:<owner>/tsmerge.git`.
+- An existing clone made over HTTPS (Hypertext Transfer Protocol Secure) can switch to SSH: `git remote set-url origin git@github.com:<owner>/tsmerge.git`.
 - **WSL2:** clone into the WSL filesystem (e.g. under `~`), **not** under `/mnt/c` or `/mnt/d`: the Windows drives are much slower for git, uv and rsync.
   - To edit in VS Code on Windows, install the *WSL* extension and run `code .` from the repo in a WSL shell.
 - **VS Code:** set it up as in [step 9](#9-vs-code).
@@ -334,7 +330,7 @@ scripts/run_local.sh hello python -m tsmerge.hello
 
 Prepares your account on the Unimore cluster ([cluster.md](cluster.md)) to run this project's jobs. It needs the SSH setup of [step 3](#3-ssh-github-and-the-cluster) and the repository of [step 6](#6-the-repository).
 
-1. **Personal values:** copy `.env.example` to `.env` (git-ignored) and fill it in: your SSH keys, the Slurm account (`susage` on the cluster lists yours), and your home and work folders on the cluster.
+1. **Personal values:** in the `.env` created in [step 3](#unlock-everything-once-per-session), fill in the rest: the Slurm account (`susage` on the cluster lists yours), and your home and work folders on the cluster.
 2. **Open the session:** `scripts/start-session.sh`.
 3. **Install uv on the cluster**, once per account (a few seconds, on the login node; same installer as on your machine, [step 4](#4-python-with-uv)):
 
@@ -445,7 +441,7 @@ Nothing to set by hand: `.vscode/settings.json` holds it.
 
 - **`Permission denied (publickey)` from GitHub:** check which key ssh offers and whether GitHub accepts it: `ssh -v -T git@github.com 2>&1 | grep -E "Offering|accepts"`.
   - If it is accepted but still fails, the key has a passphrase and no prompt was possible (scripts, `BatchMode`): load it with `keychain`.
-- **`Permission denied (password)` from the cluster:** the key was accepted but the cluster also wants a password; open the connection by hand first ([running.md](running.md#start-each-session)).
+- **`Permission denied (password)` from the cluster:** the key was accepted but the cluster also wants a password; run `scripts/start-session.sh` first, which opens the shared connection and asks for the password once ([running.md](running.md#start-each-session)).
 - **`do-release-upgrade` hangs** (the log shows it stuck on `snap list`): systemd isn't enabled in WSL2; see the WSL2 notes at the top.
 - **`UNPROTECTED PRIVATE KEY FILE`:** the key's permissions are too open; `chmod 600` it. On WSL2, this is what happens with keys used directly from `/mnt/c`.
 - **`ssh ailb` is slow every time:** the `Control*` lines aren't used; check that you edited the right `~/.ssh/config` (WSL's, on Windows).

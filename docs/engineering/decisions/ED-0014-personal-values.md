@@ -6,8 +6,8 @@
 
 ## Problem
 
-- The scripts need personal values: SSH key names, the cluster account, home and work paths. Committed files must never contain them (the privacy rule in [CLAUDE.md](../../../CLAUDE.md)).
-- Project settings (partition, allowed GPUs, job defaults) are decisions: they must be visible in git and the same on every machine.
+- The scripts need personal values: SSH (Secure Shell) key names, the cluster account, home and work paths. Committed files must never contain them (the privacy rule in [CLAUDE.md](../../../CLAUDE.md)).
+- Project settings, such as the partition, the allowed GPUs (graphics processing units) and the job defaults, are decisions: they must be visible in git and the same on every machine.
 
 ## Options
 

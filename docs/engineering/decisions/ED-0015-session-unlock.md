@@ -6,8 +6,8 @@
 
 ## Problem
 
-- The SSH keys have passphrases, and the cluster asks for a password after the key ([cluster.md](../cluster.md#access)).
-- Every new terminal asked for the passphrases again, after each WSL restart.
+- The SSH (Secure Shell) keys have passphrases, and the cluster asks for a password after the key ([cluster.md](../cluster.md#access)).
+- Every new terminal asked for the passphrases again, after each WSL (Windows Subsystem for Linux) restart.
 - Scripts run ssh non-interactively: they can't type a password, so without unlocked keys and an open connection they fail with `Permission denied`.
 
 ## Options

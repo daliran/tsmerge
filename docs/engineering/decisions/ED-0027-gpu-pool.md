@@ -7,12 +7,12 @@
 
 ## Problem
 
-- [ED-0002](ED-0002-cluster-partition.md) keeps the project off `boost_usr_prod`, but `all_usr_prod` contains the same high-end nodes (L40S, A40). The GPU list decides which nodes a job may use.
+- [ED-0002](ED-0002-cluster-partition.md) keeps the project off `boost_usr_prod`, but `all_usr_prod` contains the same high-end nodes (L40S, A40). The GPU (graphics processing unit) list decides which nodes a job may use.
 - The choice sets:
   - how many GPUs are available (queue times),
   - how much memory a job can count on,
-  - and how comparable runs are: Ampere and newer GPUs use TF32 for convolutions by default, older ones don't, so a difference between two runs could come from the node rather than the method (first expert review, item M4).
-- **A cluster rule found on 2026-11-02:** on `all_usr_prod`, a job whose GPU list asks for more than 24 GB of GPU memory is refused ("Jobs requiring > 24G VRAM must be run on the 'boost_usr_prod' partition").
+  - and how comparable runs are: Ampere and newer GPUs use TF32 (TensorFloat-32) for convolutions by default, older ones don't, so a difference between two runs could come from the node rather than the method (first expert review, item M4).
+- **A cluster rule found on 2026-11-02:** on `all_usr_prod`, a job whose GPU list asks for more than 24 GB of GPU memory is refused ("Jobs requiring > 24G VRAM must be run on the 'boost_usr_prod' partition"; VRAM, video random-access memory, is the GPU's memory).
   - The cluster computes the minimum memory over the list: a mixed list (minimum 8 GB) is accepted; a list of only L40S or A40 is not.
 
 ## Options

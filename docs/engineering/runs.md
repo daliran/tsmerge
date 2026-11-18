@@ -63,7 +63,7 @@ Every recorded run gets these environment variables. The experiment code reads t
 | `DATA_DIR` | the datasets folder ([ED-0020](decisions/ED-0020-dataset-location.md)) | `/work/<project account>/<username>/tsmerge/data/` | `DATA_DIR` in `.env`, or `data/` in the repository | `DATA_DIR` if set (the debugger loads `.env`; in a terminal, `uv run --env-file .env`), or `data/` |
 | `RUNS_ROOT` | the root of all runs, to read the outputs of the runs listed in `inputs` ([ED-0021](decisions/ED-0021-runs-and-their-inputs.md)) | `/work/<project account>/<username>/tsmerge/runs/` | `outputs/runs/` | `outputs/runs/` |
 | `TMPDIR` | a temporary folder, deleted at the end of the job | `/work/…/tsmerge/tmp/<job id>/` | the system's | the system's |
-| `SLURM_CPUS_PER_TASK` | the CPU cores the job has, e.g. for data-loader workers | 6 by default | — | — |
+| `SLURM_CPUS_PER_TASK` | the CPU (central processing unit) cores the job has, e.g. for data-loader workers | 6 by default | — | — |
 
 ## `run.json`: how the run was launched and how it went
 
@@ -107,9 +107,9 @@ Written by the experiment code when the run starts, before any computation, loca
 | Field | Contents |
 |---|---|
 | `config` | every setting with its final value, **defaults included**, not only what was typed |
-| `seeds` | a training seed, and a separate evaluation seed (default: training seed + 1) |
+| `seeds` | a training seed, and a separate evaluation seed (default: training seed + 1), so evaluation sampling doesn't depend on training |
 | `data` | for each dataset: name, source or version, a checksum of the files used, the split definition |
-| `determinism` | `cudnn_deterministic`, `cudnn_benchmark`, `allow_tf32_matmul`, `allow_tf32_cudnn`, `use_deterministic_algorithms`: the PyTorch settings `run.set_numerics()` applies (TF32 off by default) |
+| `determinism` | `cudnn_deterministic`, `cudnn_benchmark`, `allow_tf32_matmul`, `allow_tf32_cudnn`, `use_deterministic_algorithms`: the PyTorch settings `run.set_numerics()` applies (TF32, the TensorFloat-32 number format, off by default) |
 
 Results are compared by reading these files, never by parsing commands or folder names. The experiment code writes it with `run.write_config()` ([tsmerge/run.py](../../tsmerge/run.py)); `tsmerge/hello.py` shows how.
 

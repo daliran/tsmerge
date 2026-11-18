@@ -24,7 +24,7 @@
 
 Option B, decided by testing option A (2026-11-02):
 
-- from outside the Unimore network, the data-transfer node's SSH port doesn't answer (the connection times out);
+- from outside the Unimore network, the data-transfer node's SSH (Secure Shell) port doesn't answer (the connection times out);
 - reaching it through the login node as a jump host is refused: the login node doesn't forward connections;
 - so large copies use the login node, and every copy is resumable: `pull.sh` uses `rsync --partial`, and the documented upload command too.
 
@@ -35,5 +35,5 @@ Option B, decided by testing option A (2026-11-02):
 
 ## Revisit if
 
-- you work from inside the Unimore network or VPN (then the data-transfer node may be reachable: test again);
-- the HPC team asks for large transfers to go through the data-transfer node.
+- you work from inside the Unimore network or VPN (virtual private network): then the data-transfer node may be reachable, so test again;
+- the HPC (high-performance computing) team asks for large transfers to go through the data-transfer node.

@@ -8,7 +8,7 @@
 
 The docs explain the structure and the flows (machines, storage, a run's life, decisions) only in text. Diagrams make them faster to understand, but they need:
 
-- a source that can be reviewed in a diff and read by AI agents;
+- a source that can be reviewed in a diff and read by AI (artificial intelligence) agents;
 - an image that shows in every viewer: GitHub, VS Code, Obsidian, a future PDF;
 - a way to keep the image from drifting away from its source.
 
@@ -33,7 +33,7 @@ The docs explain the structure and the flows (machines, storage, a run's life, d
 
 - **Format 2:** each diagram is a `.mmd` source with its rendered `.png`, both committed, in the `assets/` folder beside the docs that show them ([docs/README.md](../../README.md#assets)); the docs embed the PNG and link the source.
 - **Renderer: Docker,** with the image pinned by version and digest (`minlag/mermaid-cli:12.0.0`) in `scripts/render_diagrams.sh`: the same image on every machine, with nothing else to install.
-- **Drift check without Docker:** rendering records each source's SHA-256 in `rendered.sha256`; `scripts/check.sh` fails when a source changed since its last render. So committing other changes never needs Docker.
+- **Drift check without Docker:** rendering records each source's SHA-256 (Secure Hash Algorithm, 256-bit) hash in `rendered.sha256`; `scripts/check.sh` fails when a source changed since its last render. So committing other changes never needs Docker.
 
 ## Consequences
 

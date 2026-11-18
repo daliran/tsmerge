@@ -31,13 +31,13 @@ The run folder layout, and what each run records: [runs.md](runs.md).
 
 ## Start each session
 
-After WSL or the machine restarts, or when the cluster connection has closed (8 hours without use, or a network drop):
+After WSL (Windows Subsystem for Linux) or the machine restarts, or when the cluster connection has closed (8 hours without use, or a network drop):
 
 ```bash
 scripts/start-session.sh
 ```
 
-- It asks for your SSH key passphrases and the cluster password, once, and every terminal and script reuses them.
+- It asks for your SSH (Secure Shell) key passphrases and the cluster password, once, and every terminal and script reuses them.
 - Without it, git pushes and the cluster scripts fail with `Permission denied`.
 - What it does and why: [scripts/README.md](../../scripts/README.md#start-sessionsh). Setting it up: [setup.md](setup.md#unlock-everything-once-per-session).
 
@@ -66,7 +66,7 @@ scripts/run_local.sh hello python -m tsmerge.hello
 - **Ctrl-C** stops a recorded run and records it as `canceled`.
 - `SWEEP=<id>` and `INPUTS="<experiment>/<run id> …"` work as for `submit.sh`.
 - The environment is checked against `uv.lock` before the run starts (`uv sync --locked`).
-- Experiments use the local GPU when PyTorch sees one (`--device auto`, the default), the CPU otherwise.
+- Experiments use the local GPU (graphics processing unit) when PyTorch sees one (`--device auto`, the default), the CPU (central processing unit) otherwise.
 - **WSL2:** the GPU's memory is shared with Windows apps; check `nvidia-smi` before a long local run ([setup.md](setup.md#5-gpu-and-cuda-optional)).
 
 Why it works this way: [ED-0029](decisions/ED-0029-local-runs.md).
@@ -101,6 +101,8 @@ rsync -az --partial data/<dataset>/ ailb:/work/<project account>/<username>/tsme
 
 ### Where jobs run
 
+The cluster's partitions differ in hardware and cost ([cluster.md](cluster.md#partitions-and-gpus)). Each kind of work goes to one of them:
+
 | Work | Partition | Why |
 |---|---|---|
 | GPU training and evaluation | `all_usr_prod` | [ED-0002](decisions/ED-0002-cluster-partition.md) |
@@ -108,11 +110,9 @@ rsync -az --partial data/<dataset>/ ailb:/work/<project account>/<username>/tsme
 | Very light GPU work, free | `all_serial`, on its P100 GPUs only (the K80s are too old): `CLUSTER_PROFILE=cpu SBATCH_OPTS="--constraint=gpu_P100_16G --gres=gpu:1" scripts/cluster/submit.sh …`. Not verified yet: [EQ-0013](questions/EQ-0013-p100-driver.md) | [ED-0002](decisions/ED-0002-cluster-partition.md) |
 | Never | `boost_usr_prod` | reserved for projects that need high-memory GPUs ([ED-0002](decisions/ED-0002-cluster-partition.md)) |
 
-- **CPU-only jobs** (data preparation, aggregating results): `CLUSTER_PROFILE=cpu scripts/cluster/submit.sh …`.
-  - No GPU is requested or checked, and the job runs on `all_serial` (free, at most 4 hours), with the same run folder and records as GPU runs.
+- **CPU-only jobs** (the table's second row) request and check no GPU. They run at most 4 hours, with the same run folder and records as GPU runs.
   - For heavy or long CPU work, add `CLUSTER_CPU_PARTITION=all_usr_prod` (billed, up to 24 hours).
   - Why: [ED-0022](decisions/ED-0022-cpu-jobs.md).
-
 - **GPU models:** jobs run only on the models allowed in `scripts/cluster/defaults.sh`.
   - Blackwell is always excluded, because this PyTorch build can't run on it ([ED-0004](decisions/ED-0004-gpu-allow-list.md)).
   - All other models are allowed, high-memory ones included as part of the mixed list ([ED-0027](decisions/ED-0027-gpu-pool.md)).
@@ -120,6 +120,8 @@ rsync -az --partial data/<dataset>/ ailb:/work/<project account>/<username>/tsme
 - **Every Slurm option** (account, partition, GPUs, time limit, …) is preset: you pass only the experiment name and the command. Defaults and how to override them: [scripts/cluster/README.md](../../scripts/cluster/README.md#commands).
 
 ### The cycle
+
+A cluster run takes four scripts: `submit.sh` sends it, `status.sh` and `logs.sh` follow it, and `pull.sh` brings its results back.
 
 ![One cluster run, from submit.sh to the pulled results](assets/cluster-run.png)
 
@@ -137,20 +139,42 @@ scripts/cluster/logs.sh 123456       # the end of the job's output, while it run
 scripts/cluster/pull.sh hello        # bring the experiment's runs back into outputs/runs/
 ```
 
-- `submit.sh` returns at once: the job runs on its own, even if you close your machine.
+#### Submitting
+
+`submit.sh` prepares the run on your machine, then hands the job to Slurm:
+
+- It returns at once: the job runs on its own, even if you close your machine.
 - **Don't edit files during the few seconds a submission takes:** the run records the working tree as it was when the submission started.
-- **If a submission fails** (for example `sbatch` rejects an option, or the budget is spent), `submit.sh` says which step failed and removes the half-created run folder, so no run is left marked "submitted" without a job.
 - Before submitting, it checks the GPU lists against the cluster, and warns if a GPU model appeared or disappeared ([ED-0004](decisions/ED-0004-gpu-allow-list.md)).
+- **If a submission fails** (for example `sbatch` rejects an option, or the budget is spent), `submit.sh` says which step failed and removes the half-created run folder, so no run is left marked "submitted" without a job.
+
+#### Following a run
+
+Once submitted, a run keeps its own records in its run folder:
+
 - Each run's `run.json` records what ran, where and how it ended; `output.log` holds the job's output.
 - **How a run ended** is always recorded in `run.json`'s `status` (`completed`, `failed`, `timeout`, `canceled`, `stopped`; meanings in [runs.md](runs.md#how-a-run-ended-status)).
   - A run gets its time limit **minus 2 minutes**, and `sacct` shows runs stopped at the limit as `FAILED`: trust `run.json`.
+- **What each run records** (`run.json`, `config.json`), its folder layout and where runs live: [runs.md](runs.md).
+
+#### Sweeps and inputs
+
+Runs can be related: several runs of one comparison, or a run that builds on the outputs of earlier ones. Both are given at submit time:
+
 - **Sweeps:** give the runs of one comparison the same sweep id, so they can be grouped later: `SWEEP=<id> scripts/cluster/submit.sh …`. It's recorded in each run's `run.json`.
 - **Runs that use earlier runs** (e.g. merging fine-tuned checkpoints): list them with `INPUTS="<experiment>/<run id> …" scripts/cluster/submit.sh …`.
   - They are recorded in `run.json`, and the program finds them under `RUNS_ROOT` ([runs.md](runs.md#what-a-run-provides)).
-- **What each run records** (`run.json`, `config.json`), its folder layout and where runs live: [runs.md](runs.md).
+
+#### Keeping the environment current
+
+Every job runs in one shared environment on the cluster, built from `uv.lock` ([below](#the-cluster-environment)):
+
 - After a change to `uv.lock` or to your uv version, rerun `scripts/cluster/setup_remote.sh` first: jobs refuse to run against an outdated environment, or while a rebuild is in progress.
 - **Don't rebuild the environment while jobs are running or queued:** there is one environment, rebuilt in place. Running jobs could load a mix of old and new packages, and queued jobs submitted with the old `uv.lock` will refuse to start.
-- **Uncommitted changes:** `submit.sh` warns, and the run records them in `provenance/patch.diff`, so it can still be rebuilt exactly. For results you'll report, prefer submitting from a clean tree.
+
+#### Uncommitted changes
+
+A run records the code it was submitted with, committed or not. With uncommitted changes, `submit.sh` warns, and the run records them in `provenance/patch.diff`, so it can still be rebuilt exactly. For results you'll report, prefer submitting from a clean tree.
 
 ### The cluster environment
 
@@ -192,7 +216,7 @@ Most debugging happens locally. When it must happen on the cluster:
 - **An interactive shell through Slurm**, never directly on a login node:
 
   ```bash
-  # a GPU, on the debug QOS (high priority, at most 1 h)
+  # a GPU, on the debug QOS (quality of service: high priority, at most 1 h)
   srun --partition=all_usr_prod --qos=all_qos_dbg --account=<project account> \
        --constraint="<allowed GPU models>" --gres=gpu:1 --time=00:30:00 --pty bash
 

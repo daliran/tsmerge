@@ -43,5 +43,5 @@ Option A:
 
 ## Revisit if
 
-- the checks become slow enough to discourage committing (then: run the slow part only in a later CI);
+- the checks become slow enough to discourage committing (then: run the slow part only in a later CI (continuous integration));
 - staged-only checking matters (then: option B).

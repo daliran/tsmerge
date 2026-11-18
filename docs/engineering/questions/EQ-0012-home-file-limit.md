@@ -11,7 +11,7 @@
 
 ## Options
 
-- **A. Ask the HPC helpdesk** for the limit, if any, and how to see current usage against it.
+- **A. Ask the HPC (high-performance computing) helpdesk** for the limit, if any, and how to see current usage against it.
 - **B. Measure it ourselves:** create files in a scratch folder until the error appears, then delete them. Gives a number, but loads the shared file system and risks breaking other work in the home meanwhile; not recommended.
 - **C. Keep working with the hypothesis:** keep the home's file count low (about 128,000 after the 2026-11-01 cleanup, [cluster.md](../cluster.md#observed-behavior)) and treat a new `Disk quota exceeded` as the signal.
 

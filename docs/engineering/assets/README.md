@@ -27,7 +27,7 @@ Diagrams about the repository and its tooling kept elsewhere (research diagrams 
 
 ## How a diagram is stored
 
-- **Source:** a Mermaid file, `<name>.mmd`: plain text, easy to review in a diff, and readable by AI agents.
+- **Source:** a Mermaid file, `<name>.mmd`: plain text, easy to review in a diff, and readable by AI (artificial intelligence) agents.
 - **Image:** `<name>.png`, rendered from the source; the docs embed it, so it shows in every viewer.
 - **Record:** each `assets/` folder with diagrams has a `rendered.sha256` holding the hash of each source at its last render, so `scripts/check.sh` can tell when a PNG is out of date without rendering anything.
 
@@ -58,8 +58,8 @@ Without Docker, you can still edit the docs and commit, as long as no `.mmd` cha
 
 ## Writing Mermaid
 
-- In sequence diagrams, write `<` and `>` as `#lt;` and `#gt;`; in flowchart labels, as `&lt;` and `&gt;`. Otherwise they are read as HTML and disappear.
+- In sequence diagrams, write `<` and `>` as `#lt;` and `#gt;`; in flowchart labels, as `&lt;` and `&gt;`. Otherwise they are read as HTML (HyperText Markup Language) and disappear.
 - **Avoid arrows into groups nested inside other groups:** the default layout then routes them around the whole picture.
   - Keep groups one level deep and let the flow go one way (e.g. left to right).
-  - The ELK layout engine, which handles nesting better, isn't included in the pinned renderer image (`layout: elk` is silently ignored).
+  - The ELK (Eclipse Layout Kernel) layout engine, which handles nesting better, isn't included in the pinned renderer image (`layout: elk` is silently ignored).
 - Preview while editing: GitHub and Obsidian show Mermaid natively; VS Code needs a Mermaid preview extension. The committed PNG is what readers see.

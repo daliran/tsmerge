@@ -1,6 +1,6 @@
 # The Unimore cluster
 
-Reference facts about the **AImageLab-HPC Slurm cluster of the University of Modena and Reggio Emilia (Unimore)**: access, partitions, GPUs, accounts, storage and rules. They hold whatever scripts or workflow we use.
+Reference facts about the **AImageLab-HPC (high-performance computing) Slurm cluster of the University of Modena and Reggio Emilia (Unimore)**: access, partitions, GPUs (graphics processing units), accounts, storage and rules. They hold whatever scripts or workflow we use.
 
 - How this project runs things on it: [running.md](running.md).
 - Preparing your machine and your cluster account: [setup.md](setup.md).
@@ -19,8 +19,8 @@ Reference facts about the **AImageLab-HPC Slurm cluster of the University of Mod
   Both share the same home and work folders.
 - **Data-transfer node:** `ailb-data.ing.unimore.it`, for large transfers. It accepts only `scp`, `sftp` and `rsync`.
 - **Authentication:**
-  - From outside the Unimore network, an SSH key is required, and the password is still asked after the key.
-  - Password-only login works only from a Unimore network or VPN.
+  - From outside the Unimore network, an SSH (Secure Shell) key is required, and the password is still asked after the key.
+  - Password-only login works only from a Unimore network or VPN (virtual private network).
   - Scripts can't type the password: see [running.md](running.md#start-each-session).
 - **Login nodes are shared by every user, so they are for light work only:** editing files, submitting and monitoring jobs, commands that end within a few minutes.
   - **Never run long or blocking processes directly on a login node**, Python scripts included, even when they need no GPU. Run them through Slurm instead: `srun` (interactive) or `sbatch` (batch).
@@ -85,7 +85,7 @@ The GPU partitions:
 | `all_usr_prod` | every GPU node, older hardware included | 87 (table below) | 24 h | billed |
 | `boost_usr_prod` | high-end only | 54: 4 A40, 36 L40S, 14 RTX PRO 6000 | 24 h | billed |
 
-- Student and thesis accounts get their QOS automatically, so no `--qos` is needed. It allows at most 4 GPUs per user.
+- Student and thesis accounts get their QOS (quality of service) automatically, so no `--qos` is needed. It allows at most 4 GPUs per user.
 - The debug QOS `all_qos_dbg` suits quick tests: 1 GPU, 1 h, high priority.
 
 The GPUs in `all_usr_prod` (87 in total, counted on 2026-11-01 with `sinfo`):
@@ -113,14 +113,14 @@ The A40, L40S and RTX PRO 6000 nodes are also in `boost_usr_prod`. The login nod
 ## Accounts and budget
 
 - **Every job on a GPU partition needs `--account=<project account>`.** List your accounts with `susage`.
-- **Billing** is in standard hours:
+- **Billing** is in standard hours, from the CPUs (central processing units), memory and GPUs a job holds:
   - billed hours = max(CPUs × 0.39, memory GB × 0.06, GPUs × 6.0) × elapsed hours;
   - so one GPU-hour costs at least 6.
 - **The yearly budget is a hard limit:**
   - submissions are rejected once it's spent;
   - it resets on January 1;
   - check it with `susage`.
-- **Default reservation:** each GPU reserves 6 CPU cores and 18 GB of RAM, unless `--cpus-per-task` or `--mem` is set.
+- **Default reservation:** each GPU reserves 6 CPU cores and 18 GB of RAM (random-access memory), unless `--cpus-per-task` or `--mem` is set.
 
 ## Storage
 
@@ -196,14 +196,19 @@ Seen on this cluster in practice, but not in its documentation:
 - Node-local `/tmp` can fill up: point `TMPDIR` to a per-job folder under `/work`.
 - The folder of a job's log file must exist before submitting.
 - **`/homes` seems to limit the number of files, not only their size.** With about 186,000 files in a home using 25 of 100 GB, creating more files failed with `Disk quota exceeded` (2026-11-01).
-  - `squota` shows a "chunks" count with no limit, and the documentation states none: the limit and its value are unconfirmed ([EQ-0012](questions/EQ-0012-home-file-limit.md)).
-  - Keep the home lean:
-    - no caches there: uv's (see [ED-0005](decisions/ED-0005-uv-cache-on-the-cluster.md)), pip's (`pip cache purge`), Hugging Face's (set `HF_HOME` to a `/work` folder);
-    - `uv cache prune` removes uv cache entries nothing uses anymore;
-    - VS Code's *Remote-SSH* server (`~/.vscode-server`) keeps a copy per VS Code version, tens of thousands of files: old versions can be removed while VS Code isn't connected;
-    - count files with `find ~ | wc -l`, or per folder with `find <folder> | wc -l`;
-    - after cleaning caches and old VS Code server versions, this project's home held about 128,000 files (2026-11-01), the environment about 17,600 of them.
-- **On `all_usr_prod`, a job asking for more than 24 GB of GPU memory is refused:** "Jobs requiring > 24G VRAM must be run on the 'boost_usr_prod' partition" (2026-11-02).
+
+  `squota` shows a "chunks" count with no limit, and the documentation states none: the limit and its value are unconfirmed ([EQ-0012](questions/EQ-0012-home-file-limit.md)).
+
+  After cleaning caches and old VS Code server versions, this project's home held about 128,000 files (2026-11-01), the environment about 17,600 of them.
+
+  To keep the home lean:
+
+  - no caches there: uv's (see [ED-0005](decisions/ED-0005-uv-cache-on-the-cluster.md)), pip's (`pip cache purge`), Hugging Face's (set `HF_HOME` to a `/work` folder);
+  - `uv cache prune` removes uv cache entries nothing uses anymore;
+  - VS Code's *Remote-SSH* server (`~/.vscode-server`) keeps a copy per VS Code version, tens of thousands of files: old versions can be removed while VS Code isn't connected;
+  - count files with `find ~ | wc -l`, or per folder with `find <folder> | wc -l`.
+
+- **On `all_usr_prod`, a job asking for more than 24 GB of GPU memory (VRAM, video random-access memory) is refused:** "Jobs requiring > 24G VRAM must be run on the 'boost_usr_prod' partition" (2026-11-02).
   - The cluster derives the memory from `--constraint`, taking the smallest GPU in the list: a list of only L40S or A40 (45 GB) is refused, a mixed list including smaller GPUs is accepted.
   - When submitting, it also prints the minimum it deduced ("you need at least 8GB of VRAM") and may suggest more GPU models.
 - **Jobs are not requeued** (`JobRequeue = 0`), and there is no preemption; Slurm waits 90 seconds between its stop signal and the hard kill (`KillWait`) (2026-11-02).

@@ -68,14 +68,21 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 ## Evaluation
 
 - **Accuracy:** the share of all calls, positive and negative, that were right: $(tp+tn)/(tp+tn+fp+fn)$ ([precision, recall and F1](evaluation/precision-recall-f1.md#accuracy)).
+- **AUPRC (area under the precision-recall curve):** the area under the precision-recall curve; random guessing scores the share of positives ([AUPRC](evaluation/auprc.md)).
+- **AUROC (area under the receiver operating characteristic curve):** the chance that a random positive scores above a random negative; 0.5 is random guessing ([AUROC](evaluation/auroc.md)).
+- **Average precision (AP):** the usual way to compute AUPRC: each precision weighted by the recall it adds ([AUPRC](evaluation/auprc.md#computing-the-area)).
 - **F1:** the harmonic mean of precision and recall ([precision, recall and F1](evaluation/precision-recall-f1.md)).
+- **False positive rate:** of the real negatives, the share wrongly called positive: $fp/(fp+tn)$ ([AUROC](evaluation/auroc.md#why-a-curve)).
 - **Forecast error:** the difference between an observed value and its forecast ([regression errors](evaluation/regression-errors.md)).
 - **MAE (mean absolute error):** the average absolute forecast error, in the units of the data ([regression errors](evaluation/regression-errors.md)).
 - **MSE (mean squared error):** the average squared error, in squared units; it punishes large errors more ([regression errors](evaluation/regression-errors.md)).
 - **Precision:** of the items called positive, the share that really are: $tp/(tp+fp)$ ([precision, recall and F1](evaluation/precision-recall-f1.md)).
+- **Precision-recall curve:** precision against recall, one point per threshold ([AUPRC](evaluation/auprc.md#the-precision-recall-curve)).
 - **Recall:** of the real positives, the share that were found: $tp/(tp+fn)$ ([precision, recall and F1](evaluation/precision-recall-f1.md)).
 - **RMSE (root mean squared error):** the square root of MSE, back in the units of the data ([regression errors](evaluation/regression-errors.md)).
+- **ROC (receiver operating characteristic) curve:** the true positive rate against the false positive rate, one point per threshold ([AUROC](evaluation/auroc.md#building-the-curve)).
 - **Threshold:** the value that turns a score into a yes-or-no call ([precision, recall and F1](evaluation/precision-recall-f1.md#the-threshold)).
+- **True positive rate:** another name for recall, used on the ROC curve ([AUROC](evaluation/auroc.md#why-a-curve)).
 
 ## Anomaly detection
 

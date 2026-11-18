@@ -19,13 +19,11 @@ Why this format and renderer: [ED-0028](../decisions/ED-0028-diagrams.md).
 | [run-statuses](run-statuses.mmd) | The statuses in `run.json`, and what moves a run from one to the next | [runs.md](../runs.md#how-a-run-ended-status), [overview.md](../overview.md) |
 | [questions-and-decisions](questions-and-decisions.mmd) | How a question becomes a decision, and how a decision changes over time | [decisions/README.md](../decisions/README.md#rules), [overview.md](../overview.md) |
 
-Diagrams elsewhere:
+Diagrams about the repository and its tooling kept elsewhere (research diagrams are listed only in the `assets/` READMEs of the research docs):
 
 - [repository-map](../../assets/repository-map.mmd) in `docs/assets/` (shown in [docs/README.md](../../README.md#contents) and [overview.md](../overview.md))
 - [expert-review](../../../.claude/assets/expert-review.mmd) in `.claude/assets/` (shown in [.claude/README.md](../../../.claude/README.md#the-expert-review-in-short))
 - [docs-consolidate](../../../.claude/assets/docs-consolidate.mmd) in `.claude/assets/` (shown in [.claude/README.md](../../../.claude/README.md#the-docs-consolidation-in-short))
-- [method-runs](../../research/knowledge/evaluation/assets/method-runs.mmd) in `docs/research/knowledge/evaluation/assets/` (shown in [comparing-results.md](../../research/knowledge/evaluation/comparing-results.md#what-a-method-is))
-- [evaluation-map](../../research/knowledge/evaluation/assets/evaluation-map.mmd) in `docs/research/knowledge/evaluation/assets/` (shown in [overview.md](../../research/knowledge/evaluation/overview.md#the-map))
 
 ## How a diagram is stored
 

@@ -21,6 +21,7 @@ import numpy as np
 OUT = Path(__file__).resolve().parent
 RNG = np.random.default_rng(7)
 BLUE, ORANGE, RED, GRAY = "#1f77b4", "#ff7f0e", "#d62728", "#7f7f7f"
+GREEN = "#2ca02c"
 
 plt.rcParams.update(
     {
@@ -432,6 +433,113 @@ def shift_images() -> None:
     print("wrote shift-images.png")
 
 
+def error_based_detection() -> None:
+    """Watching the model's error rate: a warning when it rises clearly above its
+    best level (about 2 standard deviations), a drift alarm when it rises further
+    (about 3). The error rate jumps from 10% to 30% at step 600."""
+    rng = np.random.default_rng(51)  # its own seed: the other figures don't change
+    n, change = 1000, 600
+    p_true = np.where(np.arange(n) < change, 0.10, 0.30)
+    errors = rng.random(n) < p_true
+    steps = np.arange(1, n + 1)
+    rate = np.cumsum(errors) / steps
+    sd = np.sqrt(rate * (1 - rate) / steps)
+    best, best_sd = np.inf, 0.0
+    warn_level = np.full(n, np.nan)
+    drift_level = np.full(n, np.nan)
+    warning = drift = None
+    for i in range(30, n):  # wait for a few errors before trusting the rate
+        if rate[i] + sd[i] < best + best_sd:
+            best, best_sd = rate[i], sd[i]
+        warn_level[i] = best + 2 * best_sd
+        drift_level[i] = best + 3 * best_sd
+        if warning is None and rate[i] + sd[i] > warn_level[i] and i > change:
+            warning = i
+        if drift is None and rate[i] + sd[i] > drift_level[i] and i > change:
+            drift = i
+    fig, ax = plt.subplots(figsize=(10, 4.2))
+    shown = steps >= 50  # the first steps are too few to estimate a rate
+    ax.plot(steps[shown], rate[shown], color=BLUE, lw=1.6, label="error rate so far")
+    ax.plot(
+        steps[shown],
+        warn_level[shown],
+        color=ORANGE,
+        lw=1.2,
+        ls="--",
+        label="warning level",
+    )
+    ax.plot(
+        steps[shown],
+        drift_level[shown],
+        color=RED,
+        lw=1.2,
+        ls="--",
+        label="drift level",
+    )
+    ax.axvline(change, color=GRAY, lw=1)
+    ax.text(change - 5, 0.03, "the change", color=GRAY, fontsize=9, ha="right")
+    for step, color, label in [(warning, ORANGE, "warning"), (drift, RED, "drift")]:
+        ax.axvline(step, color=color, lw=1.5)
+        ax.text(step + 5, 0.03, label, color=color, fontsize=9)
+    ax.set(xlabel="item", ylabel="error rate", ylim=(0, 0.25), xlim=(0, 1010))
+    ax.legend(frameon=False, fontsize=9, loc="lower left")
+    ax.set_title(
+        "The model's error rate, its warning and drift levels", loc="left", fontsize=10
+    )
+    save(fig, "error-based-detection")
+
+
+def responses_simulation() -> None:
+    """A toy comparison of four responses to drift. The quantity to predict has a
+    level that changes: concept A (level 0) for periods 1-4, B (level 3) for 5-8,
+    A again for 9-12. Each "model" predicts the average of the data it was trained
+    on; its error on a period is the mean squared error on that period's data."""
+    rng = np.random.default_rng(61)  # its own seed: the other figures don't change
+    levels = [0] * 4 + [3] * 4 + [0] * 4
+    data = [lv + rng.standard_normal(200) for lv in levels]
+    periods = np.arange(1, 13)
+
+    def err(pred, k):
+        return float(np.mean((data[k] - pred) ** 2))
+
+    nothing, window, everything, several = [], [], [], []
+    for k in range(1, 12):  # predict period k+1 from periods up to k
+        nothing.append(err(data[0].mean(), k))
+        window.append(err(np.concatenate(data[max(0, k - 2) : k]).mean(), k))
+        everything.append(err(np.concatenate(data[:k]).mean(), k))
+        stored = [d.mean() for d in data[:k]]  # one model per past period
+        best = min(
+            stored, key=lambda m: err(m, k - 1)
+        )  # the one best on the last period
+        several.append(err(best, k))
+    fig, (top, bottom) = plt.subplots(
+        2, 1, figsize=(10, 6), sharex=True, gridspec_kw={"height_ratios": [1, 1.6]}
+    )
+    top.step(periods, levels, where="mid", color=GRAY, lw=2)
+    top.set(yticks=[0, 3], yticklabels=["A", "B"], ylabel="concept")
+    top.set_title("The concept: A, then B, then A again", loc="left", fontsize=10)
+    x = periods[1:]
+    for ys, color, label in [
+        (nothing, GRAY, "do nothing: keep the model of period 1"),
+        (window, BLUE, "retrain on the last 2 periods"),
+        (everything, ORANGE, "retrain on all periods so far"),
+        (several, GREEN, "keep one model per period, use the best on the last"),
+    ]:
+        bottom.plot(x, ys, color=color, marker="o", lw=1.6, label=label)
+    bottom.set(xticks=periods, xlabel="period", ylabel="error on the period")
+    bottom.legend(
+        frameon=False,
+        fontsize=8.5,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.18),
+        ncol=2,
+    )
+    bottom.set_title(
+        "Each response, scored on the next period", loc="left", fontsize=10
+    )
+    save(fig, "responses-simulation")
+
+
 if __name__ == "__main__":
     kinds_of_shift()
     drift_types()
@@ -439,3 +547,5 @@ if __name__ == "__main__":
     drift_types_images()
     drift_types_shopping()
     shift_images()
+    error_based_detection()
+    responses_simulation()

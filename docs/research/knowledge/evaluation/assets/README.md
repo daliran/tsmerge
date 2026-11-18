@@ -10,6 +10,10 @@ The pictures shown in the evaluation docs of this folder. They are synthetic and
 | four-cases.png | Forty items, ten real positives and thirty real negatives, with a box around the twelve called positive; the four counts, precision, recall, F1 and accuracy computed from them | [precision-recall-f1.md](../precision-recall-f1.md) |
 | threshold-tradeoff.png | The overlapping scores of two classes split by a threshold, and precision, recall and F1 as the threshold moves | [precision-recall-f1.md](../precision-recall-f1.md) |
 | auroc-pairs.png | The six items of the AUROC example on a score line, colored by real class, and the grid of their nine positive-negative pairs: 7 won, 2 lost, so AUROC is 7/9 | [auroc.md](../auroc.md) |
+| auprc-example.png | The precision-recall points of the six-score example, average precision as three rectangles (about 0.81), and the random-guessing line at 0.5 | [auprc.md](../auprc.md) |
+| mae-vs-rmse.png | Two sets of ten errors with the same MAE (1): spread evenly (RMSE 1) or one big miss (RMSE 3.16) | [regression-errors.md](../regression-errors.md) |
+| mape-problems.png | The MAPE near zero (the same error of 1 from 1% to 200%) and its asymmetry (33% when the forecast is too low, 100% when too high) | [regression-errors.md](../regression-errors.md) |
+| mase-example.png | MASE on a rhythmic series: the naive forecast's average error on the training data (0.86), the model's on new data (0.38), MASE 0.44 | [regression-errors.md](../regression-errors.md) |
 | roc-example.png | The ROC (receiver operating characteristic) curve of six scores, three positives and three negatives, built by lowering the threshold one score at a time; its area is 7/9 | [auroc.md](../auroc.md) |
 | roc-pr-imbalance.png | The same model scored on balanced data and with ten times as many negatives: the ROC curves are the same, the precision-recall curves and their areas are not | [auprc.md](../auprc.md) |
 | evaluation-map.mmd, evaluation-map.png | The map of the measures: what the model outputs (a call, a score, a number) and the goal lead to the measure, with the time-series additions | [overview.md](../overview.md) |

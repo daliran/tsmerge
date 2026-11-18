@@ -31,6 +31,15 @@ FPP3 defines MAE and RMSE ([FPP3, 5.8][fpp-accuracy]); MSE is RMSE before the sq
 - **RMSE** (and MSE) weigh large errors more: one error of 10 counts as much as a hundred errors of 1.
 - They reward different predictions: minimizing the MAE "will lead to forecasts of the median, while minimising the RMSE will lead to forecasts of the mean" ([FPP3, 5.8][fpp-accuracy]).
 
+![Two sets of ten errors. Left: ten errors of 1, MAE 1.00, RMSE 1.00. Right: nine errors of 0 and one of 10, MAE 1.00, RMSE 3.16](assets/mae-vs-rmse.png)
+
+The two sets of errors above have the same MAE, 1: the average size is the same. But the RMSE is 1 for ten small misses and 3.16 for one big miss: squaring makes the big error count a hundred times more than an error of 1, so RMSE sees it.
+
+So the two answer different questions:
+
+- **MAE:** how far off are the predictions, typically?
+- **RMSE:** are there large misses? When RMSE is much larger than MAE, a few errors are much bigger than the rest.
+
 So MAE suits a reader who wants a typical error in plain units; RMSE or MSE suit cases where large misses are much worse than small ones.
 
 ## Scale dependence
@@ -59,6 +68,11 @@ It is easy to read, but has three problems ([FPP3, 5.8][fpp-accuracy]):
 - **it needs a meaningful zero:** a percentage error on temperatures in Celsius makes no sense, since 0 °C is an arbitrary point;
 - **it is not symmetric:** it puts "a heavier penalty on negative errors than on positive errors", i.e. on predictions that are too high.
 
+![Left: the same error of 1, as a percentage of true values 100, 50, 10, 2 and 0.5: 1%, 2%, 10%, 50%, 200%. Right: a forecast of 100, off by 50 both times: 33% when the true value is 150 (forecast too low), 100% when it is 50 (forecast too high)](assets/mape-problems.png)
+
+- **Left:** the same error of 1 is 1% of a true value of 100, but 200% of a true value of 0.5. A series that passes near zero gets a few huge percentages that dominate the average.
+- **Right:** a forecast of 100 is off by 50 in both cases, but the percentage divides by the true value: 50/150 = 33% when the forecast is too low, 50/50 = 100% when it is too high.
+
 A "symmetric" version, the **sMAPE**, is still widely used, but it is unstable near zero and can be negative; FPP3 cites a recommendation that it not be used ([FPP3, 5.8][fpp-accuracy]).
 
 ### Scaled errors
@@ -69,6 +83,16 @@ Divide each error by the error of a simple baseline: the average error, on the t
 - **above 1:** it does worse.
 
 For seasonal data, the baseline repeats the value from one season before ([FPP3, 5.8][fpp-accuracy]).
+
+![A rhythmic series: on the training part, the naive forecast, each value predicted as the previous one, has an average error of 0.86; on the new data, the model, which follows the rhythm, has an average error of 0.38; MASE = 0.38 / 0.86 = 0.44](assets/mase-example.png)
+
+In the figure:
+
+1. **The baseline:** on the training data, the naive forecast (dashed), each value predicted as the previous one, is off by 0.86 on average.
+2. **The model:** on new data, it is off by 0.38 on average.
+3. **MASE** $= 0.38 / 0.86 = 0.44$: the model's errors are less than half those of the naive forecast.
+
+A MASE of 0.44 reads the same whatever the units of the series, which is what makes it comparable across series.
 
 The MASE has none of the MAPE's problems with zeros, and answers a practical question: does the model beat the simplest possible forecast?
 

@@ -46,6 +46,10 @@ with $P_n$ and $R_n$ the precision and recall at the $n$-th threshold. Here reca
 
 $$\text{AP} = \tfrac{1}{3} \cdot 1 + \tfrac{1}{3} \cdot \tfrac{2}{3} + \tfrac{1}{3} \cdot \tfrac{3}{4} \approx 0.81$$
 
+![The six-score example in precision-recall space: points at recall 1/3 with precision 1 and 1/2, at 2/3 with 2/3, and at 1 with 3/4, 3/5 and 1/2, each labeled by its threshold; three shaded rectangles of width 1/3 and heights 1, 0.67 and 0.75 make up the average precision, about 0.81; a dashed line at 0.5 marks random guessing](assets/auprc-example.png)
+
+Each point is one threshold (its label). Average precision adds up three rectangles: each time recall rises by 1/3, the precision reached there counts for that width. The points are not joined by straight lines: that would make the area larger than what the model achieves (see [two cautions](#two-cautions)). The dashed line is random guessing, at the share of positives, 3/6.
+
 ## Random guessing scores the share of positives
 
 For AUROC, random guessing always scores 0.5. For AUPRC it scores the **share of positives** in the data, $P/(P + N)$, with $P$ positives and $N$ negatives ([Saito & Rehmsmeier, 2015][saito]):

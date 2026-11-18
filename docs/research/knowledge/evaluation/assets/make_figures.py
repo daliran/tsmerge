@@ -412,6 +412,134 @@ def auroc_pairs() -> None:
     save(fig, "auroc-pairs")
 
 
+def mae_vs_rmse() -> None:
+    """Two sets of ten errors with the same MAE: spread evenly, or one big miss.
+    RMSE tells them apart."""
+    even = np.ones(10)
+    one_big = np.zeros(10)
+    one_big[6] = 10
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    for ax, errs, title in [
+        (axes[0], even, "Ten errors of 1"),
+        (axes[1], one_big, "Nine errors of 0, one of 10"),
+    ]:
+        mae = np.abs(errs).mean()
+        rmse = np.sqrt((errs**2).mean())
+        ax.bar(np.arange(1, 11), errs, color=ORANGE, width=0.7)
+        ax.set(xticks=np.arange(1, 11), xlabel="prediction", ylim=(0, 11))
+        ax.set_title(
+            f"{title}: MAE = {mae:.2f}, RMSE = {rmse:.2f}", loc="left", fontsize=10
+        )
+    axes[0].set_ylabel("size of the error")
+    save(fig, "mae-vs-rmse")
+
+
+def mape_problems() -> None:
+    """The two weak spots of the MAPE: true values near zero blow it up, and
+    forecasts that are too high cost more than forecasts that are too low."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4))
+    true = np.array([100, 50, 10, 2, 0.5])
+    err = 1.0
+    pct = 100 * err / true
+    left.bar([f"{v:g}" for v in true], pct, color=ORANGE)
+    for i, v in enumerate(pct):
+        left.text(i, v * 1.15, f"{v:g}%", ha="center", fontsize=9)
+    left.set(
+        yscale="log",
+        ylim=(0.5, 800),
+        xlabel="true value (the error is always 1)",
+        ylabel="percentage error (log scale)",
+    )
+    left.set_title(
+        "The same error of 1, as the true value nears 0", loc="left", fontsize=10
+    )
+    cases = ["true value 150", "true value 50"]
+    vals = [100 * 50 / 150, 100 * 50 / 50]
+    right.bar(cases, vals, color=[BLUE, ORANGE], width=0.5)
+    for i, v in enumerate(vals):
+        right.text(i, v + 2, f"{v:.0f}%", ha="center", fontsize=9)
+    right.set(ylim=(0, 120), ylabel="percentage error")
+    right.set_title(
+        "Forecast 100, off by 50 both times: too low vs too high",
+        loc="left",
+        fontsize=10,
+    )
+    save(fig, "mape-problems")
+
+
+def mase_example() -> None:
+    """MASE: the model's average error on new data, divided by the average error
+    of the naive forecast (each value predicted as the previous one) on the
+    training data."""
+    rng = np.random.default_rng(41)  # its own seed: the other figures don't change
+    t = np.arange(80)
+    y = 10 + 3 * np.sin(2 * np.pi * t / 20) + 0.6 * rng.standard_normal(t.size)
+    split = 60
+    naive_err = np.abs(np.diff(y[:split])).mean()
+    model = 10 + 3 * np.sin(2 * np.pi * t[split:] / 20)  # a model that knows the rhythm
+    model_err = np.abs(y[split:] - model).mean()
+    mase = model_err / naive_err
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.plot(t[:split], y[:split], color=BLUE, lw=1.4, label="training data")
+    ax.plot(
+        t[1:split],
+        y[: split - 1],
+        color=GRAY,
+        lw=1,
+        ls="--",
+        label=f"naive forecast on training data: average error {naive_err:.2f}",
+    )
+    ax.plot(t[split:], y[split:], color=BLUE, lw=1.4, alpha=0.5, label="new data")
+    ax.plot(
+        t[split:],
+        model,
+        color=ORANGE,
+        lw=1.8,
+        label=f"the model on new data: average error {model_err:.2f}",
+    )
+    ax.axvline(split, color="black", lw=0.8)
+    ax.set(xlabel="time step", yticks=[])
+    ax.legend(frameon=False, fontsize=8.5, loc="lower left")
+    ax.set_title(
+        f"MASE = {model_err:.2f} / {naive_err:.2f} = {mase:.2f}:"
+        " below 1, the model beats the naive forecast",
+        loc="left",
+        fontsize=10,
+    )
+    save(fig, "mase-example")
+
+
+def auprc_example() -> None:
+    """The precision-recall curve of the six-score example, with average
+    precision as rectangles: each rise in recall times the precision there."""
+    recall = [0, 1 / 3, 1 / 3, 2 / 3, 1, 1, 1]
+    precision = [1, 1, 1 / 2, 2 / 3, 3 / 4, 3 / 5, 1 / 2]
+    labels = ["", "0.9", "0.8", "0.7", "0.4", "0.3", "0.2"]
+    fig, ax = plt.subplots(figsize=(6, 4.6))
+    for r0, r1, pr in [(0, 1 / 3, 1), (1 / 3, 2 / 3, 2 / 3), (2 / 3, 1, 3 / 4)]:
+        ax.add_patch(plt.Rectangle((r0, 0), r1 - r0, pr, color=ORANGE, alpha=0.25))
+        ax.text((r0 + r1) / 2, 0.22, f"1/3 \u00d7 {pr:.2f}", ha="center", fontsize=8.5)
+    # Points only: joining them with straight lines would overstate the area.
+    ax.scatter(recall[1:], precision[1:], color=BLUE, s=40, zorder=3)
+    for r, pr, lab in zip(recall[1:], precision[1:], labels[1:], strict=True):
+        ax.annotate(lab, (r, pr), xytext=(6, 4), textcoords="offset points", fontsize=8)
+    ax.axhline(0.5, color=GRAY, ls="--", lw=1)
+    ax.text(
+        1.07,
+        0.47,
+        "random\nguessing\n0.5",
+        fontsize=8,
+        color=GRAY,
+        ha="right",
+        va="top",
+    )
+    ax.set(xlim=(0, 1.08), ylim=(0, 1.08), xlabel="recall", ylabel="precision")
+    ax.set_title(
+        "Average precision = 0.33 + 0.22 + 0.25 \u2248 0.81", loc="left", fontsize=10
+    )
+    save(fig, "auprc-example")
+
+
 if __name__ == "__main__":
     roc_example()
     roc_pr_imbalance()
@@ -420,3 +548,7 @@ if __name__ == "__main__":
     four_cases()
     threshold_tradeoff()
     auroc_pairs()
+    mae_vs_rmse()
+    mape_problems()
+    mase_example()
+    auprc_example()

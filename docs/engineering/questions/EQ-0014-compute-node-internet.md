@@ -16,6 +16,10 @@
 - **B. Ask the HPC helpdesk.**
 - **C. Assume no:** design anything online to run offline in jobs and sync from your machine.
 
+## Recommendation
+
+- **C until something needs it, then A:** nothing needs internet access in a job today, so the test can wait; run it when the first such need appears.
+
 ## Hypotheses
 
 Not established yet:

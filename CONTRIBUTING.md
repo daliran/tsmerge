@@ -86,6 +86,6 @@ The full rules and examples are in the [commit-plan](.claude/skills/commit-plan/
 
 ## In-depth reviews
 
-For a review from several expert viewpoints (Python, ML engineering, HPC/Slurm, reproducibility, research), run `/expert-review` in Claude Code.
+For a review of the whole repository from several expert viewpoints (Python, ML engineering, HPC/Slurm, reproducibility, research, and the docs' accuracy, coherence and readability), run `/expert-review` in Claude Code.
 
-It writes a verified report to `outputs/expert-reviews/` (git-ignored) and never touches the cluster. See [.claude/README.md](.claude/README.md).
+It writes a verified report to `outputs/expert-reviews/` (git-ignored), with options and a recommendation for each item. It then fixes the mechanical slips and turns the rest into open questions, uncommitted, for you to review with `git diff`. It never touches the cluster. See [.claude/README.md](.claude/README.md).

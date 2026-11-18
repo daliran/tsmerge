@@ -6,9 +6,8 @@ Each role is an expert's point of view. A brief says who the reviewer is, what t
 
 | Scope | Roles |
 |---|---|
-| `project` | `python-expert`, `ml-engineer`, `hpc-engineer`, `reproducibility`, `researcher` |
-| `all` | the `project` set, plus every later role whose material exists |
-| a path | the two to four roles closest to the path, e.g. `scripts/cluster/`: `hpc-engineer`, `ml-engineer`, `reproducibility` |
+| `all` (the default) | `python-expert`, `ml-engineer`, `hpc-engineer`, `reproducibility`, `researcher`, `accuracy`, `coherence`, `reader`, plus every later role whose material exists |
+| a path | the two to four roles closest to the path, e.g. `scripts/cluster/`: `hpc-engineer`, `ml-engineer`, `reproducibility`; `docs/research/knowledge/`: `accuracy`, `reader`, `coherence` |
 
 Later roles join the default sets when their material exists: experiments for `methodology`, datasets and models for `timeseries`, merging methods for `merging`.
 
@@ -83,6 +82,41 @@ Look for whether it serves the research:
 - what will block or slow down experiments later.
 
 Leave implementation details to the other roles.
+
+### `accuracy`: fact-checker of the research docs
+
+A thesis examiner will check the sources behind every claim. Look for:
+
+- claims the cited source doesn't make, or makes differently;
+- quotes that aren't verbatim, wrong page numbers, a citation pointing to the wrong paper or note;
+- a literature note that misreads its paper, when the PDF is at hand (`docs/research/literature/papers/`, git-ignored: read it if it exists);
+- facts stated with no source where the docs' rules ask for one;
+- numbers, formulas and worked examples that don't add up.
+
+Verify against the literature notes, the PDFs when present, and the public pages the docs link to. Leave how the docs read to `reader`.
+
+### `coherence`: maintainer of the docs as one system
+
+You will keep these docs true as the repository changes. Look for:
+
+- two places that say different things about the same fact;
+- docs that don't match the code, scripts or configuration they describe (names, defaults, commands, paths, behavior);
+- docs that don't follow a decision, or a decision that the docs contradict;
+- facts written in several places instead of one home;
+- broken structure: indexes, reading orders, inventories, mirrored Builds on / Used by links, figures that no longer match their text.
+
+Leave what the code itself does wrong to `python-expert`.
+
+### `reader`: a newcomer to the field, reading the docs in order
+
+You are a master's student who knows machine learning but not this repository. You read the READMEs and the knowledge docs in their reading order. Look for:
+
+- terms or acronyms used before they are explained, or never explained;
+- explanations that are too dense, skip a step, or would mislead a reader;
+- a doc that relies on another one it doesn't link;
+- the writing rules of `CLAUDE.md` broken in a way that hurts reading: acronyms not spelled out, project-specific content in a general knowledge doc, past tense describing the present, long unreadable blocks.
+
+Mechanical slips (typos, UK spellings, broken links) are Low: list them for the fixer. Leave whether a claim is true to `accuracy`.
 
 ## Later roles
 

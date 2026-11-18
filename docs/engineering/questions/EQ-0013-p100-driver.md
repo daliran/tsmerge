@@ -16,6 +16,10 @@
   - About a minute, free.
 - **B. Never use GPUs on `all_serial`:** simpler; light GPU work goes to `all_usr_prod`, billed.
 
+## Recommendation
+
+- **A, test it once:** one free minute settles it, and a working P100 on `all_serial` gives free GPU time for light jobs. If it fails, B follows with no loss.
+
 ## Hypotheses
 
 Not established yet:

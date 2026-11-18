@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-01
 - **Decided by:** the author
+- **Changes:** 2026-11-18: the review covers the whole repository by default, with three docs roles; every item gets options and a recommendation; a fixer fixes mechanical slips and turns the rest into open questions, so a review leads straight to answerable questions instead of a report to transcribe by hand
 
 ## Problem
 
@@ -29,19 +30,24 @@
 
 Option A, as the `/expert-review` skill ([.claude/README.md](../../../.claude/README.md)):
 
-- **roles are technical experts**, not stakeholders: `python-expert`, `ml-engineer`, `hpc-engineer`, `reproducibility`, `researcher`; later `methodology`, `timeseries`, `merging`, when their material exists;
+- **the whole repository by default,** code and docs; a path narrows it;
+- **roles are experts**, not stakeholders: `python-expert`, `ml-engineer`, `hpc-engineer`, `reproducibility`, `researcher`, and for the docs `accuracy`, `coherence`, `reader`; later `methodology`, `timeseries`, `merging`, when their material exists;
 - each reviewer works independently and must cite `path:line` with a quoted line;
 - scripts check every citation and the repository's hygiene (personal data, secrets, links, ids, US English);
-- one aggregator verifies every finding against the files, merges duplicates, and ranks by verified impact, never by how many roles raised a point;
+- every finding gives the options to fix it, with their consequences, and a recommendation;
+- one aggregator verifies every finding against the files, merges duplicates, ranks by verified impact, never by how many roles raised a point, and gives each item a handling: fix, question or report;
+- **one fixer** then fixes only what can't change meaning (typos, broken links, stale indexes and counts, formatting; in code, only typos in comments and docstrings), and turns every other item into an open question (`EQ-`, `RQ-`) with its options and recommendation; it never changes what code does, a decision or the agent instructions, and never commits;
 - the report goes to `outputs/expert-reviews/` (git-ignored);
-- **launched manually only** (`/expert-review`): it starts about 6 agents;
-- **read-only, never the cluster:** checks that need the cluster are listed as proposed checks, for the user to approve ([ED-0011](ED-0011-expert-review-guard.md));
-- after a review, its open points become questions and its solved points become decisions or docs ([ED-0016](ED-0016-engineering-docs.md)).
+- **launched manually only** (`/expert-review`): it starts about 10 agents;
+- **never the cluster:** checks that need the cluster are listed as proposed checks, for the user to approve ([ED-0011](ED-0011-expert-review-guard.md));
+- it may ask the user high-level questions while it runs (scope, focus, an unclear handling); decisions on the findings wait for the open questions;
+- the user then answers the questions one at a time, and each answer becomes a decision or a change to the docs ([ED-0016](ED-0016-engineering-docs.md)).
 
 ## Consequences
 
 - The first review (2026-11-01) produced 51 verified items; their solutions are ED-0006 to ED-0013, ED-0020 and ED-0021, and the rest became open questions.
 - A review costs several agents' worth of tokens: worth it before relying on a setup, after many changes, or for a new area.
+- The fixer's changes land in the working tree, uncommitted, next to the user's own: the skill warns first, and the user reviews them with `git diff`.
 
 ## Revisit if
 

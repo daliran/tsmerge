@@ -126,7 +126,7 @@ Setting it up: [setup.md](setup.md#9-vs-code); using it: [running.md](running.md
 ## 9. AI agent tooling
 
 - `CLAUDE.md`: the rules AI agents follow in this repository.
-- `.claude/`: two skills (commit plans; expert reviews by a panel of independent reviewers), their agents, and a guard hook that keeps review agents off the cluster and read-only ([ED-0011](decisions/ED-0011-expert-review-guard.md), [ED-0019](decisions/ED-0019-expert-reviews.md)).
+- `.claude/`: two skills (commit plans; expert reviews by a panel of independent reviewers, with a fixer for mechanical slips), their agents, and a guard hook that keeps the review agents off the cluster and away from the files they must not change ([ED-0011](decisions/ED-0011-expert-review-guard.md), [ED-0019](decisions/ED-0019-expert-reviews.md)).
   - Details: [.claude/README.md](../../.claude/README.md).
 
 ## 10. The research: literature, knowledge, method

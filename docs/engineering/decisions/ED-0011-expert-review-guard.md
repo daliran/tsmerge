@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-01
 - **Decided by:** the author
+- **Changes:** 2026-11-18: the guard also covers the review's new fixer agent, which may write inside the repository except the protected files ([ED-0019](ED-0019-expert-reviews.md))
 
 ## Problem
 
@@ -35,16 +36,17 @@ In the first review (2026-11-01):
 
 Option A ([expert_review_guard.py](../../../.claude/hooks/expert_review_guard.py)):
 
-- registered in `.claude/settings.json`, run with the project environment's Python (uv's 3.12.16, the fastest launcher); for any caller other than `expert-reviewer` and `expert-review-aggregator`, it allows everything;
+- registered in `.claude/settings.json`, run with the project environment's Python (uv's 3.12.16, the fastest launcher); for any caller other than `expert-reviewer`, `expert-review-aggregator` and `expert-review-fixer`, it allows everything;
 - it checks **what each part of a command runs**, not every word:
   - it blocks `ssh`, `rsync`, `scp`, Slurm commands, any cluster script, and the scripts that write outside the review folder (`run_local.sh`, `render_diagrams.sh`), under any path;
   - it allows reading and checking them (`grep`, `cat`, `shellcheck`, `bash -n`);
-- it blocks Write/Edit calls outside `outputs/expert-reviews/`;
+- it blocks Write/Edit calls outside `outputs/expert-reviews/` for the reviewers and the aggregator;
+- for the fixer, it blocks Write/Edit calls outside the repository and on the files no review may change: `CLAUDE.md`, `CLAUDE.local.md`, the decision files, `.env`, `uv.lock`, git's files, and `outputs/` other than the review folder; what it may change in the rest (typos, links, indexes) is set by its instructions;
 - it fails closed: unreadable input is blocked;
 - every call it checks is logged to `outputs/expert-reviews/guard.log` (git-ignored): an audit trail, and proof it runs;
 - the aggregator returns the report as text; `save_report.py` writes it unchanged.
 
-**Verified:** 25 tests at the time (`tests/test_expert_review_guard.py`, 28 since the 2026-11-02 additions); live, a review agent's call appeared in the log (2026-11-01).
+**Verified:** by `tests/test_expert_review_guard.py` (43 tests); live, a review agent's call appeared in the log (2026-11-01).
 
 ## Consequences
 

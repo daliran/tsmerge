@@ -19,6 +19,7 @@ Research questions belong to the research area: [docs/research/questions/](../..
   2. every link to the question is updated to point to that decision or doc;
   3. the question file and its index row are deleted.
 - **Hypotheses are marked as hypotheses.** Evidence links to sources, results or decisions.
+- **Options and a recommendation:** every question lists its options, with their consequences, and recommends one; the user decides.
 - **Readable:** one idea per line, lists as bullets, options with numbers when they exist.
 
 ## Template
@@ -36,6 +37,10 @@ Research questions belong to the research area: [docs/research/questions/](../..
 ## Options
 
 - the possible answers, with what each gives and costs (numbers where possible).
+
+## Recommendation
+
+- the option to pick, and why; what would change the recommendation.
 
 ## Hypotheses
 

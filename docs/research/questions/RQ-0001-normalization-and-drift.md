@@ -16,6 +16,10 @@
 - **B. Normalize per window** (e.g. RevIN, reversible instance normalization), as many deep models and benchmarks do: matches common practice; hides part of the drift and some anomalies.
 - **C. Run both:** shows how much of each strategy's result depends on the normalization; doubles the runs for the affected experiments.
 
+## Recommendation
+
+- **C, run both, at least for the first experiment:** it shows how much the comparison depends on the normalization. If the two agree, later experiments can keep one; if they differ, the difference is itself a finding.
+
 ## Hypotheses
 
 Not established yet:

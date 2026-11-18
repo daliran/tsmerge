@@ -23,7 +23,12 @@ Each reviewer writes one Markdown file, `roles/<role>.md`, in this shape:
 
 **Why it matters:** the consequence, from this role's point of view.
 
-**Suggestion:** the fix, or the question to ask. Never an invented fact presented as true.
+**Options:**
+
+1. <a way to fix it>: what it changes, what it costs, its consequences (numbers where they exist).
+2. <another way>: …
+
+**Recommendation:** the option you'd pick, and why in one or two sentences. If the choice depends on something only the user knows, say what. Never an invented fact presented as true.
 
 ## Proposed checks
 
@@ -43,6 +48,9 @@ Each reviewer writes one Markdown file, `roles/<role>.md`, in this shape:
 | `hpc-engineer` | `HPC` |
 | `reproducibility` | `REP` |
 | `researcher` | `RES` |
+| `accuracy` | `ACC` |
+| `coherence` | `COH` |
+| `reader` | `RDR` |
 | `methodology` | `MET` |
 | `timeseries` | `TS` |
 | `merging` | `MRG` |
@@ -64,11 +72,14 @@ Each reviewer writes one Markdown file, `roles/<role>.md`, in this shape:
 | **Medium** | Fails in an edge case, or a weakness with a reasonable workaround. Should be fixed |
 | **Low** | Style, clarity, naming, a minor convention slip. Nothing breaks |
 
+A typo, a broken link or a stale count is **Low**: the fixer fixes it after the review. Give it one option: the fix itself.
+
 ## Rules
 
 - **Critical and High are never capped.** Report every one, in full.
 - **Medium and Low share the cap** (default 15), the most important first. Fewer is fine; none is fine.
 - **Nothing over the cap is dropped silently:** list each extra Medium or Low in **Also noticed**, one line each.
 - One problem per finding. A problem seen in many places is one finding listing every location.
-- Don't report what an accepted decision (`ED-NNNN`) deliberately chose, or what is already an open question (`EQ-NNNN`), unless the files contradict it or you bring new evidence. Then say which decision or question, and what is new.
+- Don't report what an accepted decision (`ED-NNNN`, `RD-NNNN`) deliberately chose, or what is already an open question (`EQ-NNNN`, `RQ-NNNN`), unless the files contradict it or you bring new evidence. Then say which decision or question, and what is new.
+- **Options are real alternatives:** two at least when a choice exists, one when the fix is obvious. "Leave it as it is" is an option when it is a reasonable one.
 - **Proposed checks** are for anything you couldn't verify without the cluster, a long run or a network service. You never run those yourself.

@@ -20,6 +20,12 @@ The aggregator writes `report.md` in this shape.
 | Medium | n | n |
 | Low | n | n |
 
+| Handling | Items |
+|---|---|
+| Fix (mechanical, by the fixer) | n |
+| Question (EQ or RQ, by the fixer) | n |
+| Report (stays here) | n |
+
 ## Critical
 
 ### C1 · <short title>
@@ -27,12 +33,18 @@ The aggregator writes `report.md` in this shape.
 - **Raised by:** <role ids, e.g. HPC-02, REP-01>
 - **Location:** `path:line`
 - **Evidence:** "<quote>"
+- **Handling:** Fix | Question (EQ or RQ) | Report
 
 **Problem:** …
 
 **Why it matters:** …
 
-**Suggestion:** …
+**Options:**
+
+1. <option>: what it changes, its cost and consequences.
+2. …
+
+**Recommendation:** <the option, and why>
 
 ## High
 
@@ -44,7 +56,7 @@ The aggregator writes `report.md` in this shape.
 
 ## Low
 
-- **L1 · <short title>** · `path:line` · raised by <ids> · <one-line suggestion>
+- **L1 · <short title>** · `path:line` · raised by <ids> · <handling> · <the recommended fix, in one line>
 
 ## Proposed checks (need your approval)
 
@@ -71,4 +83,5 @@ Rules:
 
 - Item ids in the report (`C1`, `H1`, `M1`, `L1`) are local to the report; each lists the reviewer ids it merges.
 - Low items are one line each.
+- Every Critical, High and Medium item has a **Handling**, at least one **option** and a **recommendation**; the handling follows the [fix policy](fix-policy.md). Problems in what the code does are always **Question**, never Fix.
 - Empty sections say "none" rather than disappear, so a reader can tell "nothing found" from "not checked".

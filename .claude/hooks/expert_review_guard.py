@@ -8,7 +8,13 @@ allows everything. For those subagents it blocks:
   cluster script (scripts/cluster/*.sh, scripts/start-session.sh, job.sbatch), or a
   script that writes outside the review folder (scripts/run_local.sh,
   scripts/render_diagrams.sh), under any path or through an interpreter;
-- Write/Edit tool calls outside outputs/expert-reviews/.
+- for the reviewers and the aggregator, Write/Edit tool calls outside
+  outputs/expert-reviews/;
+- for the fixer, Write/Edit tool calls outside the repository, and on the files no
+  review may change: the agent instructions (CLAUDE.md, CLAUDE.local.md), the decisions
+  (docs/*/decisions/*D-NNNN-*.md), secrets (.env*), the lock file, git's own files, and
+  outputs/ other than the review folder. What the fixer may change inside the rest
+  (typos, links, indexes) is set by its instructions, not by this hook.
 
 Reading or checking those scripts (grep, cat, shellcheck, bash -n) stays allowed: only
 what a command *runs* is checked, not every word in it. Shell redirections (`> file`)
@@ -27,8 +33,18 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-GUARDED_AGENTS = {"expert-reviewer", "expert-review-aggregator"}
+FIXER = "expert-review-fixer"
+GUARDED_AGENTS = {"expert-reviewer", "expert-review-aggregator", FIXER}
 ALLOWED_WRITE_ROOT = "outputs/expert-reviews/"
+# Files the fixer never writes, matched on the path relative to the repository.
+FIXER_FORBIDDEN = re.compile(
+    r"(^|/)CLAUDE(\.local)?\.md$"
+    r"|^docs/[^/]+/decisions/[A-Z]D-\d{4}-[^/]*\.md$"
+    r"|(^|/)\.env[^/]*$"
+    r"|^uv\.lock$"
+    r"|^\.git/"
+    r"|^outputs/(?!expert-reviews/)"
+)
 # One line per checked call (git-ignored): EXPERT_REVIEW_GUARD_LOG overrides it, for
 # tests.
 GUARD_LOG = "outputs/expert-reviews/guard.log"
@@ -172,7 +188,17 @@ def main() -> None:
             relative = target.relative_to(project).as_posix()
         except ValueError:
             relative = str(target)
-        if not relative.startswith(ALLOWED_WRITE_ROOT):
+        if event.get("agent_type") == FIXER:
+            if relative.startswith("/") or relative.startswith(".."):
+                log(project, event, "blocked", detail)
+                block(f"the fixer writes only inside the repository, not {relative}")
+            if FIXER_FORBIDDEN.search(relative):
+                log(project, event, "blocked", detail)
+                block(
+                    f"the fixer never changes {relative}: agent instructions, "
+                    "decisions, secrets, the lock file and git are reported, not edited"
+                )
+        elif not relative.startswith(ALLOWED_WRITE_ROOT):
             log(project, event, "blocked", detail)
             block(f"reviewers write only under {ALLOWED_WRITE_ROOT}, not {relative}")
 

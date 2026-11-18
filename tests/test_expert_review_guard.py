@@ -107,6 +107,51 @@ def test_writes_only_under_the_review_folder():
     assert run_guard(write("/tmp/elsewhere.md")) == 2
 
 
+FIXER = "expert-review-fixer"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "docs/research/knowledge/glossary.md",
+        "docs/engineering/questions/EQ-0015-new.md",
+        "README.md",
+        "tsmerge/hello.py",
+        "outputs/expert-reviews/x/changes.md",
+    ],
+)
+def test_fixer_writes_inside_the_repository(path):
+    assert run_guard(write(str(REPO / path), agent=FIXER)) == 0
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "CLAUDE.md",
+        "CLAUDE.local.md",
+        "docs/engineering/decisions/ED-0011-expert-review-guard.md",
+        "docs/research/decisions/RD-0001-literature.md",
+        ".env",
+        "uv.lock",
+        ".git/config",
+        "outputs/runs/x/run.json",
+    ],
+)
+def test_fixer_never_writes_protected_files(path):
+    assert run_guard(write(str(REPO / path), agent=FIXER)) == 2
+
+
+def test_fixer_stays_in_the_repository_and_off_the_cluster():
+    assert run_guard(write("/tmp/elsewhere.md", agent=FIXER)) == 2
+    assert run_guard(bash("ssh ailb hostname", agent=FIXER)) == 2
+    assert run_guard(bash("scripts/render_diagrams.sh --all", agent=FIXER)) == 2
+
+
+def test_fixer_may_edit_the_decisions_index():
+    path = REPO / "docs/engineering/decisions/README.md"
+    assert run_guard(write(str(path), agent=FIXER)) == 0
+
+
 def test_fails_closed_on_unreadable_input():
     assert run_guard("not json") == 2
 

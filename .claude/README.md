@@ -9,7 +9,7 @@ Invoked with `/<name>`.
 | Skill | What it does | Invocation |
 |---|---|---|
 | [commit-plan](skills/commit-plan/SKILL.md) | Checks the uncommitted changes and proposes Conventional Commits, with the git commands for you to run | when you ask for a commit plan |
-| [expert-review](skills/expert-review/SKILL.md) | A panel of independent expert reviewers (Python, ML engineering, HPC/Slurm, reproducibility, research) reviews a scope; an aggregator verifies and merges their findings into one report in `outputs/expert-reviews/` | manual only: `/expert-review [scope]` |
+| [expert-review](skills/expert-review/SKILL.md) | A panel of independent expert reviewers (Python, ML engineering, HPC/Slurm, reproducibility, research, and the docs' accuracy, coherence and readability) reviews the whole repository; an aggregator verifies their findings into one report in `outputs/expert-reviews/`, with options and a recommendation for each item; a fixer fixes the mechanical slips and turns the rest into open questions | manual only: `/expert-review [scope]` |
 
 ## Subagents
 
@@ -17,16 +17,17 @@ Invoked with `/<name>`.
 |---|---|---|
 | [expert-reviewer](agents/expert-reviewer.md) | `expert-review` | one reviewer, with limited tools and the guard hook |
 | [expert-review-aggregator](agents/expert-review-aggregator.md) | `expert-review` | verifies and merges the findings and returns the report as text (subagents can't write report files), with the same limits |
+| [expert-review-fixer](agents/expert-review-fixer.md) | `expert-review` | fixes the mechanical slips and writes the open questions, with the guard hook keeping it off the cluster and away from the protected files |
 
 ## Hooks
 
 | Hook | Runs | What it does |
 |---|---|---|
-| [expert_review_guard.py](hooks/expert_review_guard.py) | before every shell command and Write/Edit call, registered in [settings.json](settings.json); it acts only when the caller is one of the two subagents above | blocks running a cluster or network program (`ssh`, `rsync`, Slurm) or a cluster script, `run_local.sh` or `render_diagrams.sh` (they write files) under any path; blocks Write/Edit outside `outputs/expert-reviews/`. Reading or checking the scripts stays allowed |
+| [expert_review_guard.py](hooks/expert_review_guard.py) | before every shell command and Write/Edit call, registered in [settings.json](settings.json); it acts only when the caller is one of the three subagents above | blocks running a cluster or network program (`ssh`, `rsync`, Slurm) or a cluster script, `run_local.sh` or `render_diagrams.sh` (they write files) under any path; blocks Write/Edit outside `outputs/expert-reviews/` for the reviewers and the aggregator, and, for the fixer, outside the repository and on the protected files (`CLAUDE.md`, `CLAUDE.local.md`, decisions, `.env`, `uv.lock`, git's files). Reading or checking the scripts stays allowed |
 
 **Why in `settings.json`:** a hook declared inside a subagent's own definition silently didn't run in the first review (2026-11-01).
 
-A project hook always runs, and the hook input names the calling agent (`agent_type`), so the guard applies only to the reviewers and leaves your main session alone.
+A project hook always runs, and the hook input names the calling agent (`agent_type`), so the guard applies only to the review agents and leaves your main session alone.
 
 **Audit log:** every call the guard checks for those subagents is logged, allowed or blocked, one line each, in `outputs/expert-reviews/guard.log` (git-ignored).
 
@@ -46,22 +47,25 @@ Mechanical steps of the skill, run by the orchestrating session, never by the re
 
 ## The expert review in short
 
-![The expert review: independent reviewers, mechanical checks, one verifier, guarded by the hook](assets/expert-review.png)
+![The expert review: independent reviewers, mechanical checks, one verifier, one fixer, guarded by the hook](assets/expert-review.png)
 
 *Source: [assets/expert-review.mmd](assets/expert-review.mmd)*
 
 ```
-/expert-review [project | all | <path>] [--roles python-expert,hpc-engineer,…] [--max-findings 15]
+/expert-review [all | <path>] [--roles python-expert,accuracy,…] [--max-findings 15] [--report-only]
 ```
 
 1. A hygiene script checks the repository mechanically: local paths, secrets, links, ids, US English.
-2. One reviewer per role reads the scope independently and writes its findings, each with a quoted location.
+2. One reviewer per role reads the scope independently and writes its findings, each with a quoted location, the options to fix it and a recommendation.
 3. A script checks every citation against the files.
-4. An aggregator verifies each finding, merges duplicates, re-rates severity and returns the report; a script saves it as `report.md`.
+4. An aggregator verifies each finding, merges duplicates, re-rates severity, gives each item a handling (fix, question, report) and returns the report; a script saves it as `report.md`.
+5. A fixer fixes only what can't change meaning (typos, broken links, stale indexes; in code, only typos in comments and docstrings) and turns every other item into an open question (`EQ-`, `RQ-`) with its options and recommendation. Nothing is committed: you review its changes with `git diff`.
+6. You answer the questions one at a time; each answer becomes a decision or a change to the docs.
 
-- **Output:** `outputs/expert-reviews/<date>-<scope>/` (git-ignored): `run.md`, `checks/`, `roles/`, `report.md`.
+- **Output:** `outputs/expert-reviews/<date>-<scope>/` (git-ignored): `run.md`, `checks/`, `roles/`, `report.md`, `changes.md`.
+- **Questions while it runs:** the skill may ask you about the scope, a focus area, or an item whose handling is unclear.
 - **Never touches the cluster:** checks that need it are listed in the report as *proposed checks*, for you to approve and run.
 - **Roles:**
-  - Five now (`python-expert`, `ml-engineer`, `hpc-engineer`, `reproducibility`, `researcher`).
+  - Eight now: `python-expert`, `ml-engineer`, `hpc-engineer`, `reproducibility`, `researcher`, and for the docs `accuracy`, `coherence`, `reader`.
   - Three more (`methodology`, `timeseries`, `merging`) when their material exists.
   - See [references/roles.md](skills/expert-review/references/roles.md).

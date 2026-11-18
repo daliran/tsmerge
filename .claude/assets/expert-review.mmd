@@ -1,15 +1,12 @@
-%% The expert-review skill: independent reviewers, mechanical checks, one verifier.
+%% The expert-review skill: independent reviewers, mechanical checks, one verifier, one fixer.
 %% Shown in .claude/README.md.
 flowchart LR
   user(["You: /expert-review [scope]"])
 
   subgraph find["1. Find, in parallel, independently"]
     direction TB
-    r1["Python expert"]
-    r2["ML engineer"]
-    r3["HPC engineer"]
-    r4["Reproducibility"]
-    r5["Researcher"]
+    code["Code and setup<br/>Python, ML engineer, HPC,<br/>reproducibility, researcher"]
+    docs["Docs<br/>accuracy, coherence, reader"]
   end
 
   subgraph check["2. Check, mechanically"]
@@ -18,9 +15,11 @@ flowchart LR
     citations["Citation script<br/>every quoted line exists"]
   end
 
-  verify["3. Verify: the aggregator<br/>checks every finding in the files,<br/>merges duplicates, drops what doesn't hold"]
-  report(["4. Report, for you<br/>outputs/expert-reviews/&lt;date&gt;-&lt;scope&gt;/report.md"])
-  guard{{"Guard hook<br/>blocks the cluster and<br/>writes outside the review folder"}}
+  verify["3. Verify: the aggregator<br/>checks every finding in the files,<br/>merges duplicates, gives options,<br/>a recommendation and a handling"]
+  report(["Report, for you<br/>outputs/expert-reviews/&lt;date&gt;-&lt;scope&gt;/report.md"])
+  fixer["4. Fix and ask: the fixer<br/>fixes mechanical slips,<br/>writes the rest as open questions"]
+  questions(["5. You answer the questions<br/>one at a time: decisions and docs"])
+  guard{{"Guard hook<br/>blocks the cluster and<br/>the files reviews must not change"}}
 
   user --> find
   user --> hygiene
@@ -28,5 +27,8 @@ flowchart LR
   hygiene --> verify
   citations --> verify
   verify --> report
+  report --> fixer
+  fixer --> questions
   guard -. "watches every call of" .-> find
   guard -. "and of" .-> verify
+  guard -. "and of" .-> fixer

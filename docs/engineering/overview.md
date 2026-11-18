@@ -126,7 +126,7 @@ Setting it up: [setup.md](setup.md#9-vs-code); using it: [running.md](running.md
 ## 9. AI agent tooling
 
 - `CLAUDE.md`: the rules AI agents follow in this repository.
-- `.claude/`: two skills (commit plans; expert reviews by a panel of independent reviewers, with a fixer for mechanical slips), their agents, and a guard hook that keeps the review agents off the cluster and away from the files they must not change ([ED-0011](decisions/ED-0011-expert-review-guard.md), [ED-0019](decisions/ED-0019-expert-reviews.md)).
+- `.claude/`: three skills (commit plans; expert reviews by a panel of independent reviewers, with a fixer for mechanical slips; docs consolidation, which makes the docs consistent and compact), their agents, a guard hook that keeps the skills' agents off the cluster and within the files each may write, and the consolidation's state file ([ED-0011](decisions/ED-0011-expert-review-guard.md), [ED-0019](decisions/ED-0019-expert-reviews.md), [ED-0038](decisions/ED-0038-docs-consolidation.md)).
   - Details: [.claude/README.md](../../.claude/README.md).
 
 ## 10. The research: literature, knowledge, method
@@ -147,7 +147,9 @@ Reference: [docs/research/README.md](../research/README.md).
 | `outputs/runs/` | local runs and pulled cluster runs |
 | `outputs/scratch/` | outputs of quick tries and debug sessions |
 | `outputs/jobs.log` | one line per submitted cluster job |
-| `outputs/expert-reviews/` | expert-review reports, and the guard's log |
+| `outputs/expert-reviews/` | expert-review reports |
+| `outputs/docs-consolidations/` | docs-consolidation runs: plan, changes, check |
+| `outputs/agent-guard.log` | the agent guard's log: every call of the skills' agents, allowed or blocked |
 | `outputs/pages/` | papers' pages rendered as images |
 | `data/` | datasets ([ED-0020](decisions/ED-0020-dataset-location.md)) |
 | `docs/research/literature/papers/` | the papers' PDFs, named by bibkey ([RD-0001](../research/decisions/RD-0001-literature.md)) |
@@ -210,7 +212,7 @@ Every tracked file that isn't a doc, decision, question or diagram, with what it
 | `tests/test_run_helper.py` | the records `tsmerge/run.py` writes |
 | `tests/test_run_local.py` | recorded local runs: completed, failed, frozen code |
 | `tests/test_check_gpu.py` | which GPUs the PyTorch build supports |
-| `tests/test_expert_review_guard.py` | what the review guard blocks and allows |
+| `tests/test_agent_guard.py` | what the agent guard blocks and allows |
 | `tests/test_inventory.py` | every file is listed on this page |
 
 ### Configuration folders
@@ -223,8 +225,8 @@ Every tracked file that isn't a doc, decision, question or diagram, with what it
 | `.vscode/tasks.json` | run, submit, pull, check, … from the editor |
 | `.vscode/launch.json` | the two debug configurations |
 | `.vscode/extensions.json` | recommended (and unwanted) extensions |
-| `.claude/settings.json` | registers the review guard hook |
-| `.claude/hooks/expert_review_guard.py` | the review guard |
+| `.claude/settings.json` | registers the agent guard hook |
+| `.claude/hooks/agent_guard.py` | the agent guard: keeps the skills' agents off the cluster and within what each may write |
 | `.claude/skills/expert-review/scripts/check_hygiene.py` | review check: personal data, secrets, links, ids, US English |
 | `.claude/skills/expert-review/scripts/check_citations.py` | review check: every finding's quoted line exists |
 | `.claude/skills/expert-review/scripts/save_report.py` | saves the aggregator's report to its file |

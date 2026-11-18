@@ -283,7 +283,7 @@ You rarely need `uv python install` by hand: `uv sync` downloads the version the
 
 This repository pins an exact version, **3.12.16** (`.python-version`), so every machine runs the identical build ([ED-0001](decisions/ED-0001-python-and-pytorch.md)).
 
-The repository's own tooling uses the same Python: scripts run with `uv run`, and the expert-review guard hook uses the project environment's Python (`.venv/bin/python`), so `uv sync` must have been run.
+The repository's own tooling uses the same Python: scripts run with `uv run`, and the agent guard hook uses the project environment's Python (`.venv/bin/python`), so `uv sync` must have been run.
 
 The cluster uses uv the same way, so local and cluster runs use the same Python build regardless of each machine's system Python.
 

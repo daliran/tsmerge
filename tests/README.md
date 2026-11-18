@@ -10,7 +10,7 @@ The tests run with `scripts/check.sh` (and so on every commit), or alone with `u
 | [test_run_helper.py](test_run_helper.py) | `tsmerge/run.py`: the formats of `config.json`, `metrics.json` and `history.jsonl`; outputs going to `outputs/scratch/` outside a recorded run |
 | [test_run_local.py](test_run_local.py) | `scripts/run_local.sh`: completed and failed runs are recorded, the command runs from the frozen code, the copy is removed, bad names create nothing |
 | [test_check_gpu.py](test_check_gpu.py) | `scripts/cluster/check_gpu.py`: which of the cluster's GPUs the PyTorch build supports (Pascal to Ada yes, Kepler and Blackwell no) |
-| [test_expert_review_guard.py](test_expert_review_guard.py) | the expert-review guard: what it blocks (cluster commands, scripts that write files, the fixer's protected files) and allows (reading, checks, the fixer's edits) |
+| [test_agent_guard.py](test_agent_guard.py) | the agent guard: what it blocks for each skill's agents (cluster commands, scripts that write files, writes outside each agent's reach) and allows (reading, checks, each agent's own edits) |
 | [test_inventory.py](test_inventory.py) | every file the repository tracks is listed in the inventory of [overview.md](../docs/engineering/overview.md#every-file-in-the-repository) |
 
 Not tested automatically, because they need the cluster: `submit.sh`, `job.sbatch`, `setup_remote.sh`, `pull.sh`, `status.sh`, `logs.sh`.

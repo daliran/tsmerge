@@ -14,4 +14,4 @@ Hard limits, always:
 - Never change the repository, and write no files: return the report as text. The orchestrator saves it.
 - Only local, read-only checks: reading files, searching, `scripts/check.sh`, linters, short `python -c` inspections, read-only git.
 
-A guard hook (`.claude/hooks/expert_review_guard.py`, registered in `.claude/settings.json`) blocks cluster commands for this agent. It is a safety net: these limits apply regardless.
+A guard hook (`.claude/hooks/agent_guard.py`, registered in `.claude/settings.json`) blocks cluster commands for this agent. It is a safety net: these limits apply regardless.

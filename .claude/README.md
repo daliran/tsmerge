@@ -10,6 +10,7 @@ Invoked with `/<name>`.
 |---|---|---|
 | [commit-plan](skills/commit-plan/SKILL.md) | Checks the uncommitted changes and proposes Conventional Commits, with the git commands for you to run | when you ask for a commit plan |
 | [expert-review](skills/expert-review/SKILL.md) | A panel of independent expert reviewers (Python, ML engineering, HPC/Slurm, reproducibility, research, and the docs' accuracy, coherence and readability) reviews the whole repository; an aggregator verifies their findings into one report in `outputs/expert-reviews/`, with options and a recommendation for each item; a fixer fixes the mechanical slips and turns the rest into open questions | manual only: `/expert-review [scope]` |
+| [docs-consolidate](skills/docs-consolidate/SKILL.md) | Takes the docs as true and makes them consistent, compact and readable: one home per fact, decisions folded and questions merged or cleared, indexes, glossary and figures in step; asks you about real issues during the run | manual only: `/docs-consolidate [--plan-only] [--full]` |
 
 ## Subagents
 
@@ -18,22 +19,24 @@ Invoked with `/<name>`.
 | [expert-reviewer](agents/expert-reviewer.md) | `expert-review` | one reviewer, with limited tools and the guard hook |
 | [expert-review-aggregator](agents/expert-review-aggregator.md) | `expert-review` | verifies and merges the findings and returns the report as text (subagents can't write report files), with the same limits |
 | [expert-review-fixer](agents/expert-review-fixer.md) | `expert-review` | fixes the mechanical slips and writes the open questions, with the guard hook keeping it off the cluster and away from the protected files |
+| [docs-consolidator](agents/docs-consolidator.md) | `docs-consolidate` | the lead, analysts, writers and editor, with the guard hook keeping them off the cluster and inside the docs |
+| [docs-consolidate-checker](agents/docs-consolidate-checker.md) | `docs-consolidate` | verifies the result against the target state, read-only |
 
 ## Hooks
 
 | Hook | Runs | What it does |
 |---|---|---|
-| [expert_review_guard.py](hooks/expert_review_guard.py) | before every shell command and Write/Edit call, registered in [settings.json](settings.json); it acts only when the caller is one of the three subagents above | blocks running a cluster or network program (`ssh`, `rsync`, Slurm) or a cluster script, `run_local.sh` or `render_diagrams.sh` (they write files) under any path; blocks Write/Edit outside `outputs/expert-reviews/` for the reviewers and the aggregator, and, for the fixer, outside the repository and on the protected files (`CLAUDE.md`, `CLAUDE.local.md`, decisions, `.env`, `uv.lock`, git's files). Reading or checking the scripts stays allowed |
+| [agent_guard.py](hooks/agent_guard.py) | before every shell command and Write/Edit call, registered in [settings.json](settings.json); it acts only when the caller is one of the skills' subagents above | blocks running a cluster or network program (`ssh`, `rsync`, Slurm) or a cluster script, `run_local.sh` or `render_diagrams.sh` (they write files) under any path; blocks Write/Edit outside what each agent may write (`WRITE_RULES`): the reviewers and the aggregator only `outputs/expert-reviews/`; the fixer the repository except decisions; the consolidation's agents `docs/`, READMEs, `CONTRIBUTING.md` and their run folder; never `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock` or git's files. Reading or checking the scripts stays allowed |
 
 **Why in `settings.json`:** a hook declared inside a subagent's own definition silently didn't run in the first review (2026-11-01).
 
-A project hook always runs, and the hook input names the calling agent (`agent_type`), so the guard applies only to the review agents and leaves your main session alone.
+A project hook always runs, and the hook input names the calling agent (`agent_type`), so the guard applies only to the skills' agents and leaves your main session alone.
 
-**Audit log:** every call the guard checks for those subagents is logged, allowed or blocked, one line each, in `outputs/expert-reviews/guard.log` (git-ignored).
+**Audit log:** every call the guard checks for those subagents is logged, allowed or blocked, one line each, in `outputs/agent-guard.log` (git-ignored).
 
-It shows what the review agents did, and proves the guard runs: verified live on 2026-11-01 without restarting Claude Code.
+It shows what the skills' agents did, and proves the guard runs: verified live on 2026-11-01 without restarting Claude Code.
 
-The guard inspects command text: it catches mistakes, but it is not a security boundary. The agents' instructions forbid the same things. Its behavior is tested in `tests/test_expert_review_guard.py`.
+The guard inspects command text: it catches mistakes, but it is not a security boundary. The agents' instructions forbid the same things. Its behavior is tested in `tests/test_agent_guard.py`.
 
 ## The expert review's scripts
 
@@ -69,3 +72,26 @@ Mechanical steps of the skill, run by the orchestrating session, never by the re
   - Eight now: `python-expert`, `ml-engineer`, `hpc-engineer`, `reproducibility`, `researcher`, and for the docs `accuracy`, `coherence`, `reader`.
   - Three more (`methodology`, `timeseries`, `merging`) when their material exists.
   - See [references/roles.md](skills/expert-review/references/roles.md).
+
+## The docs consolidation in short
+
+![The docs consolidation: a lead plans, you approve, analysts, writers and an editor work in phases, a checker verifies, and you answer real issues during the run](assets/docs-consolidate.png)
+
+*Source: [assets/docs-consolidate.mmd](assets/docs-consolidate.mmd)*
+
+```
+/docs-consolidate [--plan-only] [--full] [--resume <run folder>]
+```
+
+1. A lead reads the docs and plans the work as tasks; you approve the plan, change it, or stop.
+2. Analysts consolidate the content: one home per fact, decisions folded, questions merged, re-presented or cleared.
+3. Writers make it easy to read: context before facts, simple explanations, readable Markdown.
+4. An editor holds it together: indexes, reading orders, glossary, mirrored links, the inventory, figures, checks; you render the diagrams it changed.
+5. A new checker verifies the result against a fixed checklist; one repair pass follows.
+
+- **Takes the docs as true:** it changes how they say things, never what they say; gaps and improvements are the expert review's job.
+- **Writes only `docs/`,** and in other READMEs and `CONTRIBUTING.md` only references and stale facts. Literature notes: links and formatting only.
+- **Asks you during the run** when an agent can't go on without a choice, one question at a time, with options and a recommendation.
+- **Incremental:** `.claude/docs-consolidate-state.md` records the commit each run started from; the next run plans only what changed. `--full` redoes everything.
+- **Output:** `outputs/docs-consolidations/<date>/` (git-ignored): `plan.md`, `changes.md`, `check.md`, the questions and answers. Nothing is committed.
+- **Why:** [ED-0038](../docs/engineering/decisions/ED-0038-docs-consolidation.md).

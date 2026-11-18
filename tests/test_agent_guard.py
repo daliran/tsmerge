@@ -1,4 +1,4 @@
-"""Tests for the expert-review guard hook (.claude/hooks/expert_review_guard.py).
+"""Tests for the agent guard hook (.claude/hooks/agent_guard.py).
 
 The hook is run as a subprocess, exactly as Claude Code runs it: hook input as JSON on
 stdin, exit code 2 to block, 0 to allow.
@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-GUARD = REPO / ".claude" / "hooks" / "expert_review_guard.py"
+GUARD = REPO / ".claude" / "hooks" / "agent_guard.py"
 REVIEWER = "expert-reviewer"
 
 
-LOG = Path(tempfile.gettempdir()) / "expert-review-guard-test.log"
+LOG = Path(tempfile.gettempdir()) / "agent-guard-test.log"
 
 
 def run_guard(event: dict | str) -> int:
@@ -31,7 +31,7 @@ def run_guard(event: dict | str) -> int:
         env={
             "CLAUDE_PROJECT_DIR": str(REPO),
             "PATH": "",
-            "EXPERT_REVIEW_GUARD_LOG": str(LOG),
+            "AGENT_GUARD_LOG": str(LOG),
         },
     )
     return result.returncode
@@ -150,6 +150,48 @@ def test_fixer_stays_in_the_repository_and_off_the_cluster():
 def test_fixer_may_edit_the_decisions_index():
     path = REPO / "docs/engineering/decisions/README.md"
     assert run_guard(write(str(path), agent=FIXER)) == 0
+
+
+CONSOLIDATOR = "docs-consolidator"
+CHECKER = "docs-consolidate-checker"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "docs/research/knowledge/glossary.md",
+        "docs/engineering/decisions/ED-0011-expert-review-guard.md",
+        "README.md",
+        "scripts/README.md",
+        "CONTRIBUTING.md",
+        "outputs/docs-consolidations/2026-11-18/plan.md",
+    ],
+)
+def test_consolidator_writes_the_docs(path):
+    assert run_guard(write(str(REPO / path), agent=CONSOLIDATOR)) == 0
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "CLAUDE.md",
+        "CLAUDE.local.md",
+        "tsmerge/hello.py",
+        "scripts/check.sh",
+        ".claude/skills/expert-review/SKILL.md",
+        "outputs/expert-reviews/x/report.md",
+        ".env",
+    ],
+)
+def test_consolidator_never_writes_code_or_instructions(path):
+    assert run_guard(write(str(REPO / path), agent=CONSOLIDATOR)) == 2
+
+
+def test_consolidate_checker_writes_only_its_run_folder():
+    folder = REPO / "outputs/docs-consolidations/x/check.md"
+    assert run_guard(write(str(folder), agent=CHECKER)) == 0
+    assert run_guard(write(str(REPO / "docs/README.md"), agent=CHECKER)) == 2
+    assert run_guard(bash("ssh ailb hostname", agent=CHECKER)) == 2
 
 
 def test_fails_closed_on_unreadable_input():

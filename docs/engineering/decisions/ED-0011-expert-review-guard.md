@@ -1,15 +1,15 @@
-# ED-0011 — Expert reviews: a guard keeps the review agents off the cluster
+# ED-0011 — A guard hook keeps the skills' agents off the cluster and within their files
 
 - **Status:** accepted
 - **Date:** 2026-11-01
 - **Decided by:** the author
-- **Changes:** 2026-11-18: the guard also covers the review's new fixer agent, which may write inside the repository except the protected files ([ED-0019](ED-0019-expert-reviews.md))
+- **Changes:** 2026-11-18: the guard covers every skill's agents, each with its own write rule: the review's new fixer ([ED-0019](ED-0019-expert-reviews.md)) and the docs consolidation's agents ([ED-0038](ED-0038-docs-consolidation.md))
 
 ## Problem
 
-The `/expert-review` skill ([.claude/README.md](../../../.claude/README.md)) runs several AI reviewer agents.
+The repository's skills ([.claude/README.md](../../../.claude/README.md)) run several AI agents: the expert review's reviewers, aggregator and fixer, and the docs consolidation's agents.
 
-They must only read and check the repository: never contact the cluster, never change files outside their review folder.
+They must never contact the cluster, and each must write only what its job needs: the reviewers their review folder, the fixer and the consolidation's agents the docs, never the agent instructions or secrets.
 
 In the first review (2026-11-01):
 
@@ -21,7 +21,7 @@ In the first review (2026-11-01):
 
 ### A — a project hook, filtered by agent
 
-- Registered in `.claude/settings.json`, where hooks reliably run; acts only when the caller is a review agent.
+- Registered in `.claude/settings.json`, where hooks reliably run; acts only when the caller is one of the skills' agents.
 - The hook runs on every tool call of every session, so it must be fast and silent for everyone else.
 
 ### B — keep the hook in the agents' definitions
@@ -34,19 +34,23 @@ In the first review (2026-11-01):
 
 ## Decision
 
-Option A ([expert_review_guard.py](../../../.claude/hooks/expert_review_guard.py)):
+Option A ([agent_guard.py](../../../.claude/hooks/agent_guard.py)):
 
-- registered in `.claude/settings.json`, run with the project environment's Python (uv's 3.12.16, the fastest launcher); for any caller other than `expert-reviewer`, `expert-review-aggregator` and `expert-review-fixer`, it allows everything;
+- registered in `.claude/settings.json`, run with the project environment's Python (uv's 3.12.16, the fastest launcher); for any caller other than the skills' agents (`WRITE_RULES` in the hook), it allows everything;
 - it checks **what each part of a command runs**, not every word:
   - it blocks `ssh`, `rsync`, `scp`, Slurm commands, any cluster script, and the scripts that write outside the review folder (`run_local.sh`, `render_diagrams.sh`), under any path;
   - it allows reading and checking them (`grep`, `cat`, `shellcheck`, `bash -n`);
-- it blocks Write/Edit calls outside `outputs/expert-reviews/` for the reviewers and the aggregator;
-- for the fixer, it blocks Write/Edit calls outside the repository and on the files no review may change: `CLAUDE.md`, `CLAUDE.local.md`, the decision files, `.env`, `uv.lock`, git's files, and `outputs/` other than the review folder; what it may change in the rest (typos, links, indexes) is set by its instructions;
+- it blocks Write/Edit calls outside what each agent may write:
+  - the review's reviewers and aggregator: `outputs/expert-reviews/` only;
+  - the review's fixer: the repository, except the decision files and `outputs/` other than its review folder;
+  - the consolidation's agents: `docs/`, every `README.md`, `CONTRIBUTING.md` and `outputs/docs-consolidations/`; its checker only that folder;
+  - for every agent, never `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock` or git's files;
+  - what an agent may change inside what it can write (typos, links, wording) is set by its instructions;
 - it fails closed: unreadable input is blocked;
-- every call it checks is logged to `outputs/expert-reviews/guard.log` (git-ignored): an audit trail, and proof it runs;
+- every call it checks is logged to `outputs/agent-guard.log` (git-ignored): an audit trail, and proof it runs;
 - the aggregator returns the report as text; `save_report.py` writes it unchanged.
 
-**Verified:** by `tests/test_expert_review_guard.py` (43 tests); live, a review agent's call appeared in the log (2026-11-01).
+**Verified:** by `tests/test_agent_guard.py` (57 tests); live, a review agent's call appeared in the log (2026-11-01).
 
 ## Consequences
 

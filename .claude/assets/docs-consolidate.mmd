@@ -1,0 +1,23 @@
+%% The docs-consolidate skill: plan, approve, work in phases, check, with questions during the run.
+%% Shown in .claude/README.md.
+flowchart LR
+  user(["You: /docs-consolidate"])
+  lead["1. Lead<br/>reads the docs,<br/>plans the tasks"]
+  approve{"You approve<br/>the plan"}
+
+  subgraph work["2-4. Work, in phases"]
+    direction TB
+    analysts["Analysts<br/>one home per fact,<br/>decisions folded,<br/>questions merged or cleared"]
+    writers["Writers<br/>context first,<br/>easy to read"]
+    editor["Editor<br/>indexes, glossary, links,<br/>inventory, figures, checks"]
+    analysts --> writers --> editor
+  end
+
+  checker["5. Checker<br/>verifies the target state,<br/>read-only"]
+  result(["Docs consolidated, uncommitted<br/>state file updated"])
+  questions(["You answer real issues<br/>one at a time"])
+
+  user --> lead --> approve --> work --> checker --> result
+  lead -. "pauses on" .-> questions
+  work -. "pauses on" .-> questions
+  checker -. "real issues" .-> questions

@@ -46,7 +46,7 @@ One subagent per role, plus the aggregator and the fixer: 10 with the default se
   - No agent, the orchestrator included, runs `ssh`, `scp`, `rsync`, Slurm commands, or anything in `scripts/cluster/` or `scripts/start-session.sh` during a review.
   - Nor `scripts/run_local.sh` or `scripts/render_diagrams.sh`, which write outside the run folder.
   - Checks that need the cluster are listed in the report as **proposed checks**, for the user to approve and run.
-  - A hook enforces this for the reviewer, aggregator and fixer subagents: `.claude/hooks/expert_review_guard.py`, registered in `.claude/settings.json`, acts only when the caller is one of them.
+  - A hook enforces this for the reviewer, aggregator and fixer subagents: `.claude/hooks/agent_guard.py`, registered in `.claude/settings.json`, acts only when the caller is one of them.
     - It blocks commands that run a cluster or network program or a cluster script.
     - It blocks Write/Edit calls outside `outputs/expert-reviews/` for the reviewers and the aggregator; for the fixer, outside the repository and on the protected files (agent instructions, decisions, `.env`, `uv.lock`, git's files).
     - Reading and checking those scripts stays allowed.
@@ -84,7 +84,7 @@ One subagent per role, plus the aggregator and the fixer: 10 with the default se
     - In `git diff` of any file under `tsmerge/`, `scripts/` or `tests/`, only comments and docstrings may have changed.
     - Run the regenerate commands it listed (`scripts/render_diagrams.sh`, a `make_figures.py`), then the checks again.
     - Don't revert anything yourself: report what is wrong.
-12. **Check the guard's log:** `outputs/expert-reviews/guard.log` lists every call the review agents made, allowed or blocked. Note in `run.md` how many were blocked, if any, and mention them to the user.
+12. **Check the guard's log:** `outputs/agent-guard.log` lists every call the review agents made, allowed or blocked. Note in `run.md` how many were blocked, if any, and mention them to the user.
 13. **Report to the user:**
     - the aggregator's summary, and the report's path as a clickable link;
     - the counts by severity and by handling;

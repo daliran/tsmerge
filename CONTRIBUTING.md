@@ -89,3 +89,5 @@ The full rules and examples are in the [commit-plan](.claude/skills/commit-plan/
 For a review of the whole repository from several expert viewpoints (Python, ML engineering, HPC/Slurm, reproducibility, research, and the docs' accuracy, coherence and readability), run `/expert-review` in Claude Code.
 
 It writes a verified report to `outputs/expert-reviews/` (git-ignored), with options and a recommendation for each item. It then fixes the mechanical slips and turns the rest into open questions, uncommitted, for you to review with `git diff`. It never touches the cluster. See [.claude/README.md](.claude/README.md).
+
+To make the docs consistent, compact and readable again after many changes, run `/docs-consolidate`. It takes the docs as true, plans the work for your approval, asks you about real issues during the run, and leaves its changes uncommitted. See [.claude/README.md](.claude/README.md#the-docs-consolidation-in-short).

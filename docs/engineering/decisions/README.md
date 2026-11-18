@@ -97,7 +97,7 @@ What we chose, and why. How it was verified, if it was.
 | [ED-0008](ED-0008-environment-integrity.md) | Runs can't use a mismatched environment | accepted | 2026-11-02 |
 | [ED-0009](ED-0009-run-records.md) | What every run records: `run.json` and `config.json` | accepted | 2026-11-01 |
 | [ED-0010](ED-0010-safe-submissions.md) | Submissions fail cleanly and never overwrite a run | accepted | 2026-11-02 |
-| [ED-0011](ED-0011-expert-review-guard.md) | Expert reviews: a guard keeps the review agents off the cluster | accepted | 2026-11-01 |
+| [ED-0011](ED-0011-expert-review-guard.md) | A guard hook keeps the skills' agents off the cluster and within their files | accepted | 2026-11-01 |
 | [ED-0012](ED-0012-code-checks.md) | Code checks: one script, explicit rules, run on every commit | accepted | 2026-11-02 |
 | [ED-0013](ED-0013-default-job-resources.md) | Default job resources, all set in one committed file | accepted | 2026-11-02 |
 | [ED-0014](ED-0014-personal-values.md) | Personal values in a git-ignored `.env`, project settings committed | accepted | 2026-11-01 |
@@ -120,5 +120,6 @@ What we chose, and why. How it was verified, if it was.
 | [ED-0031](ED-0031-vs-code.md) | Shared VS Code tasks, debug configurations, extensions and settings | accepted | 2026-11-02 |
 | [ED-0032](ED-0032-experiment-ids.md) | Experiments are named `e<NNNN>-<slug>`, and each has a short doc | accepted | 2026-11-02 |
 | [ED-0033](ED-0033-training-curves.md) | Training curves go in the run folder (`results/history.jsonl`); no wandb for now | accepted | 2026-11-02 |
+| [ED-0038](ED-0038-docs-consolidation.md) | The docs are consolidated by a skill that takes them as true | accepted | 2026-11-18 |
 
-**Highest id used:** ED-0037. The next decision takes the number after it, even if decisions with lower numbers have been deleted.
+**Highest id used:** ED-0038. The next decision takes the number after it, even if decisions with lower numbers have been deleted.

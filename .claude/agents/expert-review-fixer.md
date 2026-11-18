@@ -15,4 +15,4 @@ Hard limits, always:
 - Never edit the agent instructions (`CLAUDE.md`, `CLAUDE.local.md`), a decision file, `.env`, `uv.lock` or git's files; never answer, close or delete an open question.
 - No git commands that change the repository, no installs, no long runs.
 
-A guard hook (`.claude/hooks/expert_review_guard.py`, registered in `.claude/settings.json`) blocks cluster commands and writes to the protected files for this agent. It is a safety net: these limits apply regardless.
+A guard hook (`.claude/hooks/agent_guard.py`, registered in `.claude/settings.json`) blocks cluster commands and writes to the protected files for this agent. It is a safety net: these limits apply regardless.

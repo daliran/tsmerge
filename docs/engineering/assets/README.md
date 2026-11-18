@@ -23,6 +23,7 @@ Diagrams elsewhere:
 
 - [repository-map](../../assets/repository-map.mmd) in `docs/assets/` (shown in [docs/README.md](../../README.md#contents) and [overview.md](../overview.md))
 - [expert-review](../../../.claude/assets/expert-review.mmd) in `.claude/assets/` (shown in [.claude/README.md](../../../.claude/README.md#the-expert-review-in-short))
+- [docs-consolidate](../../../.claude/assets/docs-consolidate.mmd) in `.claude/assets/` (shown in [.claude/README.md](../../../.claude/README.md#the-docs-consolidation-in-short))
 
 ## How a diagram is stored
 

@@ -1,28 +1,30 @@
-"""PreToolUse hook for the expert-review subagents: a guardrail, not a security
-boundary.
+"""PreToolUse hook for the agents of the repository's skills: a guardrail, not a
+security boundary.
 
 Registered in .claude/settings.json for every tool call, it acts only when the caller is
-an expert-review subagent (the `agent_type` field of the hook input); for anyone else it
-allows everything. For those subagents it blocks:
+one of the skills' subagents (the `agent_type` field of the hook input); for anyone else
+it allows everything. For those subagents it blocks:
 - shell commands that run a cluster or network program (ssh, rsync, Slurm, ...) or a
   cluster script (scripts/cluster/*.sh, scripts/start-session.sh, job.sbatch), or a
-  script that writes outside the review folder (scripts/run_local.sh,
+  script that writes outside the agents' reach (scripts/run_local.sh,
   scripts/render_diagrams.sh), under any path or through an interpreter;
-- for the reviewers and the aggregator, Write/Edit tool calls outside
-  outputs/expert-reviews/;
-- for the fixer, Write/Edit tool calls outside the repository, and on the files no
-  review may change: the agent instructions (CLAUDE.md, CLAUDE.local.md), the decisions
-  (docs/*/decisions/*D-NNNN-*.md), secrets (.env*), the lock file, git's own files, and
-  outputs/ other than the review folder. What the fixer may change inside the rest
-  (typos, links, indexes) is set by its instructions, not by this hook.
+- Write/Edit tool calls outside what each agent may write (WRITE_RULES):
+  - the expert-review reviewers and aggregator: only outputs/expert-reviews/;
+  - the expert-review fixer: the repository, except the protected files;
+  - the docs-consolidate agents: docs/, every README.md, CONTRIBUTING.md and their
+    run folder, except the protected files; the checker only its run folder.
+  The protected files are the agent instructions (CLAUDE.md, CLAUDE.local.md), the
+  decisions for the fixer, secrets (.env*), the lock file, git's own files, and outputs/
+  other than the agent's run folder. What an agent may change inside what it can write
+  (typos, links, wording) is set by its instructions, not by this hook.
 
-Reading or checking those scripts (grep, cat, shellcheck, bash -n) stays allowed: only
-what a command *runs* is checked, not every word in it. Shell redirections (`> file`)
-are not inspected. Exit code 2 blocks the call and shows the message to the agent; if
-the input can't be parsed, the hook blocks (it fails closed).
+Reading or checking the blocked scripts (grep, cat, shellcheck, bash -n) stays allowed:
+only what a command *runs* is checked, not every word in it. Shell redirections
+(`> file`) are not inspected. Exit code 2 blocks the call and shows the message to the
+agent; if the input can't be parsed, the hook blocks (it fails closed).
 
 Every call it checks for those subagents is logged, allowed or blocked, one line each,
-in outputs/expert-reviews/guard.log: an audit trail, and proof that the hook runs.
+in outputs/agent-guard.log: an audit trail, and proof that the hook runs.
 """
 
 import json
@@ -33,21 +35,40 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-FIXER = "expert-review-fixer"
-GUARDED_AGENTS = {"expert-reviewer", "expert-review-aggregator", FIXER}
-ALLOWED_WRITE_ROOT = "outputs/expert-reviews/"
-# Files the fixer never writes, matched on the path relative to the repository.
-FIXER_FORBIDDEN = re.compile(
+REVIEWS = "outputs/expert-reviews/"
+CONSOLIDATIONS = "outputs/docs-consolidations/"
+# Never written by any agent, matched on the path relative to the repository.
+PROTECTED = re.compile(
     r"(^|/)CLAUDE(\.local)?\.md$"
-    r"|^docs/[^/]+/decisions/[A-Z]D-\d{4}-[^/]*\.md$"
     r"|(^|/)\.env[^/]*$"
     r"|^uv\.lock$"
     r"|^\.git/"
-    r"|^outputs/(?!expert-reviews/)"
 )
-# One line per checked call (git-ignored): EXPERT_REVIEW_GUARD_LOG overrides it, for
-# tests.
-GUARD_LOG = "outputs/expert-reviews/guard.log"
+DECISION = re.compile(r"^docs/[^/]+/decisions/[A-Z]D-\d{4}-[^/]*\.md$")
+DOCS = re.compile(r"^docs/|(^|/)README\.md$|^CONTRIBUTING\.md$")
+
+
+def fixer_may_write(path: str) -> bool:
+    if DECISION.search(path) or path.startswith("outputs/"):
+        return path.startswith(REVIEWS)
+    return True
+
+
+def consolidator_may_write(path: str) -> bool:
+    return path.startswith(CONSOLIDATIONS) or bool(DOCS.search(path))
+
+
+# What each guarded agent may write, on top of PROTECTED and staying in the repository.
+WRITE_RULES = {
+    "expert-reviewer": lambda path: path.startswith(REVIEWS),
+    "expert-review-aggregator": lambda path: path.startswith(REVIEWS),
+    "expert-review-fixer": fixer_may_write,
+    "docs-consolidator": consolidator_may_write,
+    "docs-consolidate-checker": lambda path: path.startswith(CONSOLIDATIONS),
+}
+GUARDED_AGENTS = set(WRITE_RULES)
+# One line per checked call (git-ignored): AGENT_GUARD_LOG overrides it, for tests.
+GUARD_LOG = "outputs/agent-guard.log"
 
 NETWORK = {"ssh", "scp", "sftp", "rsync"}
 SLURM = {
@@ -107,7 +128,7 @@ ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 
 
 def block(reason: str) -> None:
-    print(f"expert-review guard: {reason}", file=sys.stderr)
+    print(f"agent guard: {reason}", file=sys.stderr)
     sys.exit(2)
 
 
@@ -135,10 +156,10 @@ def blocked_program(command: str) -> str | None:
 
 
 def log(project: Path, event: dict, decision: str, detail: str) -> None:
-    """Append one line per checked call to the review log: an audit trail of what the
-    review agents did, and proof that the guard runs. Never blocks on its own
+    """Append one line per checked call to the guard's log: an audit trail of what the
+    skills' agents did, and proof that the guard runs. Never blocks on its own
     failure."""
-    path = Path(os.environ.get("EXPERT_REVIEW_GUARD_LOG") or project / GUARD_LOG)
+    path = Path(os.environ.get("AGENT_GUARD_LOG") or project / GUARD_LOG)
     line = "\t".join(
         [
             datetime.now(UTC).isoformat(timespec="seconds"),
@@ -176,9 +197,9 @@ def main() -> None:
         if program:
             log(project, event, "blocked", detail)
             block(
-                f"reviewers never run '{program}': no cluster, network or "
-                "cluster-script commands. Write the check under 'Proposed checks' "
-                "instead."
+                f"this agent never runs '{program}': no cluster, network or "
+                "cluster-script commands. Write the check under 'Proposed checks', or "
+                "list the command for the orchestrator, instead."
             )
 
     if tool in {"Write", "Edit", "MultiEdit", "NotebookEdit"}:
@@ -188,19 +209,14 @@ def main() -> None:
             relative = target.relative_to(project).as_posix()
         except ValueError:
             relative = str(target)
-        if event.get("agent_type") == FIXER:
-            if relative.startswith("/") or relative.startswith(".."):
-                log(project, event, "blocked", detail)
-                block(f"the fixer writes only inside the repository, not {relative}")
-            if FIXER_FORBIDDEN.search(relative):
-                log(project, event, "blocked", detail)
-                block(
-                    f"the fixer never changes {relative}: agent instructions, "
-                    "decisions, secrets, the lock file and git are reported, not edited"
-                )
-        elif not relative.startswith(ALLOWED_WRITE_ROOT):
+        agent = event.get("agent_type")
+        inside = not (relative.startswith("/") or relative.startswith(".."))
+        if not inside or PROTECTED.search(relative) or not WRITE_RULES[agent](relative):
             log(project, event, "blocked", detail)
-            block(f"reviewers write only under {ALLOWED_WRITE_ROOT}, not {relative}")
+            block(
+                f"{agent} may not write {relative}: see WRITE_RULES in "
+                ".claude/hooks/agent_guard.py and the agent's instructions"
+            )
 
     log(project, event, "allowed", detail)
     sys.exit(0)

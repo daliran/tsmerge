@@ -22,7 +22,7 @@ You turn a continuous signal into a discrete one by **sampling**: measuring it a
 
 - The **sampling period** $T$ is the time between two samples.
 - The **sampling rate** $f_s = 1/T$ is how many samples are taken per second; "for example, 48 kHz is 48,000 samples per second" ([Sampling][sampling]).
-- Audio, for instance, "is typically sampled at 44.1 kHz (CD), 48 kHz, 88.2 kHz, or 96 kHz" ([Sampling][sampling]).
+- Audio, for instance, "is typically sampled at 44.1 kHz (CD), 48 kHz, 88.2 kHz, or 96 kHz" ([Sampling][sampling]; CD: compact disc).
 
 There is a second step on the way to a computer: **quantization**, rounding each value to one of a limited set of levels. An analog-to-digital converter "can be modeled as two processes: sampling and quantization" ([Quantization][quantization]):
 

@@ -28,10 +28,10 @@
 
 ## Decision
 
-- **Names: C.** First author's surname + year + first meaningful title word, lowercase ASCII; anonymous submissions get `anon<year><word>` until their authors are known.
+- **Names: C.** First author's surname + year + first meaningful title word, lowercase ASCII (American Standard Code for Information Interchange); anonymous submissions get `anon<year><word>` until their authors are known.
 - **Location: B.**
   - PDFs in `docs/research/literature/papers/<bibkey>.pdf`, git-ignored, beside the notes. There is no download script: each entry's title and source say where to get a paper.
-  - `docs/research/literature/references.bib` holds one entry per paper: identifiers, URL, the version read, the original file name.
+  - `docs/research/literature/references.bib` holds one entry per paper: identifiers, URL (Uniform Resource Locator), the version read, the original file name.
   - `docs/research/literature/<bibkey>.md` holds one note per paper.
 - **The notes are the source of truth for what a paper says:** equations in LaTeX, setups and the numbers we may compare against, every item with its page; our own comments marked as such.
 - **Verified before done:** an independent agent compares each note with its paper; unsupported or misstated claims are fixed before the note is marked `verified`.

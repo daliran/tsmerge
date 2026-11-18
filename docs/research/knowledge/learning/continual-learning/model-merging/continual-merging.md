@@ -15,8 +15,8 @@
 
 ## Sources to use
 
-- [tang2025merging](../../../../literature/tang2025merging.md): OPCM.
-- [lin2026unlocking](../../../../literature/lin2026unlocking.md): ODE-M.
-- [wang2026revitalizing](../../../../literature/wang2026revitalizing.md): TRM.
-- [anon2026quasi](../../../../literature/anon2026quasi.md): QOMM.
-- [li2025became](../../../../literature/li2025became.md): BECAME.
+- [tang2025merging](../../../../literature/tang2025merging.md): OPCM (Orthogonal Projection-based Continual Merging).
+- [lin2026unlocking](../../../../literature/lin2026unlocking.md): ODE-M (continual merging from an ordinary differential equation perspective).
+- [wang2026revitalizing](../../../../literature/wang2026revitalizing.md): TRM (Trajectory Regularized Merging).
+- [anon2026quasi](../../../../literature/anon2026quasi.md): QOMM (Quasi-Orthogonal Model Merging).
+- [li2025became](../../../../literature/li2025became.md): BECAME (Bayesian continual learning with adaptive model merging).

@@ -16,7 +16,7 @@
 A real series can be very long: the SWaT (Secure Water Treatment) training set alone has 396,000 steps ([wu2023timesnet](../../../literature/wu2023timesnet.md), Table 6, p. 14). Feeding it whole to a model doesn't work, for four reasons:
 
 1. **Models expect a fixed input size.** Many models are built for inputs of one size, e.g. 96 steps × 7 channels.
-2. **Memory and compute.** The cost of processing an input grows with its length; hundreds of thousands of steps at once don't fit on a GPU.
+2. **Memory and compute.** The cost of processing an input grows with its length; hundreds of thousands of steps at once don't fit on a GPU (graphics processing unit).
 3. **Learning needs many examples.** One long series is one example; cut into windows, it becomes thousands of examples the model can learn from.
 4. **What matters is usually local.** To predict the next hour, the last few days matter far more than last year.
 

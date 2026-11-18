@@ -37,7 +37,7 @@ The model sees only the context, the past, and predicts the horizon. The band sh
 In the TSLib (Time-Series-Library) benchmark ([wang2026deep](../../../literature/wang2026deep.md)):
 
 - long-term forecasting is judged by MSE and MAE (p. 11);
-- short-term forecasting by SMAPE (symmetric mean absolute percentage error) and MASE (mean absolute scaled error) (p. 11), and its results figure reports the average OWA (Figure 9, p. 12). OWA combines the two measures, each divided by the value of a simple baseline forecast ([wu2023timesnet](../../../literature/wu2023timesnet.md), p. 13).
+- short-term forecasting by SMAPE (symmetric mean absolute percentage error) and MASE (mean absolute scaled error) (p. 11), and its results figure reports the average OWA, the overall weighted average (Figure 9, p. 12). OWA combines the two measures, each divided by the value of a simple baseline forecast ([wu2023timesnet](../../../literature/wu2023timesnet.md), p. 13).
 
 **What makes it hard:** the future may not behave like the past.
 When the series' behavior changes over time (drift), patterns learned from the past can stop holding ([stationarity](../structure/stationarity.md)).

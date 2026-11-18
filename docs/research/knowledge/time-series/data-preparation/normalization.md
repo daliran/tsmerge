@@ -51,8 +51,8 @@ Per-window normalization can also turn into a shortcut: with it, one study finds
 
 Per-window normalization is one way to handle drift; changing the model is another. They cover different parts of a drift ([lu2018learning](../../../literature/lu2018learning.md), p. 3):
 
-- **The inputs change** ("virtual drift"): the values move, but the learned relationship still holds; it "does not affect the decision boundary".
-- **The relationship changes** ("actual drift"): the same input now means, or is followed by, something else; it "will cause decision boundary change".
+- **The inputs change** ("virtual drift", see [distribution shift](../../drift/distribution-shift.md#three-things-that-can-change)): the values move, but the learned relationship still holds; it "does not affect the decision boundary".
+- **The relationship changes** ("actual drift", see [distribution shift](../../drift/distribution-shift.md#three-things-that-can-change)): the same input now means, or is followed by, something else; it "will cause decision boundary change".
 - In practice the two often occur together.
 
 | | At the input: per-window normalization | In the learning method: retraining, fine-tuning, merging |

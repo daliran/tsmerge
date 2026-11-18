@@ -27,7 +27,6 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Cycle:** rises and falls of no fixed length, unlike seasonality ([patterns](time-series/structure/patterns.md#seasonality-vs-cycles)).
 - **Decomposition:** taking a series apart into trend-cycle, seasonality and remainder, additively or multiplicatively ([decomposition](time-series/structure/decomposition.md)).
 - **Differencing:** looking at the changes between consecutive values instead of the values ([stationarity](time-series/structure/stationarity.md)).
-- **Drift:** an unexpected change in a series' statistical properties over time ([stationarity](time-series/structure/stationarity.md)).
 - **Feature:** in machine learning, an individual measurable property of the data; for a multivariate series, a channel ([time series](time-series/time-series.md#univariate-and-multivariate)).
 - **Moving average (m-MA):** each value replaced by the average of itself and its $k$ neighbors on each side, $m = 2k + 1$ ([decomposition](time-series/structure/decomposition.md#moving-averages)).
 - **Multivariate series:** a series with several channels sharing the same clock ([time series](time-series/time-series.md#univariate-and-multivariate)).
@@ -53,8 +52,12 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 ## Preparing the data
 
 - **Context (look-back):** the part of a forecasting window the model is given, of length $L$ ([windows](time-series/data-preparation/windows.md)).
+- **Controlled permutation:** running prequential evaluation on a few other orders of the data, swapping only pieces close in time, and comparing the results ([splitting](time-series/data-preparation/splitting.md#mitigations)).
 - **Horizon:** the part of a forecasting window the model must predict, of length $H$ ([windows](time-series/data-preparation/windows.md)).
 - **Leakage:** information from the test period reaching training, silently making results look better ([splitting](time-series/data-preparation/splitting.md)).
+- **Per-window normalization:** normalizing each input window with its own mean and spread, per channel, and transforming the model's output back with the same statistics ([normalization in time series](time-series/data-preparation/normalization.md#once-or-for-every-window)).
+- **Prequential evaluation:** the data arrive piece by piece, and one model first predicts each piece, then learns from it; the score is the average of the recorded errors ([splitting](time-series/data-preparation/splitting.md#mitigations)).
+- **Rolling origin (time-series cross-validation):** moving the split forward several times, each time training on everything before it and testing on the stretch right after, then averaging the errors ([splitting](time-series/data-preparation/splitting.md#mitigations)).
 - **Stride:** how many steps a window moves forward each time ([windows](time-series/data-preparation/windows.md)).
 - **Window:** a short, fixed-length piece of a series, cut by sliding along it ([windows](time-series/data-preparation/windows.md)).
 
@@ -108,14 +111,17 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 
 ## Drift
 
+- **Actual drift:** a drift in the relationship: the same input now means, or is followed by, something else, which "will cause decision boundary change" ([normalization in time series](time-series/data-preparation/normalization.md#normalization-or-the-learning-method)).
 - **Concept drift:** a change over time of the rule linking inputs to outcomes, $P(y \mid x)$; some authors use it for any change of the data's distribution over time ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
 - **Covariate shift:** the inputs change, the rule linking them to outcomes doesn't ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
 - **Distribution shift:** the data a model meets come from a different distribution than the data it learned from ([distribution shift](drift/distribution-shift.md)).
+- **Drift:** a distribution shift that happens over time, while the model is in use; the opposite of a [stationary](time-series/structure/stationarity.md) process ([distribution shift](drift/distribution-shift.md#the-idea)).
 - **Drift detection:** noticing that data have changed, by watching a model's error or comparing recent with older data ([drift detection](drift/drift-detection.md)).
 - **Gradual, incremental, recurring, sudden drift:** the shapes a change takes over time ([kinds of drift](drift/kinds-of-drift.md)).
 - **In-distribution (ID), out-of-distribution (OOD):** data from the training distribution, or from a different one ([distribution shift](drift/distribution-shift.md#in-anomaly-detection)).
 - **Label shift:** how often each outcome occurs changes, what each outcome looks like doesn't ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
 - **Severity (of a drift):** how far apart the old and the new distribution are ([kinds of drift](drift/kinds-of-drift.md#why-the-shape-matters)).
+- **Virtual drift:** a drift in the inputs only: the values move, but the learned relationship still holds, so it "does not affect the decision boundary" ([normalization in time series](time-series/data-preparation/normalization.md#normalization-or-the-learning-method)).
 
 ## Models
 

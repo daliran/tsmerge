@@ -122,7 +122,7 @@ On a time series, the usual recipe ([anon2026when](../../literature/anon2026when
 
 In the figure, the reconstruction is drawn by hand as the plain rhythm, standing in for what a model that learned only normal behavior would rebuild. The error is near zero wherever the data follow the rhythm, and large on the bump; averaging over the window turns it into a smooth score, high around the anomaly.
 
-The score is then judged without a threshold ([AUROC](../evaluation/auroc.md), [AUPRC](../evaluation/auprc.md)), or a threshold turns it into calls ([precision, recall and F1](../evaluation/precision-recall-f1.md)).
+The score is then judged without a threshold ([AUROC (area under the receiver operating characteristic curve)](../evaluation/auroc.md), [AUPRC (area under the precision-recall curve)](../evaluation/auprc.md)), or a threshold turns it into calls ([precision, recall and F1](../evaluation/precision-recall-f1.md)).
 
 **A catch with normalization.** Many time-series models normalize each window before rebuilding it, then undo the normalization. Then the window's error is roughly the window's variance times the error on the normalized window ([anon2026when](../../literature/anon2026when.md), p. 6, Eq. 1). If the model rebuilds every normalized window about equally well, the score is little more than the window's variance: in one study, such a model did no better than simply scoring each window by its variance ([anon2026when](../../literature/anon2026when.md), pp. 5–6). For the same reason, a target normalized per patch hides anomalies that change only a patch's level or size ([normalization in time series](../time-series/data-preparation/normalization.md#in-anomaly-detection)).
 

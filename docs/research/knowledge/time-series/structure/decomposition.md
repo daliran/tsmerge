@@ -140,7 +140,7 @@ Its limits ([FPP3, 3.6][fpp-stl]):
 
 - **finding the seasonal periods** a decomposition needs as input: each one is a peak in the spectrum ([finding periods](../../signals/fourier-transform.md#finding-periods-in-a-time-based-signal));
 - **modeling a seasonality** with sine and cosine terms, for example in a regression; useful for long periods and for several seasonalities at once ([FPP3, 7.4][fpp-fourier]; [FPP3, 12.1][fpp-complex]);
-- **in deep time-series models,** as a building block: TimesNet finds a series' main periods with the FFT (fast Fourier transform), and models such as Autoformer, FEDformer, FiLM and FITS (a linear model that works in the frequency domain) work with chosen frequencies ([wang2026deep](../../../literature/wang2026deep.md), p. 5).
+- **in deep time-series models,** as a building block: TimesNet finds a series' main periods with the FFT (fast Fourier transform), and models such as Autoformer, FEDformer (Frequency Enhanced Decomposed Transformer), FiLM (Frequency improved Legendre Memory model) and FITS (a linear model that works in the frequency domain) work with chosen frequencies ([wang2026deep](../../../literature/wang2026deep.md), p. 5).
 
 ## Key points
 

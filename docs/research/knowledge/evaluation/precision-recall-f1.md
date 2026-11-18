@@ -4,8 +4,8 @@
 
 - **Builds on:** nothing: a starting point.
 - **Used by:**
-  - [AUROC](auroc.md)
-  - [AUPRC](auprc.md)
+  - [AUROC (area under the receiver operating characteristic curve)](auroc.md)
+  - [AUPRC (area under the precision-recall curve)](auprc.md)
   - [Comparing results](comparing-results.md)
   - [Anomaly detection in time series](../time-series/tasks/anomaly-detection.md)
   - [Classification](../time-series/tasks/classification.md)

@@ -16,7 +16,7 @@ Parameter-efficient fine-tuning changes only a small part, and **freezes** the r
 
 ## The options
 
-![Four stacks of layers, from the input at the bottom. Full fine-tuning: every layer trained. Partial: only the last two layers trained. Linear probing: only a new last layer trained. Adapters or LoRA: every layer frozen, with a small trained part added beside each](assets/peft-options.png)
+![Four stacks of layers, from the input at the bottom. Full fine-tuning: every layer trained. Partial: only the last two layers trained. Linear probing: only a new last layer trained. Adapters or LoRA (low-rank adaptation): every layer frozen, with a small trained part added beside each](assets/peft-options.png)
 
 | Option | What is trained | The rest |
 |---|---|---|
@@ -103,7 +103,7 @@ With $r = 8$, $B$ and $A$ hold $2 \times 1{,}024 \times 8 = 16{,}384$ numbers, 1
 
 ## Sources
 
-- Houlsby, N., et al. (2019), [Parameter-Efficient Transfer Learning for NLP][houlsby], arXiv:1902.00751 (v2): the cost of one model per task, the adapter's design, size, placement and starting point (Section 2, Figure 2), 0.4% and 3.6% (abstract). Read on 2026-11-18.
+- Houlsby, N., et al. (2019), [Parameter-Efficient Transfer Learning for NLP][houlsby] (NLP: natural language processing), arXiv:1902.00751 (v2): the cost of one model per task, the adapter's design, size, placement and starting point (Section 2, Figure 2), 0.4% and 3.6% (abstract). Read on 2026-11-18.
 - Hu, E. J., et al. (2021), [LoRA: Low-Rank Adaptation of Large Language Models][lora], arXiv:2106.09685 (v2): memory and the intrinsic-rank hypothesis (Section 1), the low-rank change, its starting point and merging (Section 4.1), which matrices (Sections 4.2, 7.1), 10,000 times fewer trained weights (abstract). Read on 2026-11-18.
 - [Fine-tuning (deep learning) (Wikipedia)][wiki-ft]: frozen layers, which layers to adapt, adapters, LoRA. Read on 2026-11-18.
 - [Foundation model (Wikipedia)][wiki-fm]: adapting only the last layer or the bias vectors. Read on 2026-11-18.

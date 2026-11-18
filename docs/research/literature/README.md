@@ -74,19 +74,19 @@ What the paper assumes, what it doesn't show, and what it says itself about its 
 |---|---|---|
 | [ilharco2023editing](ilharco2023editing.md) | model merging: task arithmetic, the founding paper | verified |
 | [ortizjimenez2023task](ortizjimenez2023task.md) | model merging: weight disentanglement, fine-tuning in the tangent space | verified |
-| [porrello2026dataless](porrello2026dataless.md) | model merging: curvature (KFAC) regularization against interference, without other tasks' data | verified |
-| [tang2025merging](tang2025merging.md) | continual model merging: orthogonal projection (OPCM) | verified |
-| [lin2026unlocking](lin2026unlocking.md) | continual model merging: an ODE view (ODE-M) | verified |
-| [wang2026revitalizing](wang2026revitalizing.md) | continual model merging without storing past models (TRM) | verified |
-| [anon2026quasi](anon2026quasi.md) | continual model merging: quasi-orthogonal projection (QOMM); under review | verified |
-| [li2025became](li2025became.md) | continual learning: Bayesian adaptive model merging (BECAME) | verified |
+| [porrello2026dataless](porrello2026dataless.md) | model merging: curvature (KFAC, Kronecker-factored approximate curvature) regularization against interference, without other tasks' data | verified |
+| [tang2025merging](tang2025merging.md) | continual model merging: orthogonal projection (OPCM, Orthogonal Projection-based Continual Merging) | verified |
+| [lin2026unlocking](lin2026unlocking.md) | continual model merging: an ODE (ordinary differential equation) view (ODE-M) | verified |
+| [wang2026revitalizing](wang2026revitalizing.md) | continual model merging without storing past models (TRM, Trajectory Regularized Merging) | verified |
+| [anon2026quasi](anon2026quasi.md) | continual model merging: quasi-orthogonal projection (QOMM, Quasi-Orthogonal Model Merging); under review | verified |
+| [li2025became](li2025became.md) | continual learning: BECAME (Bayesian continual learning with adaptive model merging) | verified |
 | [pang2021deep](pang2021deep.md) | anomaly detection: survey of deep methods (taxonomy, challenges, datasets) | verified |
 | [he2022masked](he2022masked.md) | self-supervised pre-training: masked autoencoders | verified |
-| [wang2026deep](wang2026deep.md) | time series: survey of deep models, and the TSLib benchmark | verified |
+| [wang2026deep](wang2026deep.md) | time series: survey of deep models, and the TSLib (Time-Series-Library) benchmark | verified |
 | [wu2023timesnet](wu2023timesnet.md) | time series: TimesNet, one backbone for five tasks including anomaly detection | verified |
 | [cao2023anomaly](cao2023anomaly.md) | anomaly detection under distribution shift | verified |
-| [mathur2016swat](mathur2016swat.md) | dataset: the SWaT testbed (no released-dataset details) | verified |
-| [anon2026when](anon2026when.md) | anomaly detection: limits of foundation models, one-line baselines, VUS-PR, flawed labels; under review | verified |
+| [mathur2016swat](mathur2016swat.md) | dataset: the SWaT (Secure Water Treatment) testbed (no released-dataset details) | verified |
+| [anon2026when](anon2026when.md) | anomaly detection: limits of foundation models, one-line baselines, VUS-PR (volume under the surface, precision-recall version), flawed labels; under review | verified |
 | [anon2026tackling](anon2026tackling.md) | distribution shift in forecasting: temporal shift vs concept drift; under review | verified |
 | [lu2018learning](lu2018learning.md) | concept drift: definition, sources, types, detection and adaptation (review) | verified |
 | [thuml2026time](thuml2026time.md) | code: the Time-Series-Library (TSLib), benchmark code of wang2026deep; a checklist of protocol details to check | reference |
@@ -95,4 +95,6 @@ Planned, in this order (see [references.bib](references.bib) for the full list):
 
 1. ~~Model merging and continual learning~~: done (8 notes above).
 2. ~~Time series, anomaly detection, background~~: done (6 notes above).
-3. **Other time-series papers,** only if found relevant: the remaining 10 entries of `references.bib`.
+3. **Other time-series papers,** only if found relevant: the remaining 8 entries of `references.bib`, those without a note.
+
+Three notes fall outside steps 1 and 2: [lu2018learning](lu2018learning.md), [anon2026when](anon2026when.md) and [anon2026tackling](anon2026tackling.md). With the code reference [thuml2026time](thuml2026time.md), 18 of the 26 entries have a note.

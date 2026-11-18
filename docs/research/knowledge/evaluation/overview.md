@@ -19,7 +19,7 @@ A score becomes a call once a **threshold** is set: everything above it is calle
 
 ## The map
 
-![A decision map. What does the model output? A call: if the classes are about equally common, accuracy; if positives are rare, precision, recall and F1. A score for a yes-or-no question: if positives are not rare, AUROC; if they are, AUPRC with AUROC; in time series, point adjustment and VUS. A number: for a typical error in the data's units, MAE; if large errors count more, MSE or RMSE; to compare series on different scales, MASE or MAPE; for the share of variation explained, R²; in time series, forecast evaluation](assets/evaluation-map.png)
+![A decision map. What does the model output? A call: if the classes are about equally common, accuracy; if positives are rare, precision, recall and F1. A score for a yes-or-no question: if positives are not rare, AUROC (area under the receiver operating characteristic curve); if they are, AUPRC (area under the precision-recall curve) with AUROC; in time series, point adjustment and VUS (volume under the surface). A number: for a typical error in the data's units, MAE (mean absolute error); if large errors count more, MSE (mean squared error) or RMSE (root mean squared error); to compare series on different scales, MASE (mean absolute scaled error) or MAPE (mean absolute percentage error); for the share of variation explained, R²; in time series, forecast evaluation](assets/evaluation-map.png)
 
 *Source: [assets/evaluation-map.mmd](assets/evaluation-map.mmd)*
 
@@ -40,8 +40,8 @@ A score becomes a call once a **threshold** is set: everything above it is calle
 
 | Measure | What it says | Choose it when | Doc |
 |---|---|---|---|
-| **AUROC** | the chance that a random positive scores above a random negative; 0.5 is random | you want the ranking quality, whatever the share of positives | [AUROC](auroc.md) |
-| **AUPRC** | how many alarms are real as more positives are found; random scores the share of positives | the positives are rare and false alarms matter | [AUPRC](auprc.md) |
+| **AUROC** (area under the receiver operating characteristic curve) | the chance that a random positive scores above a random negative; 0.5 is random | you want the ranking quality, whatever the share of positives | [AUROC](auroc.md) |
+| **AUPRC** (area under the precision-recall curve) | how many alarms are real as more positives are found; random scores the share of positives | the positives are rare and false alarms matter | [AUPRC](auprc.md) |
 
 Both are classification measures: they judge the same yes-or-no task as precision and recall, but over every threshold at once, so no threshold has to be chosen ([AUROC](auroc.md#the-idea)).
 
@@ -51,10 +51,10 @@ Both are classification measures: they judge the same yes-or-no task as precisio
 
 | Measure | What it says | Choose it when | Doc |
 |---|---|---|---|
-| **MAE** | the average size of the errors, in the data's units | you want a typical error that is easy to explain | [regression errors](regression-errors.md#mae-or-rmse) |
-| **MSE, RMSE** | the average squared error, and its square root | large errors are much worse than small ones | [regression errors](regression-errors.md#mae-or-rmse) |
-| **MASE** | the error relative to the naive forecast; below 1 beats it | you compare series on different scales, or ask whether the model beats the simplest forecast | [regression errors](regression-errors.md#scaled-errors) |
-| **MAPE** | the average error as a percentage of the true value | you compare series on different scales, no true value is near zero, and zero is meaningful | [regression errors](regression-errors.md#percentage-errors) |
+| **MAE** (mean absolute error) | the average size of the errors, in the data's units | you want a typical error that is easy to explain | [regression errors](regression-errors.md#mae-or-rmse) |
+| **MSE, RMSE** (mean squared error, root mean squared error) | the average squared error, and its square root | large errors are much worse than small ones | [regression errors](regression-errors.md#mae-or-rmse) |
+| **MASE** (mean absolute scaled error) | the error relative to the naive forecast; below 1 beats it | you compare series on different scales, or ask whether the model beats the simplest forecast | [regression errors](regression-errors.md#scaled-errors) |
+| **MAPE** (mean absolute percentage error) | the average error as a percentage of the true value | you compare series on different scales, no true value is near zero, and zero is meaningful | [regression errors](regression-errors.md#percentage-errors) |
 | **R²** | the share of the variation explained; 0 is no better than the average | you want that share, measured on test data | [regression errors](regression-errors.md#coefficient-of-determination) |
 
 **Scale:** MAE, MSE and RMSE are in the data's units, so they compare results only on the same data and the same scaling; MASE and MAPE have no units ([regression errors](regression-errors.md#scale-dependence)).

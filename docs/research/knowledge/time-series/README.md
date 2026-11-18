@@ -19,9 +19,12 @@ Read top-down the first time; the numbers are a suggested path, not a requiremen
 | 7 | [models/](models/) | [tokens and patching](models/tokens-and-patching.md), [forecasting models](models/forecasting-models.md) | placeholders |
 | — | [datasets/](datasets/README.md) | one file per dataset, added when datasets are chosen | placeholder |
 
+- **Before 3:** the task docs build on the generic [evaluation](../evaluation/overview.md) docs: [forecasting](tasks/forecasting.md) and [imputation](tasks/imputation.md) on [regression errors](../evaluation/regression-errors.md), [classification](tasks/classification.md) on [precision, recall and F1](../evaluation/precision-recall-f1.md), and [anomaly detection](tasks/anomaly-detection.md) on precision, recall and F1, [AUROC (area under the receiver operating characteristic curve)](../evaluation/auroc.md) and [AUPRC (area under the precision-recall curve)](../evaluation/auprc.md).
 - **Before the anomaly-detection task in 3:** read the generic [anomaly detection](../anomaly-detection/) docs (what it is, kinds of anomalies, methods).
 - **Before normalization in 4:** read the generic [normalization](../data-preparation/normalization.md) doc (standard, min-max and robust scaling).
-- **Before 5:** read the generic [evaluation](../evaluation/overview.md) docs, starting from the [evaluation overview](../evaluation/overview.md), the map of the measures (errors, precision and recall, AUROC (area under the receiver operating characteristic curve), AUPRC (area under the precision-recall curve)).
+- **Before splitting in 4:** read the generic [responding to drift](../drift/responding-to-drift.md) doc, in drift, and the [transfer matrix](../learning/continual-learning/transfer-matrix.md) placeholder, in learning: splitting builds on both.
+- **A loop in 4:** [splitting](data-preparation/splitting.md) builds on [responding to drift](../drift/responding-to-drift.md), responding to drift builds on [normalization in time series](data-preparation/normalization.md), and normalization in time series builds on splitting, so no order puts each of the three after the docs it builds on.
+- **Before 5:** read the generic [evaluation](../evaluation/overview.md) docs, starting from the [evaluation overview](../evaluation/overview.md), the map of the measures (errors, precision and recall, AUROC, AUPRC).
 - **Before 6:** read the generic [drift](../drift/) docs (distribution shift, kinds of drift).
 - **Before 7:** read the generic [models](../models/) docs (transformers, masked autoencoder).
 

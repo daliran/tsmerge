@@ -48,7 +48,7 @@ That makes it the natural yardstick: papers on learning one chunk at a time repo
 | [anon2026quasi](../../literature/anon2026quasi.md) | average of 14 settings (Table 1, p. 8) | 87.38% | 77.49% |
 | [li2025became](../../literature/li2025became.md) | MiniImageNet, 20 tasks (Tables 1–2, pp. 6–7) | 77.78% | 70.06% |
 
-The gap between joint training and a method is how much that method loses by not seeing all the data together ([headroom](continual-learning/headroom.md)). The gap can grow with the number of chunks: on CIFAR100, joint training reaches 90.94%, while that paper's own method reaches 85.20% when the data come in 5 tasks and 77.84% when they come in 50 ([anon2026quasi](../../literature/anon2026quasi.md), Table 1, p. 8).
+The gap between joint training and a method is how much that method loses by not seeing all the data together ([headroom](continual-learning/headroom.md)). The gap can grow with the number of chunks: on CIFAR100 (an image dataset named after the Canadian Institute For Advanced Research), joint training reaches 90.94%, while that paper's own method reaches 85.20% when the data come in 5 tasks and 77.84% when they come in 50 ([anon2026quasi](../../literature/anon2026quasi.md), Table 1, p. 8).
 
 ## When it isn't the best
 

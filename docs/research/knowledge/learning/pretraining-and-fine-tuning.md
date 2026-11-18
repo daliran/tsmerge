@@ -64,7 +64,7 @@ How much it matters, for one large vision model on ImageNet ([he2022masked](../.
 
 The same pre-trained model can be fine-tuned for tasks quite unlike the pre-training one. The masked autoencoder, pre-trained on ImageNet photos without labels, then fine-tuned for finding objects in a picture or labeling each of its pixels, beat the same model pre-trained with labels ([he2022masked](../../literature/he2022masked.md), Tables 4–5, p. 8):
 
-![Bar chart, same large model: for object detection on COCO, 49.3 when pre-trained with labels against 53.3 when pre-trained as a masked autoencoder; for segmentation on ADE20K, 49.9 against 53.6](assets/transfer-gains.png)
+![Bar chart, same large model: for object detection on COCO (Common Objects in Context), 49.3 when pre-trained with labels against 53.3 when pre-trained as a masked autoencoder; for segmentation on the ADE20K image dataset, 49.9 against 53.6](assets/transfer-gains.png)
 
 ## What can go wrong
 

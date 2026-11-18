@@ -10,7 +10,7 @@ The pictures shown in the learning docs of this folder.
 | pretext-tasks.png | Self-supervised tasks on three kinds of data: hidden words, hidden image patches, the hidden next values of a series | [self-supervised-learning.md](../self-supervised-learning.md) |
 | pretrain-finetune.mmd, pretrain-finetune.png | One pre-training on lots of data, then a short fine-tuning of a copy for each task | [pretraining-and-fine-tuning.md](../pretraining-and-fine-tuning.md) |
 | pretraining-gains.png | Published numbers (he2022masked): one model trained from scratch, pre-trained then linearly probed, and pre-trained then fully fine-tuned | [pretraining-and-fine-tuning.md](../pretraining-and-fine-tuning.md) |
-| peft-options.png | Which layers each kind of fine-tuning trains: full, partial, linear probing, adapters or LoRA | [parameter-efficient-fine-tuning.md](../parameter-efficient-fine-tuning.md) |
+| peft-options.png | Which layers each kind of fine-tuning trains: full, partial, linear probing, adapters or LoRA (low-rank adaptation) | [parameter-efficient-fine-tuning.md](../parameter-efficient-fine-tuning.md) |
 | partial-finetuning.png | Published numbers (he2022masked): accuracy as more of the last blocks are fine-tuned | [parameter-efficient-fine-tuning.md](../parameter-efficient-fine-tuning.md) |
 | joint-vs-sequential.mmd, joint-vs-sequential.png | Joint training on all chunks at once, against training on one chunk after another | [joint-training.md](../joint-training.md) |
 | joint-gap.png | Published numbers (wang2026revitalizing, anon2026quasi, li2025became): joint training against the best method that learns one chunk at a time | [joint-training.md](../joint-training.md) |

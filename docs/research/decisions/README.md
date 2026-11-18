@@ -21,4 +21,4 @@ The same rules and template as the [engineering decisions](../../engineering/dec
 |---|---|---|---|
 | [RD-0001](RD-0001-literature.md) | Papers: bibkeys, PDFs kept local, verified distillation notes as the source of truth | accepted | 2026-11-02 |
 
-**Highest id used:** RD-0001.
+**Highest id used:** RD-0002. The next decision takes the number after it, even if decisions with lower numbers have been deleted.

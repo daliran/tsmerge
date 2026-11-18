@@ -4,8 +4,8 @@
 
 - **Builds on:**
   - [Precision, recall and F1](../../evaluation/precision-recall-f1.md)
-  - [AUROC](../../evaluation/auroc.md)
-  - [AUPRC](../../evaluation/auprc.md)
+  - [AUROC (area under the receiver operating characteristic curve)](../../evaluation/auroc.md)
+  - [AUPRC (area under the precision-recall curve)](../../evaluation/auprc.md)
   - [Anomaly detection](../../anomaly-detection/anomaly-detection.md)
   - [Kinds of anomalies](../../anomaly-detection/kinds-of-anomalies.md)
   - [Methods](../../anomaly-detection/methods.md)
@@ -15,14 +15,14 @@
   - [Windows](../data-preparation/windows.md)
   - [Splitting](../data-preparation/splitting.md)
   - [Point adjustment](../evaluation/point-adjustment.md)
-  - [VUS](../evaluation/vus.md)
+  - [VUS (volume under the surface)](../evaluation/vus.md)
   - [Drift in time series](../drift/drift-in-time-series.md)
 
 ## The task
 
 **Purpose:** "identifying unusual or abnormal patterns within a time series, which can indicate critical events, system faults, or outliers" ([wang2026deep](../../../literature/wang2026deep.md), p. 3).
 
-In general, anomalies are observations that "deviate significantly from the majority of the data" and "do not conform to a well defined notion of normal behavior" ([Anomaly detection][anomaly]).
+In general ([anomaly detection](../../anomaly-detection/anomaly-detection.md#what-it-is)), anomalies are observations that "deviate significantly from the majority of the data" and "do not conform to a well defined notion of normal behavior" ([Anomaly detection][anomaly]).
 
 **Examples:** industrial maintenance ([wang2026deep](../../../literature/wang2026deep.md)); a water-treatment plant under attack; server failures; fraud.
 

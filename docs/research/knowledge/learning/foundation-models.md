@@ -70,7 +70,7 @@ One study used five families of these models zero-shot for anomaly detection, on
 - for the model that rebuilds its input (MOMENT), the **variance of a moving window**;
 - for the models that forecast, the **squared difference** between each value and the mean of the few values before it.
 
-![Bar chart of mean VUS-PR over 350 series: MOMENT-base 0.412 against 0.414 for the variance of a moving window; the forecasting models, over 18 configurations, 0.295 to 0.310, against 0.284 for the squared difference from a local mean](assets/tsfm-vs-baselines.png)
+![Bar chart of mean VUS-PR (volume under the surface, precision-recall version) over 350 series: MOMENT-base 0.412 against 0.414 for the variance of a moving window; the forecasting models, over 18 configurations, 0.295 to 0.310, against 0.284 for the squared difference from a local mean](assets/tsfm-vs-baselines.png)
 
 - **No clear win:** no foundation model was consistently or significantly better than its one-liner ([anon2026when](../../literature/anon2026when.md), pp. 1–2). MOMENT (window of 64 steps) scored 0.412 against 0.414; the forecasting models scored slightly higher than their baseline, 0.295 to 0.310 against 0.284, but the per-series scores were strongly correlated (0.848 to 0.995) and the differences small (Cohen's $d$, a standard measure of how large a difference is, between −0.18 and 0.19) ([anon2026when](../../literature/anon2026when.md), Table 8, p. 24).
 - **Why, for rebuilding:** a model that normalizes each window and then rebuilds it ends up scoring roughly the variance of the window ([anon2026when](../../literature/anon2026when.md), p. 6; [masked autoencoder](../models/masked-autoencoder.md#using-the-reconstruction-error-as-an-anomaly-score)).

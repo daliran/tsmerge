@@ -5,4 +5,4 @@ The figures shown in the time-series doc of this folder, all drawn by [make_figu
 | Figure | What it shows | Shown in |
 |---|---|---|
 | univariate-multivariate.png | One channel vs three channels on the same time axis | [time-series.md](../time-series.md) |
-| as-time-series.png | Audio as a one-channel series; DNA one-hot encoded as four channels | [time-series.md](../time-series.md) |
+| as-time-series.png | Audio as a one-channel series; DNA (deoxyribonucleic acid) one-hot encoded as four channels | [time-series.md](../time-series.md) |

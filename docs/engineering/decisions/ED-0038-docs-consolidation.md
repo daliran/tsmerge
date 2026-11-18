@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-18
 - **Decided by:** the author
+- **Changes:** 2026-11-19: every run is full, from scratch, with no state file: the author always runs it from scratch, so a record of earlier runs adds a file without saving work
 
 ## Problem
 
@@ -36,13 +37,13 @@ Option A, as the `/docs-consolidate` skill ([.claude/README.md](../../../.claude
 - **merges and clears:** folds decisions that only refine another, merges duplicate questions, and clears questions the docs answer once the user confirms; retired ids stay reserved;
 - **asks during the run,** one question at a time, with options and a recommendation, only when an agent can't finish without a choice;
 - **major changes only from an approved plan;**
-- **incremental:** the state file `.claude/docs-consolidate-state.md` records the commit each run started from, so the next one plans only what changed;
+- **always from scratch:** every run reads all the docs as they are now and plans from them; nothing is carried over from earlier runs;
 - **launched manually only;** the agents are guarded like the review's ([ED-0011](ED-0011-expert-review-guard.md)).
 
 ## Consequences
 
-- A full run costs about 6 to 10 agents; an incremental one, fewer.
-- The run's changes land in the working tree, uncommitted: the user reviews them with `git diff` and commits them with the state file.
+- A run costs about 6 to 10 agents.
+- The run's changes land in the working tree, uncommitted: the user reviews them with `git diff` and commits them.
 - Mentions in files the skill may not write (code, `.claude/`, `CLAUDE.md`) are reported, not fixed.
 
 ## Revisit if

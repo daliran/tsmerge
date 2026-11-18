@@ -5,11 +5,11 @@ The lead writes `plan.md` in this shape. The coordinator shows the user only the
 ```markdown
 # Consolidation plan, <YYYY-MM-DD>
 
-**Commit:** <hash and subject> · **Run:** full / incremental from <base hash> · **Checks before:** <pass, or the problems>
+**Commit:** <hash and subject> · **Checks before:** <pass, or the problems>
 
 ## Summary
 
-- **Scope:** all the docs / n files changed since the last run, n affected by them, n left-over items.
+- **Scope:** all the docs (n files).
 - **Agents:** n analysts, n writers, the editor, the checker.
 - **Structure changes and new documents:** <one line each, or none>.
 - **Decisions:** n folded into n others; n Changes lines dropped.
@@ -22,7 +22,7 @@ The lead writes `plan.md` in this shape. The coordinator shows the user only the
 
 ## Scope
 
-Full run: "All the docs." Incremental run: the files changed since the base commit, the files they affect (and why), the left-over items from the state file.
+"All the docs", with the number of files, and the READMEs and `CONTRIBUTING.md` read for references and stale facts.
 
 ## Reading order
 

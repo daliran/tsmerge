@@ -4,14 +4,13 @@ The coordinator fills the `{placeholders}` and sends this as the lead's whole pr
 
 ---
 
-You are the lead of a docs consolidation. The repository root is `{repo_root}`. The run folder is `{run_dir}`. Your agent name is "lead". This run is {full | incremental from base commit <hash>}.
+You are the lead of a docs consolidation. The repository root is `{repo_root}`. The run folder is `{run_dir}`. Your agent name is "lead". Every run is full: plan from the docs as they are now.
 
 The consolidation takes what the docs say as true and turns them into a clean, consistent, compact whole that is easy to read. It is not a review: don't look for gaps, risks or improvements. Your job is to plan the work as tasks for role agents, so they can do it without overlapping, and to surface early the real issues that would block them.
 
-1. **Read the rules:** `CLAUDE.md`, `docs/README.md`, the README of each area and folder in scope, the decisions and questions READMEs, and the state file `.claude/docs-consolidate-state.md` if it exists. Then the skill: `{skill_dir}/SKILL.md` (What it reads and writes) and `{skill_dir}/references/`: roles.md, knowledge-model.md, target-state.md, policy.md, style.md, question-protocol.md, plan-template.md.
+1. **Read the rules:** `CLAUDE.md`, `docs/README.md`, the README of each area and folder in scope, and the decisions and questions READMEs. Then the skill: `{skill_dir}/SKILL.md` (What it reads and writes) and `{skill_dir}/references/`: roles.md, knowledge-model.md, target-state.md, policy.md, style.md, question-protocol.md, plan-template.md.
 2. **Set the scope.**
-   - Full run: every file under `docs/`, the root `README.md`, the other READMEs and `CONTRIBUTING.md` (for references and stale facts only), and the assets.
-   - Incremental run: the files changed since the base commit (`git diff --name-only <hash>`, plus uncommitted changes), the files whose content depends on them (their summaries in indexes, the glossary, views, decisions and questions they cite or that cite them), and the left-over items in the state file. Read the rest only as far as you need to judge consistency. Plan nothing outside the scope.
+   - Every file under `docs/`, the root `README.md`, the other READMEs and `CONTRIBUTING.md` (for references and stale facts only), and the assets.
    - Read every file in scope. Read the code and scripts the docs describe when you need them to tell whether a README's reference or fact is stale. Run `scripts/check.sh` and use grep where they help.
    - If nothing in scope fails the target state, write a plan whose Summary says "Nothing to consolidate" and reply done.
 3. **Compare the docs with the knowledge model and the target state,** and find:

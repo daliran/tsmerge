@@ -10,7 +10,7 @@ Invoked with `/<name>`.
 |---|---|---|
 | [commit-plan](skills/commit-plan/SKILL.md) | Checks the uncommitted changes and proposes Conventional Commits, with the git commands for you to run | when you ask for a commit plan |
 | [expert-review](skills/expert-review/SKILL.md) | A panel of independent expert reviewers (Python, ML engineering, HPC/Slurm, reproducibility, research, and the docs' accuracy, coherence and readability) reviews the whole repository; an aggregator verifies their findings into one report in `outputs/expert-reviews/`, with options and a recommendation for each item; a fixer fixes the mechanical slips and turns the rest into open questions | manual only: `/expert-review [scope]` |
-| [docs-consolidate](skills/docs-consolidate/SKILL.md) | Takes the docs as true and makes them consistent, compact and readable: one home per fact, decisions folded and questions merged or cleared, indexes, glossary and figures in step; asks you about real issues during the run | manual only: `/docs-consolidate [--plan-only] [--full]` |
+| [docs-consolidate](skills/docs-consolidate/SKILL.md) | Takes the docs as true and makes them consistent, compact and readable: one home per fact, decisions folded and questions merged or cleared, indexes, glossary and figures in step; asks you about real issues during the run | manual only: `/docs-consolidate [--plan-only]` |
 
 ## Subagents
 
@@ -80,7 +80,7 @@ Mechanical steps of the skill, run by the orchestrating session, never by the re
 *Source: [assets/docs-consolidate.mmd](assets/docs-consolidate.mmd)*
 
 ```
-/docs-consolidate [--plan-only] [--full] [--resume <run folder>]
+/docs-consolidate [--plan-only] [--resume <run folder>]
 ```
 
 1. A lead reads the docs and plans the work as tasks; you approve the plan, change it, or stop.
@@ -92,6 +92,6 @@ Mechanical steps of the skill, run by the orchestrating session, never by the re
 - **Takes the docs as true:** it changes how they say things, never what they say; gaps and improvements are the expert review's job.
 - **Writes only `docs/`,** and in other READMEs and `CONTRIBUTING.md` only references and stale facts. Literature notes: links and formatting only.
 - **Asks you during the run** when an agent can't go on without a choice, one question at a time, with options and a recommendation.
-- **Incremental:** `.claude/docs-consolidate-state.md` records the commit each run started from; the next run plans only what changed. `--full` redoes everything.
+- **Always from scratch:** every run reads all the docs as they are now; nothing is carried over from earlier runs.
 - **Output:** `outputs/docs-consolidations/<date>/` (git-ignored): `plan.md`, `changes.md`, `check.md`, the questions and answers. Nothing is committed.
 - **Why:** [ED-0038](../docs/engineering/decisions/ED-0038-docs-consolidation.md).

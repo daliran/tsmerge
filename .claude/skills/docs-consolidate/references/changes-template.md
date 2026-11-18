@@ -52,7 +52,7 @@ Each agent writes `changes/<instance>.md` in the "Agent log" shape. At the end, 
 ```markdown
 # Consolidation changes, <YYYY-MM-DD>
 
-**Plan:** plan.md · **Run:** full / incremental from <base hash> · **Commit before:** <hash and subject> · **Committed:** no
+**Plan:** plan.md · **Commit before:** <hash and subject> · **Committed:** no
 
 ## Summary
 
@@ -65,7 +65,7 @@ Each agent writes `changes/<instance>.md` in the "Agent log" shape. At the end, 
 | Figures and diagrams created / updated / deleted | n / n / n |
 | Questions asked | n |
 
-Checks: <pass, or what fails>. Left over: <none, or the count, carried in the state file>.
+Checks: <pass, or what fails>. Left over: <none, or the count, listed below>.
 
 ## Retired ids
 

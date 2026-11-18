@@ -4,8 +4,6 @@ What the docs look like when the consolidation is done. Every agent works toward
 
 The goal: docs that explain the thesis, its knowledge and its setup clearly and compactly. The measure: a reader finds them clean, clear and easy to follow, not a burden.
 
-In an incremental run, the checklist applies to the files in the plan's scope and to how they fit with the rest.
-
 ## Navigation
 
 - **N1. One entry point.** `README.md` at the root presents the project in a few lines; `docs/README.md` sends a reader to each area.

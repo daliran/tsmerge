@@ -5,7 +5,7 @@
 **Will cover:** how forecasting benchmarks score a model: errors averaged over horizon steps and channels, computed on normalized data, reported per horizon.
 
 - **Builds on:** [Regression errors](../../evaluation/regression-errors.md), [Forecasting](../tasks/forecasting.md), [Normalization in time series](../data-preparation/normalization.md).
-- **Used by:** [Comparing results](../../evaluation/comparing-results.md).
+- **Used by:** the [method](../../../method/README.md).
 
 ## Sources to use
 

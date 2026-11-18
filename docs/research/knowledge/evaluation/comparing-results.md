@@ -4,7 +4,7 @@
 
 **Will cover:** telling a real difference from noise: seeds, repeated runs, spread, and rules for calling one result better than another.
 
-- **Builds on:** [Regression errors](regression-errors.md), [Precision, recall and F1](precision-recall-f1.md), [Forecast evaluation](../time-series/evaluation/forecast-evaluation.md).
+- **Builds on:** [Regression errors](regression-errors.md), [Precision, recall and F1](precision-recall-f1.md).
 - **Used by:** [Headroom](../learning/continual-learning/headroom.md).
 
 ## Sources to use

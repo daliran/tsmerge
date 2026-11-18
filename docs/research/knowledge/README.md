@@ -29,6 +29,8 @@ Read top-down the first time; the numbers are a suggested path, not a requiremen
 
 The generic areas (3 to 7) come before the time-series docs that build on them; the [time-series README](time-series/README.md) says where.
 
+One step back: the [masked autoencoder](models/masked-autoencoder.md) in 7 builds on [self-supervised learning](learning/self-supervised-learning.md), the first doc of 8; read that one first.
+
 ## How the docs are written
 
 - **Simple first:** each idea in plain words before any formula; formulas only where they save words.

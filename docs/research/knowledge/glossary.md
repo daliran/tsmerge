@@ -87,12 +87,16 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **MSE (mean squared error):** the average squared error, in squared units; it punishes large errors more ([regression errors](evaluation/regression-errors.md)).
 - **Naive forecast:** predicting each value as the previous one (or, for seasonal data, the one a season before) ([regression errors](evaluation/regression-errors.md#scaled-errors)).
 - **Pairing:** running two methods with the same seeds and data splits, and comparing them run by run ([comparing results](evaluation/comparing-results.md#how-to-compare-step-by-step)).
+- **PA%K:** point adjustment applied only when more than K% of a stretch is flagged ([point adjustment](time-series/evaluation/point-adjustment.md#the-alternatives)).
+- **Point adjustment (PA):** if any step of an anomalous stretch is flagged, the whole stretch counts as flagged; it inflates F1 ([point adjustment](time-series/evaluation/point-adjustment.md#the-idea)).
 - **Positive, negative:** the names of the two answers to a yes-or-no question: positive means "yes, this is what we are looking for" (e.g. an anomaly), negative means "no"; they say nothing about good or bad ([precision, recall and F1](evaluation/precision-recall-f1.md#positives-negatives-and-calls)).
-- **Precision-recall curve:** precision against recall, one point per threshold ([AUPRC](evaluation/auprc.md#the-idea)).
 - **Precision:** of the items called positive, the share that really are: $tp/(tp+fp)$ ([precision, recall and F1](evaluation/precision-recall-f1.md)).
+- **Precision-recall curve:** precision against recall, one point per threshold ([AUPRC](evaluation/auprc.md#the-idea)).
+- **Range-AUC:** AUROC or AUPRC computed with a buffer of partial credit around each anomalous stretch ([VUS](time-series/evaluation/vus.md#from-labels-to-buffered-labels)).
 - **Recall:** of the real positives, the share that were found: $tp/(tp+fn)$ ([precision, recall and F1](evaluation/precision-recall-f1.md)).
 - **RMSE (root mean squared error):** the square root of MSE, back in the units of the data ([regression errors](evaluation/regression-errors.md)).
 - **ROC (receiver operating characteristic) curve:** the true positive rate against the false positive rate, one point per threshold ([AUROC](evaluation/auroc.md#the-curve-behind-the-name)).
+- **Rolling test windows:** a test window (look-back plus horizon) sliding one step at a time through the test period, scored by a model trained once ([forecast evaluation](time-series/evaluation/forecast-evaluation.md#rolling-through-the-test-period)).
 - **Run:** one execution of a method, with its own seed, giving one trained model and one score ([comparing results](evaluation/comparing-results.md#what-a-method-is)).
 - **Scale-free error:** an error without units, so comparable across series: a percentage error or a scaled error ([regression errors](evaluation/regression-errors.md#scale-free-errors)).
 - **Seed:** the number that starts a random number generator; fixing it makes a run repeatable ([comparing results](evaluation/comparing-results.md#what-a-method-is)).
@@ -100,6 +104,7 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Standard error of the mean:** the standard deviation divided by the square root of the number of runs: how precisely the mean is known ([comparing results](evaluation/comparing-results.md#mean-and-spread)).
 - **Threshold:** the value that turns a score into a yes-or-no call ([precision, recall and F1](evaluation/precision-recall-f1.md#the-threshold)).
 - **True positive rate:** another name for recall, used on the ROC curve ([AUROC](evaluation/auroc.md#the-curve-behind-the-name)).
+- **VUS (volume under the surface), VUS-ROC, VUS-PR:** range-AUC averaged over buffer lengths; threshold-free and tolerant to small lags ([VUS](time-series/evaluation/vus.md#from-one-buffer-to-a-volume)).
 
 ## Anomaly detection
 
@@ -120,23 +125,31 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Gradual, incremental, recurring, sudden drift:** the shapes a change takes over time ([kinds of drift](drift/kinds-of-drift.md)).
 - **In-distribution (ID), out-of-distribution (OOD):** data from the training distribution, or from a different one ([distribution shift](drift/distribution-shift.md#in-anomaly-detection)).
 - **Label shift:** how often each outcome occurs changes, what each outcome looks like doesn't ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
+- **RevIN (reversible instance normalization):** normalizing each window per channel with a learned scale and shift, then restoring the window's statistics on the output ([drift in time series](time-series/drift/drift-in-time-series.md#per-window-normalization-against-temporal-shift)).
 - **Severity (of a drift):** how far apart the old and the new distribution are ([kinds of drift](drift/kinds-of-drift.md#why-the-shape-matters)).
+- **Temporal shift:** in forecasting, the distribution of the series' values changes while the rule stays ([drift in time series](time-series/drift/drift-in-time-series.md#two-shifts-specific-to-forecasting)).
 - **Virtual drift:** a drift in the inputs only: the values move, but the learned relationship still holds, so it "does not affect the decision boundary" ([normalization in time series](time-series/data-preparation/normalization.md#normalization-or-the-learning-method)).
 
 ## Models
 
 - **Attention:** how a token gathers information from the others: its query is compared with every key, and the resulting weights average the values ([transformers](models/transformers.md#attention-looking-at-the-others)).
 - **Causal mask:** setting the attention to later tokens to zero, so that each token looks only at itself and the tokens before ([transformers](models/transformers.md#the-original-transformer-encoder-and-decoder)).
+- **Channel independence:** every channel goes through the same model on its own ([tokens and patching](time-series/models/tokens-and-patching.md#channel-independence)).
 - **Decoder (masked autoencoder):** the small network that rebuilds the hidden patches from the encoded ones; thrown away after pre-training ([masked autoencoder](models/masked-autoencoder.md#two-parts-encoder-and-decoder)).
 - **Decoder (transformer):** the stack that writes the output one token at a time, looking backwards at what it wrote and at the encoder's output ([transformers](models/transformers.md#the-original-transformer-encoder-and-decoder)).
+- **Direct and iterated multi-step forecasting:** outputting all horizon steps at once, or one step at a time fed back as input ([forecasting models](time-series/models/forecasting-models.md#words-used-here)).
+- **DLinear:** a linear forecasting baseline: a moving-average trend and the remainder, one linear layer each ([forecasting models](time-series/models/forecasting-models.md#the-simple-baselines)).
 - **Embedding:** the learned vector that stands for a token: a table row for a word, a learned matrix applied to the values of a patch ([transformers](models/transformers.md#embeddings-from-input-to-vectors)).
 - **Encoder:** the part of a transformer that turns tokens into vectors aware of their context: a stack of self-attention and feed-forward layers ([transformers](models/transformers.md#the-encoder-layer)).
 - **Encoder–decoder attention:** attention whose queries come from the decoder and keys and values from the encoder's output, so that the output can look at the whole input ([transformers](models/transformers.md#the-original-transformer-encoder-and-decoder)).
 - **Head (attention head):** one of several attentions run side by side, each with its own learned matrices ([transformers](models/transformers.md#several-heads)).
 - **Masked autoencoder (MAE):** a model pre-trained by hiding most of its input patches and rebuilding them ([masked autoencoder](models/masked-autoencoder.md)).
+- **Patch (time series):** a short stretch of consecutive steps of one channel used as one token ([tokens and patching](time-series/models/tokens-and-patching.md#patch-wise-a-stretch-of-steps-per-token)).
+- **Point-wise token:** one time step of all channels as one token ([tokens and patching](time-series/models/tokens-and-patching.md#point-wise-one-step-per-token)).
 - **Positional encoding:** information on where each token is, added to its vector, since attention alone ignores order ([transformers](models/transformers.md#position)).
 - **Query, key, value:** the three roles of a token in attention: what it looks for, what it offers, what it passes on ([transformers](models/transformers.md#attention-looking-at-the-others)).
 - **Self-attention:** attention among the tokens of one input, each looking at all the others ([transformers](models/transformers.md#attention-looking-at-the-others)).
+- **Series-wise (variate) token:** a whole channel's look-back as one token ([tokens and patching](time-series/models/tokens-and-patching.md#series-wise-a-whole-channel-per-token)).
 - **Token:** one piece of the input a transformer works on: a word, an image patch, a step or a stretch of a series ([transformers](models/transformers.md#the-idea)).
 - **Transformer:** a network that cuts its input into tokens and lets them look at each other through self-attention, layer after layer ([transformers](models/transformers.md)).
 
@@ -161,9 +174,48 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 
 ## Continual learning and model merging
 
-- **Backward transfer (BWT):** the average change in performance on earlier tasks after learning later ones; negative values mean forgetting ([lin2026unlocking](../literature/lin2026unlocking.md), p. 3; doc: [forward and backward transfer](learning/continual-learning/forward-and-backward-transfer.md)).
+- **Average accuracy (ACC):** the mean of the transfer matrix's last row ([transfer matrix](learning/continual-learning/transfer-matrix.md#the-three-summary-measures)).
+- **Backward transfer (BWT):** the average change in performance on earlier tasks after learning later ones; negative values mean forgetting ([lin2026unlocking](../literature/lin2026unlocking.md), p. 3; doc: [transfer matrix](learning/continual-learning/transfer-matrix.md#the-three-summary-measures)).
 - **Catastrophic forgetting:** "the tendency of an artificial neural network to abruptly and drastically forget previously learned information upon learning new information" ([Catastrophic interference][forgetting]; doc: [forgetting](learning/continual-learning/forgetting.md)).
+- **Conflicting gradients:** two tasks' gradients with negative cosine similarity ([interference](learning/continual-learning/interference.md#the-gradient-view-one-step-on-b-seen-from-a)).
+- **Continual learning:** updating one model as chunks of data arrive, without retraining on everything each time ([continual learning](learning/continual-learning/continual-learning.md)).
+- **Continual merging:** folding fine-tuned models into one merged model as they arrive, keeping only it and the pre-trained model ([continual merging](learning/continual-learning/model-merging/continual-merging.md#the-idea)).
+- **Co-observation:** the benefit of seeing several parts of the data together while training ([co-observation](learning/continual-learning/co-observation.md)).
+- **Cosine similarity:** the cosine of the angle between two vectors, from −1 to 1, independent of their lengths ([weight-space geometry](learning/continual-learning/model-merging/weight-space-geometry.md#angle-dot-product-and-cosine-similarity)).
+- **DARE:** dropping most changes of a task vector at random and rescaling the rest by 1/(1−p) ([interference reduction](learning/continual-learning/model-merging/interference-reduction.md#dare-drop-and-rescale)).
+- **Data-incremental learning (chunking):** one dataset split at random into similar chunks seen one at a time ([continual learning](learning/continual-learning/continual-learning.md#the-scenarios)).
+- **Elastic weight consolidation (EWC):** a penalty pulling each weight back to its old value, in proportion to its importance for the old task ([regularization](learning/continual-learning/regularization.md#elastic-weight-consolidation-ewc)).
+- **Fisher information:** how sensitive a model's predictions are to each weight; in practice one importance per weight, the average squared gradient ([Fisher information](learning/continual-learning/model-merging/fisher-information.md#measuring-importance)).
+- **Fisher merging:** averaging each weight across models in proportion to each model's Fisher information for it ([Fisher information](learning/continual-learning/model-merging/fisher-information.md#use-1-merging-models)).
+- **Forward transfer (FWT):** how much earlier learning helps a task before training on it, above an untrained model ([transfer matrix](learning/continual-learning/transfer-matrix.md#the-three-summary-measures)).
+- **Generative replay:** replaying inputs made by a generator instead of stored data ([replay](learning/continual-learning/replay.md#generative-replay)).
+- **Headroom:** the upper reference minus the lower reference: the room a strategy can gain ([headroom](learning/continual-learning/headroom.md)).
+- **Incremental joint training:** continuing to train, at each step, on all the chunks seen so far ([co-observation](learning/continual-learning/co-observation.md#how-its-isolated)).
+- **Interference:** the effect an update for one task has on another task sharing the weights: constructive if it helps, destructive if it harms ([interference](learning/continual-learning/interference.md#the-idea)).
+- **Intransigence measure (IM):** a reference model's score on a task minus the continual model's score just after learning it ([plasticity](learning/continual-learning/plasticity.md#measuring-plasticity-what-was-never-learned)).
+- **Learning without forgetting (LwF):** distillation that keeps the old model's outputs on the new inputs ([regularization](learning/continual-learning/regularization.md#learning-without-forgetting-lwf)).
+- **Linear mode connectivity:** no loss barrier along the straight line between two models ([loss landscape](learning/continual-learning/model-merging/loss-landscape.md#measuring-a-barrier-along-the-line)).
+- **Loss landscape:** the loss as a function of the weights, with basins and barriers ([loss landscape](learning/continual-learning/model-merging/loss-landscape.md#the-idea)).
+- **Loss of plasticity:** a network gradually losing the ability to learn over long training sequences ([plasticity](learning/continual-learning/plasticity.md#loss-of-plasticity)).
+- **Mixture of experts:** a gate that weighs several expert networks for each input ([parameter isolation](learning/continual-learning/parameter-isolation.md#choosing-among-them)).
+- **Model merging:** combining several models' weights into one model ([model merging](learning/continual-learning/model-merging/model-merging.md#the-idea)).
+- **Model soup:** the average of models fine-tuned from one pre-trained model with different hyperparameters ([model merging](learning/continual-learning/model-merging/model-merging.md#simple-averaging-and-model-soups)).
+- **Normalized accuracy:** a task's accuracy divided by that of the model fine-tuned on it alone ([task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md#how-well-it-works)).
+- **Orthogonal (updates):** with dot product zero; adding one doesn't change the other's movement along its own direction ([weight-space geometry](learning/continual-learning/model-merging/weight-space-geometry.md#orthogonality)).
+- **Parameter isolation:** giving each task its own frozen parameters: masks, added modules or specialists ([parameter isolation](learning/continual-learning/parameter-isolation.md#the-three-ways)).
+- **Plasticity:** a model's ability to keep learning from new data ([plasticity](learning/continual-learning/plasticity.md)).
+- **Replay (rehearsal):** mixing stored old examples into training on each new chunk ([replay](learning/continual-learning/replay.md#the-idea)).
+- **Reservoir sampling:** keeping a fixed-size memory that is always a uniform random sample of everything seen so far ([replay](learning/continual-learning/replay.md#what-to-keep)).
+- **Router (gate):** a component that chooses from the input which task's parameters to use ([parameter isolation](learning/continual-learning/parameter-isolation.md#choosing-among-them)).
+- **Sequential fine-tuning:** training the current model on each new chunk in order, starting from the previous weights; the lower reference of continual learning ([sequential fine-tuning](learning/continual-learning/sequential-fine-tuning.md#the-idea)).
+- **Share of the gap closed:** (strategy − lower) / (upper − lower) ([headroom](learning/continual-learning/headroom.md#the-measures)).
+- **Stability-plasticity dilemma:** keeping old knowledge pulls against learning new knowledge ([plasticity](learning/continual-learning/plasticity.md)).
 - **Task arithmetic:** editing a model by adding, negating or combining task vectors ([ilharco2023editing](../literature/ilharco2023editing.md), p. 2; doc: [task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md)).
+- **Task-, domain-, class-incremental:** continual scenarios where, at test time, the task is given; is not given but needn't be named; must be inferred ([continual learning](learning/continual-learning/continual-learning.md#the-scenarios)).
 - **Task vector:** the difference between a model's weights after fine-tuning on a task and its pre-trained weights ([ilharco2023editing](../literature/ilharco2023editing.md), p. 2; doc: [task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md)).
+- **TIES:** trimming each task vector, electing a sign per weight, and averaging the changes that agree ([interference reduction](learning/continual-learning/model-merging/interference-reduction.md#ties-trim-elect-sign-merge)).
+- **Transfer matrix:** test scores with one row per training step and one column per task ([transfer matrix](learning/continual-learning/transfer-matrix.md)).
+- **Weight disentanglement:** each task vector changes the outputs only on its own task's inputs ([task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md#why-it-works-weight-disentanglement)).
+- **Weight space:** the space of all weight settings of one architecture; each model is a point, each update an arrow ([weight-space geometry](learning/continual-learning/model-merging/weight-space-geometry.md#the-idea)).
 
 [forgetting]: https://en.wikipedia.org/wiki/Catastrophic_interference

@@ -2,7 +2,7 @@
 
 **In one sentence:** the loss of a model, seen as a function of all its weights, is a surface over weight space with valleys (basins) and ridges (barriers); two models can be averaged without losing accuracy when the straight line between them stays low, which happens reliably when both were fine-tuned from the same pre-trained model.
 
-- **Builds on:** [Weight-space geometry](weight-space-geometry.md).
+- **Builds on:** [Training neural networks](../../training-neural-networks.md), [Weight-space geometry](weight-space-geometry.md).
 - **Used by:** [Model merging](model-merging.md), [Continual merging](continual-merging.md).
 
 ## Words used here

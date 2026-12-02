@@ -6,6 +6,7 @@
 - **Used by:**
   - [Anomaly detection in time series](../time-series/tasks/anomaly-detection.md)
   - [VUS (volume under the surface)](../time-series/evaluation/vus.md)
+  - [Model selection](model-selection.md)
 
 ## Words used here
 

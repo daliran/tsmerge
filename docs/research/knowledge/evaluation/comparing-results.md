@@ -3,7 +3,7 @@
 **In one sentence:** to tell whether method A beats method B, run both several times with the same seeds, then check that A wins in most of the paired runs: one run each can't tell a real difference from luck.
 
 - **Builds on:** [Regression errors](regression-errors.md), [Precision, recall and F1](precision-recall-f1.md).
-- **Used by:** [Headroom](../learning/continual-learning/headroom.md).
+- **Used by:** [Headroom](../learning/continual-learning/headroom.md), [Model selection](model-selection.md).
 
 ## What a method is
 

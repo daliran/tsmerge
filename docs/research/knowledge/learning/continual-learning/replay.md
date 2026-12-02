@@ -3,7 +3,7 @@
 **In one sentence:** replay keeps a small memory of old examples (or a generator that makes look-alikes) and mixes them into the training on each new chunk, so the model keeps seeing a bit of the past; it reduces forgetting more reliably than any other family, at the price of storing data.
 
 - **Builds on:** [Continual learning](continual-learning.md), [Forgetting](forgetting.md), [Sequential fine-tuning](sequential-fine-tuning.md).
-- **Used by:** [Co-observation](co-observation.md).
+- **Used by:** [Co-observation](co-observation.md), [Continual learning in time series](../../time-series/learning/continual-learning-in-time-series.md).
 
 ## Words used here
 
@@ -40,13 +40,13 @@ At every training step on chunk $t$:
 The share of old examples in each batch is a knob:
 
 - **A fixed split:** one method uses "a 50-50 mixture of novel and replay experiences", and found performance not "very sensitive to this ratio" ([Rolnick et al., 2019][clear], p. 3). Training on 75% new and 25% replay already gave "significant resistance to forgetting"; 100% replay prevented forgetting "at the expense of a (slight) decrease in performance attained" on new tasks ([Rolnick et al., 2019][clear], pp. 6–7).
-- **One pool:** put the memory and the new chunk together and sample batches from the union, so the share of old examples equals their share of the pool, $|M| / (|D_t| + |M|)$ ([Hess et al., 2026][hess], Appendix D.1, p. 18).
+- **One pool:** put the memory and the new chunk together and sample batches from the union, so the share of old examples equals their share of the pool, $|M| / (|D_t| + |M|)$ ([hess2026forgetting](../../../literature/hess2026forgetting.md), Appendix D.1, p. 18).
 
 ### What to keep
 
 | Rule | How | Effect |
 |---|---|---|
-| **Equal share per task** | with a total budget $M$ and $T$ tasks, keep $m = M/T$ examples of each, e.g. the last $m$ ([Lopez-Paz and Ranzato, 2017][gem], p. 3) | balanced across tasks; needs to know the tasks, and how many there will be, or to shrink $m$ as tasks arrive |
+| **Equal share per task** | with a total budget $M$ and $T$ tasks, keep $m = M/T$ examples of each, e.g. the last $m$ ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 3) | balanced across tasks; needs to know the tasks, and how many there will be, or to shrink $m$ as tasks arrive |
 | **Reservoir sampling** | a running random sample of everything seen so far (below) | no task boundaries needed; each task kept in proportion to its size |
 | **Most recent** | keep the last $M$ examples | cheap, but forgets old tasks entirely once the memory is full |
 | **Representative examples** | e.g. per class, the examples closest to the class's average features, as in iCaRL (Incremental Classifier and Representation Learning) ([De Lange et al., 2021][delange], p. 3) | a better summary of each class for the same budget; more computation |
@@ -69,7 +69,7 @@ Item 100 has the same chance of being in the memory at that moment as item 1: $2
 
 More memory means less forgetting, with diminishing returns:
 
-- **GEM (Gradient Episodic Memory)** on 20 tasks of CIFAR-100 (an image dataset named after the Canadian Institute For Advanced Research): average accuracy 48.7% with 200 stored examples, 57.9% with 1,280, 63.3% with 2,560, 65.4% with 5,120 ([Lopez-Paz and Ranzato, 2017][gem], Table 2, p. 7).
+- **GEM (Gradient Episodic Memory)** on 20 tasks of CIFAR-100 (an image dataset named after the Canadian Institute For Advanced Research): average accuracy 48.7% with 200 stored examples, 57.9% with 1,280, 63.3% with 2,560, 65.4% with 5,120 ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), Table 2, p. 7).
 - **Reinforcement learning with replay (CLEAR, Continual Learning with Experience And Replay):** over 900 million frames, memories of 5 and 50 million frames worked almost as well as one of 450 million; the smallest, "storing 1 in 200 experiences", showed "some catastrophic forgetting" ([Rolnick et al., 2019][clear], p. 7).
 - **Image chunks without any shift between them:** replaying 3% of each chunk didn't even remove all forgetting; about 30% was needed to go beyond it ([co-observation](co-observation.md#what-brings-it-back-replay)).
 - **In a survey's comparison**, doubling a memory of 4,500 images to 9,000 raised one replay method from 47.27% to 48.76% on ten Tiny ImageNet tasks ([De Lange et al., 2021][delange], p. 9).
@@ -99,20 +99,20 @@ It works as well as replaying real data only if the generator is good: "the effi
 
 ### Replay that constrains the step
 
-Instead of training on the stored examples, the memory can be used to check each step. **GEM** computes the gradient of the loss on each old task's stored examples and only accepts steps that don't increase any of those losses: if the proposed step conflicts with an old task's gradient, it is projected to the closest step that doesn't ([Lopez-Paz and Ranzato, 2017][gem], Eqs. 6–8, p. 4). Old losses can still go down, which allows positive backward transfer. The geometry is the same as in [interference](interference.md#removing-the-conflicting-part).
+Instead of training on the stored examples, the memory can be used to check each step. **GEM** computes the gradient of the loss on each old task's stored examples and only accepts steps that don't increase any of those losses: if the proposed step conflicts with an old task's gradient, it is projected to the closest step that doesn't ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), Eqs. 6–8, p. 4). Old losses can still go down, which allows positive backward transfer. The geometry is the same as in [interference](interference.md#removing-the-conflicting-part).
 
 ## Why it helps
 
 - **It puts the old tasks back in the loss:** each step now also has to keep the old examples right, so the weights can't move freely to wherever only the new chunk is solved.
 - **It is bounded by joint training:** "The performance of these methods is upper bounded by joint training on previous and current tasks" ([De Lange et al., 2021][delange], p. 3).
-- **It restores some co-observation:** old and new examples meet in the same batches, so the model can learn features that only show up across chunks. Large memories went beyond what removing forgetting alone gives, which one study reads as replay "actively reintroducing data co-observation" ([Hess et al., 2026][hess], p. 8; [co-observation](co-observation.md)).
+- **It restores some co-observation:** old and new examples meet in the same batches, so the model can learn features that only show up across chunks. Large memories went beyond what removing forgetting alone gives, which one study reads as replay "actively reintroducing data co-observation" ([hess2026forgetting](../../../literature/hess2026forgetting.md), p. 8; [co-observation](co-observation.md)).
 - **It needs no task labels:** one replay method "does not rely upon the identity of tasks or the boundaries between them" ([Rolnick et al., 2019][clear], p. 2). Replay was also the only family that worked well when the task had to be inferred at test time ([continual learning](continual-learning.md#how-much-the-scenario-matters)).
 
 ## In published results
 
 ![Left: average accuracy on CIFAR-100 with 20 tasks against memory size: GEM 48.7, 57.9, 63.3 and 65.4 with 200, 1280, 2560 and 5120 stored examples; iCaRL 43.6, 49.4, 50.0 and 50.8. Right: final cumulative scores on three DeepMind Lab tasks trained in a cycle: separate networks 29.2, 8.8, 19.9; simultaneous 32.4, 8.8, 20.6; sequential without replay 18.0, 5.0, 10.9; sequential with CLEAR 31.4, 8.0, 18.1; with a buffer of 5 million frames 30.3, 8.0, 18.1](assets/replay-published.png)
 
-- **Left** ([Lopez-Paz and Ranzato, 2017][gem], Table 2, p. 7): both replay methods gain from a larger memory; GEM gains more.
+- **Left** ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), Table 2, p. 7): both replay methods gain from a larger memory; GEM gains more.
 - **Right** ([Rolnick et al., 2019][clear], Figure 3, p. 5): in three tasks from DeepMind Lab (a set of 3D game environments), trained in a repeating cycle, replay brings sequential training close to training on all tasks at once (31.40 against 32.35 on the first task, from 17.99 without replay), and a memory of 5 million frames does about as well as the default one.
 
 ## Costs and limits
@@ -120,7 +120,7 @@ Instead of training on the stored examples, the memory can be used to check each
 - **Storage:** the memory grows with the number of tasks, or the share per task shrinks; the survey names "limited scalability" and the extra "computation and storage of raw input samples" as the major drawback ([De Lange et al., 2021][delange], p. 5).
 - **Privacy:** stored raw examples "may also lead to privacy issues" ([De Lange et al., 2021][delange], p. 5); old data may have been deleted or may not be shareable at all.
 - **Overfitting the memory:** rehearsal "might be prone to overfitting the subset of stored samples" ([De Lange et al., 2021][delange], p. 3); with the smallest memory, one study suspects over-fitting "to the limited examples present in the buffer, on which the learner trains disproportionately often" ([Rolnick et al., 2019][clear], p. 7).
-- **Compute:** each step also processes the replayed batch; constrained replay like GEM also computes old tasks' gradients, the method's "bottleneck" ([Lopez-Paz and Ranzato, 2017][gem], p. 7).
+- **Compute:** each step also processes the replayed batch; constrained replay like GEM also computes old tasks' gradients, the method's "bottleneck" ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 7).
 - **A fixed memory represents less and less:** fixing the memory size "deteriorates the ability of exemplar sets to represent the original distribution" as tasks accumulate ([De Lange et al., 2021][delange], p. 5).
 
 ## Key points
@@ -136,15 +136,13 @@ Instead of training on the stored examples, the memory can be used to check each
 
 - De Lange, M., et al. (2021), [A continual learning survey: Defying forgetting in classification tasks][delange], arXiv:1909.08383 (v3): replay methods, rehearsal bounded by joint training, iCaRL's exemplars, reservoir sampling, overfitting, generative replay (Section 3.1, p. 3), the drawbacks of replay (Section 5.1, p. 5), memory sizes on Tiny ImageNet (p. 9). Read on 2026-12-02.
 - Rolnick, D., Ahuja, A., Schwarz, J., Lillicrap, T. P., and Wayne, G. (2019), [Experience Replay for Continual Learning][clear], NeurIPS 2019; arXiv:1811.11682 (v2): no task labels needed (p. 2), the 50-50 mixture (p. 3), results (Figure 3, p. 5), new-to-replay ratios (Section 4.4, pp. 6–7), limited memories and reservoir sampling (Section 4.5, p. 7). Read on 2026-12-02.
-- Lopez-Paz, D., and Ranzato, M. (2017), [Gradient Episodic Memory for Continual Learning][gem], NIPS 2017; arXiv:1706.08840 (v6): the memory budget per task (p. 3), the constrained step (Eqs. 6–8, p. 4), accuracy against memory size (Table 2, p. 7), the cost of old gradients (p. 7). Read on 2026-12-02.
+- [lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md): the memory budget per task (p. 3), the constrained step (Eqs. 6–8, p. 4), accuracy against memory size (Table 2, p. 7), the cost of old gradients (p. 7).
 - Shin, H., Lee, J. K., Kim, J., and Kim, J. (2017), [Continual Learning with Deep Generative Replay][dgr], NIPS 2017; arXiv:1705.08690 (v3): the generator and solver (pp. 1, 3), the training loss and mixing ratio (Eq. 1, p. 4), dependence on the generator (p. 8). Read on 2026-12-02.
-- Hess, T., Jha, A., van de Ven, G. M., and Tuytelaars, T. (2026), [Forgetting, Plasticity, and Co-observation: A Third Facet of Continual Learning][hess], CoLLAs 2026; arXiv:2608.18803 (v1): sampling batches from the union of memory and new data (Appendix D.1, p. 18), replay and co-observation (p. 8). Read on 2026-12-02.
+- [hess2026forgetting](../../../literature/hess2026forgetting.md): sampling batches from the union of memory and new data (Appendix D.1, p. 18), replay and co-observation (p. 8).
 - [Reservoir sampling (Wikipedia)][wiki-res]: definition and Algorithm R. Read on 2026-12-02.
 - The toy figure is computed for this doc (a small network on synthetic tasks, fixed seeds); it is an illustration, not a published result.
 
 [delange]: https://arxiv.org/abs/1909.08383
 [clear]: https://arxiv.org/abs/1811.11682
-[gem]: https://arxiv.org/abs/1706.08840
 [dgr]: https://arxiv.org/abs/1705.08690
-[hess]: https://arxiv.org/abs/2608.18803
 [wiki-res]: https://en.wikipedia.org/wiki/Reservoir_sampling

@@ -7,6 +7,7 @@
   - [AUPRC (area under the precision-recall curve)](auprc.md)
   - [Anomaly detection in time series](../time-series/tasks/anomaly-detection.md)
   - [VUS (volume under the surface)](../time-series/evaluation/vus.md)
+  - [Model selection](model-selection.md)
 
 ## Words used here
 

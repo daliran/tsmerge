@@ -11,6 +11,7 @@
   - [Regularization](regularization.md)
   - [Transfer matrix](transfer-matrix.md)
   - [Co-observation](co-observation.md)
+  - [Continual learning in time series](../../time-series/learning/continual-learning-in-time-series.md)
 
 ## The idea
 
@@ -66,11 +67,11 @@ One network can do both, by looking at the height of the point as well. The figu
 Forgetting is measured on a test set for each task, by comparing the score on an old task **just after learning it** with the score **later**.
 
 - **Per task:** the drop on task $i$ at the end, $R_{T,i} - R_{i,i}$, where $R_{i,i}$ is the score on task $i$ right after learning it and $R_{T,i}$ the score after the last task $T$. One survey defines forgetting as the difference between "the accuracy when first learning a task, and the accuracy obtained after training one or more additional tasks" ([De Lange et al., 2021][delange], p. 7).
-- **Averaged over tasks:** the **backward transfer** (BWT), the mean of these differences over all tasks but the last ([Lopez-Paz and Ranzato, 2017][gem], Eq. 3, p. 3):
+- **Averaged over tasks:** the **backward transfer** (BWT), the mean of these differences over all tasks but the last ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), Eq. 3, p. 3):
 
 $$\mathrm{BWT} = \frac{1}{T-1}\sum_{i=1}^{T-1} \left(R_{T,i} - R_{i,i}\right)$$
 
-Negative BWT means forgetting: "Large negative backward transfer is also known as (catastrophic) forgetting" ([Lopez-Paz and Ranzato, 2017][gem], p. 3). Positive BWT means later learning **improved** old tasks. The full table of scores behind these numbers is the [transfer matrix](transfer-matrix.md).
+Negative BWT means forgetting: "Large negative backward transfer is also known as (catastrophic) forgetting" ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 3). Positive BWT means later learning **improved** old tasks. The full table of scores behind these numbers is the [transfer matrix](transfer-matrix.md). Some published results divide by $T$ instead of $T - 1$, so a reported BWT should say which divisor it uses ([transfer matrix](transfer-matrix.md#the-three-summary-measures)).
 
 ### A worked example
 
@@ -97,7 +98,7 @@ Three tasks, accuracy in %:
 - **The scenario:** fine-tuning in sequence keeps 87.19% when the task is given at test time, but 19.90% when it must be inferred, on the same digit tasks ([van de Ven and Tolias, 2019][three], Table 4, p. 7; [continual learning](continual-learning.md#the-scenarios)).
 - **How much new learning:** more training on the new task means more disruption, per McCloskey and Cohen above.
 - **Starting from a pre-trained model:** a network pre-trained on a sample of a structured domain incorporates new, similar items "with little interference with existing data" ([Catastrophic interference][wiki]); general knowledge learned first constrains how new knowledge is stored ([pretraining and fine-tuning](../pretraining-and-fine-tuning.md#what-can-go-wrong)).
-- **Where it's measured:** the drop seen at the output can overstate what is lost inside. Probing the internal features, "representation-level forgetting under naive finetuning is substantially milder than end-to-end metrics often suggest" ([Hess et al., 2026][hess], p. 9, citing earlier work).
+- **Where it's measured:** the drop seen at the output can overstate what is lost inside. Probing the internal features, "representation-level forgetting under naive finetuning is substantially milder than end-to-end metrics often suggest" ([hess2026forgetting](../../../literature/hess2026forgetting.md), p. 9, citing earlier work).
 
 The remedies are the families of continual methods: replay old data ([replay](replay.md)), penalize changing important weights ([regularization](regularization.md)), keep separate parameters per task ([parameter isolation](parameter-isolation.md)), or combine models ([continual merging](model-merging/continual-merging.md)). Each trades some ability to learn the new task for protecting the old ones ([plasticity](plasticity.md)).
 
@@ -113,14 +114,12 @@ The remedies are the families of continual methods: replay old data ([replay](re
 
 - [Catastrophic interference (Wikipedia)][wiki]: definition, history (McCloskey and Cohen, 1989), their conclusions, the dog–stool image, causes (distributed representations, weight space), pre-training reducing interference. Read on 2026-12-02.
 - van de Ven, G. M., and Tolias, A. S. (2019), [Three scenarios for continual learning][three], arXiv:1904.07734 (v1): forgetting in standard networks (p. 1), its simple explanation (p. 4), the effect of the scenario (Table 4, p. 7). Read on 2026-12-02.
-- Lopez-Paz, D., and Ranzato, M. (2017), [Gradient Episodic Memory for Continual Learning][gem], NIPS 2017; arXiv:1706.08840 (v6): backward transfer and its link to forgetting (Eq. 3, p. 3). Read on 2026-12-02.
+- [lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md): backward transfer and its link to forgetting (Eq. 3, p. 3).
 - De Lange, M., et al. (2021), [A continual learning survey: Defying forgetting in classification tasks][delange], arXiv:1909.08383 (v3): the forgetting measure (Section 6.1, p. 7), fine-tuning against joint training on Tiny ImageNet (Section 6.2.1, p. 8). Read on 2026-12-02.
-- Hess, T., Jha, A., van de Ven, G. M., and Tuytelaars, T. (2026), [Forgetting, Plasticity, and Co-observation: A Third Facet of Continual Learning][hess], CoLLAs 2026; arXiv:2608.18803 (v1): forgetting in the features against at the output (Section 5.2, p. 9). Read on 2026-12-02.
+- [hess2026forgetting](../../../literature/hess2026forgetting.md): forgetting in the features compared with the output (Section 5.2, p. 9).
 - [li2025became](../../../literature/li2025became.md): BWT of plain fine-tuning (Table 11, p. 17).
 - [tang2025merging](../../../literature/tang2025merging.md): BWT in continual merging (Table 1, p. 7).
 
 [wiki]: https://en.wikipedia.org/wiki/Catastrophic_interference
 [three]: https://arxiv.org/abs/1904.07734
-[gem]: https://arxiv.org/abs/1706.08840
 [delange]: https://arxiv.org/abs/1909.08383
-[hess]: https://arxiv.org/abs/2608.18803

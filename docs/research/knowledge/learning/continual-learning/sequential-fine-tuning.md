@@ -2,8 +2,8 @@
 
 **In one sentence:** sequential fine-tuning is the simplest continual strategy: when a new chunk of data arrives, keep training the current model on that chunk only, then do the same with the next; it is cheap and keeps learning, but it forgets earlier chunks, which makes it the lower reference every other strategy must beat.
 
-- **Builds on:** [Pretraining and fine-tuning](../pretraining-and-fine-tuning.md), [Continual learning](continual-learning.md), [Forgetting](forgetting.md).
-- **Used by:** [Replay](replay.md), [Regularization](regularization.md), the [method](../../../method/README.md).
+- **Builds on:** [Training neural networks](../training-neural-networks.md), [Pretraining and fine-tuning](../pretraining-and-fine-tuning.md), [Continual learning](continual-learning.md), [Forgetting](forgetting.md).
+- **Used by:** [Replay](replay.md), [Regularization](regularization.md), [Continual learning in time series](../../time-series/learning/continual-learning-in-time-series.md), the [method](../../../method/README.md).
 
 ## The idea
 
@@ -16,7 +16,7 @@ $$\theta_t = \mathrm{FineTune}(\theta_{t-1}, D_t)$$
 - **Inputs:** the previous model and the new chunk's data, nothing else.
 - **Output:** the next model, which replaces the previous one.
 
-Papers call it by several names: fine-tuning, continual fine-tuning, naive or plain sequential training, or the "single" model ([De Lange et al., 2021][delange], p. 7; [Lopez-Paz and Ranzato, 2017][gem], p. 6). It is the bottom row of the [families of methods](continual-learning.md#the-families-of-methods): it carries nothing from one chunk to the next except the weights themselves.
+Papers call it by several names: fine-tuning, continual fine-tuning, naive or plain sequential training, or the "single" model ([De Lange et al., 2021][delange], p. 7; [lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 6). It is the bottom row of the [families of methods](continual-learning.md#the-families-of-methods): it carries nothing from one chunk to the next except the weights themselves.
 
 Examples:
 
@@ -90,7 +90,7 @@ The variants all turn the same knob: how far the weights may move away from the 
 
 Published results show the same pattern:
 
-- **More passes per task, more forgetting:** on MNIST Rotations (handwritten digits, each task rotated by a fixed angle), a single model trained in sequence reaches ACC 0.53 and BWT −0.08 with one pass per task, but 0.43 and −0.40 with five passes, while the same model on shuffled data improves from 0.83 to 0.89 ([Lopez-Paz and Ranzato, 2017][gem], Table 3, p. 7). "Multiple training passes exacerbate the catastrophic forgetting problem" ([Lopez-Paz and Ranzato, 2017][gem], p. 7). (MNIST: the Modified National Institute of Standards and Technology database of handwritten digits.)
+- **More passes per task, more forgetting:** on MNIST Rotations (handwritten digits, each task rotated by a fixed angle), a single model trained in sequence reaches ACC 0.53 and BWT −0.08 with one pass per task, but 0.43 and −0.40 with five passes, while the same model on shuffled data improves from 0.83 to 0.89 ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), Table 3, p. 7). "Multiple training passe[s] exacerbate the catastrophic forgetting problem" ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 7). (MNIST: the Modified National Institute of Standards and Technology database of handwritten digits.)
 - **Freezing loses on the new task:** extracting features from a frozen network "typically underperforms on the new task because the shared parameters fail to represent some information that is discriminative for the new task" ([Li and Hoiem, 2017][lwf], p. 1). Freezing the convolutional layers and fine-tuning only the top ones, a compromise, "still degrades performance on the new task" ([Li and Hoiem, 2017][lwf], p. 1).
 - **A smaller model forgets more:** with fewer units per layer, fine-tuning's initial accuracies are similar, "yet the level of forgetting is much more severe, due to the limited model capacity to learn new tasks" ([De Lange et al., 2021][delange], p. 9).
 
@@ -98,7 +98,7 @@ Published results show the same pattern:
 
 ![Left: average accuracy on MNIST Rotations with 1, 2 and 5 passes per task. Shuffled together: 83, 87, 89. In sequence: 53 (BWT −8), 49 (BWT −25), 43 (BWT −40). Right: average accuracy of image tasks with CLIP models against the number of tasks (8, 14, 20). One fine-tuned model per task stays at 89–94%. One model fine-tuned in sequence: ViT-B/32 79.8, 67.4, 62.6; ViT-B/16 82.9, 72.2, 68.2; ViT-L/14 90.0, 70.9, 77.7](assets/seqft-published.png)
 
-- **Left** ([Lopez-Paz and Ranzato, 2017][gem], Table 3, p. 7): the same model and data; only the order differs. Shuffled, more training helps; in sequence, more training hurts.
+- **Left** ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), Table 3, p. 7): the same model and data; only the order differs. Shuffled, more training helps; in sequence, more training hurts.
 - **Right** ([tang2025merging](../../../literature/tang2025merging.md), Table 1, p. 7): one model fine-tuned on the tasks in sequence falls further below one model per task as tasks are added, from about 10 points behind with 8 tasks to over 20 with 20 tasks for the two smaller models. The larger model's 14-task value (70.9) is below its 20-task one (77.7); the sequential runs are single runs, so one value can be off.
 - **Average forgetting:** on ten tasks from Tiny ImageNet, fine-tuning ends at 21.30% average accuracy with 26.90% average forgetting, against 55.70% for joint training ([De Lange et al., 2021][delange], p. 8; [forgetting](forgetting.md#how-large-it-is-in-practice)).
 
@@ -114,12 +114,11 @@ Published results show the same pattern:
 
 - De Lange, M., et al. (2021), [A continual learning survey: Defying forgetting in classification tasks][delange], arXiv:1909.08383 (v3): the fine-tuning baseline (Section 6.1, p. 7), its results on Tiny ImageNet (p. 8), forgetting with a smaller model (Section 6.3, p. 9). Read on 2026-12-02.
 - Li, Z., and Hoiem, D. (2017), [Learning without Forgetting][lwf], arXiv:1606.09282 (v3): fine-tuning, its low learning rate, feature extraction and fine-tuning only the top layers, and their drawbacks (Section 1, p. 1). Read on 2026-12-02.
-- Lopez-Paz, D., and Ranzato, M. (2017), [Gradient Episodic Memory for Continual Learning][gem], NIPS 2017; arXiv:1706.08840 (v6): the "single" baseline (Section 4.3, p. 6), the effect of the number of passes (Table 3, p. 7). Read on 2026-12-02.
+- [lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md): the "single" baseline (Section 4.3, p. 6), the effect of the number of passes (Table 3, p. 7).
 - van de Ven, G. M., and Tolias, A. S. (2019), [Three scenarios for continual learning][three], arXiv:1904.07734 (v1): fine-tuning in sequence as the lower bound (p. 6). Read on 2026-12-02.
 - [tang2025merging](../../../literature/tang2025merging.md): the continual fine-tuning formula (Eq. 33, p. 32), its results against one model per task (Table 1, p. 7) and against continual merging (Table 6, p. 36), its run time (pp. 36–37).
 - The toy figure and the worked example are computed for this doc (a small network on synthetic tasks, fixed seeds); they are illustrations, not published results.
 
 [delange]: https://arxiv.org/abs/1909.08383
 [lwf]: https://arxiv.org/abs/1606.09282
-[gem]: https://arxiv.org/abs/1706.08840
 [three]: https://arxiv.org/abs/1904.07734

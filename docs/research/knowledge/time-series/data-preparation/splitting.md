@@ -9,7 +9,7 @@
   - [Windows](windows.md)
   - [Responding to drift](../../drift/responding-to-drift.md)
   - [Transfer matrix](../../learning/continual-learning/transfer-matrix.md)
-- **Used by:** [Normalization in time series](normalization.md), [Forecast evaluation](../evaluation/forecast-evaluation.md).
+- **Used by:** [Normalization in time series](normalization.md), [Forecast evaluation](../evaluation/forecast-evaluation.md), [Continual learning in time series](../learning/continual-learning-in-time-series.md), [Model selection in time series](../evaluation/model-selection-in-time-series.md).
 
 ## The rule not to break
 

@@ -2,7 +2,7 @@
 
 **In one sentence:** instead of training every weight of a pre-trained model, parameter-efficient fine-tuning trains only a small part of it (the last layers, small added modules, or a small change to some weight matrices) and keeps the rest frozen, getting close to full fine-tuning at a fraction of the cost.
 
-- **Builds on:** [Pretraining and fine-tuning](pretraining-and-fine-tuning.md).
+- **Builds on:** [Training neural networks](training-neural-networks.md), [Pretraining and fine-tuning](pretraining-and-fine-tuning.md).
 - **Used by:** [Task arithmetic](continual-learning/model-merging/task-arithmetic.md).
 
 ## The problem

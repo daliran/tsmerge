@@ -35,7 +35,7 @@ With $L$ the lower reference, $U$ the upper reference and $S$ the strategy, all 
 | **Share of the gap closed** | $\dfrac{S - L}{U - L}$ | 0% = no better than the lower reference, 100% = as good as the upper one |
 | **Normalized score** | $\dfrac{S}{U}$ | the strategy's score as a fraction of the reference's |
 
-- **The share of the gap closed** puts strategies from different settings on one scale. It is what one says when a method is "closing half the gap" to a reference ([Hess et al., 2026][hess], p. 8).
+- **The share of the gap closed** puts strategies from different settings on one scale. It is what one says when a method is "closing half the gap" to a reference ([hess2026forgetting](../../../literature/hess2026forgetting.md), p. 8).
 - **The normalized score** divides by the reference only. One paper divides each task's accuracy by that of a model fine-tuned on that task alone, so that using one fine-tuned model per task scores 1.0 ([ilharco2023editing](../../../literature/ilharco2023editing.md), p. 5).
 
 ### A worked example
@@ -53,7 +53,7 @@ The two percentages say different things. The normalized score sounds high becau
 
 ![Horizontal bars, linear-probe accuracy on ImageNet-100 after four chunks. Fine-tuning in sequence (lower reference) 78.27%; joint training (upper reference) 83.68%; headroom 5.41 points. Replay of 3% of each chunk: 79.41%, closes 21% of the gap. Distillation (LwF): 79.93%, 31%. Replay of 15%: 80.55%, 42%. Replay of 30%: 81.27%, 55%](assets/headroom-example.png)
 
-An image dataset split into four chunks, trained one after another ([Hess et al., 2026][hess], Table 2, p. 20):
+An image dataset split into four chunks, trained one after another ([hess2026forgetting](../../../literature/hess2026forgetting.md), Table 2, p. 20):
 
 - **Headroom:** joint training 83.68%, fine-tuning in sequence 78.27%: 5.41 points.
 - **Replay** closes more of the gap the more it stores: 21% with 3% of each chunk, 42% with 15%, 55% with 30%.
@@ -68,7 +68,7 @@ The share closed depends on both references, so they must be stated.
 
 - **Lower reference:** fine-tuning in sequence is the usual choice in continual learning ([van de Ven and Tolias, 2019][three], p. 6). Other options: the starting model untouched, e.g. a pre-trained model used as it is.
 - **Upper reference:** joint training on all the data is the usual one ([van de Ven and Tolias, 2019][three], p. 6). With tasks, one model fine-tuned per task is another; joint training came close to it in one study, 0.994 against 1.0, while merging the per-task models reached 0.912 ([ilharco2023editing](../../../literature/ilharco2023editing.md), p. 25).
-- **A finer upper reference:** a model that keeps training on all data seen so far, from its previous state, removes forgetting but keeps the effects of training in steps; it isolates what a single model loses by seeing chunks apart ([Hess et al., 2026][hess], pp. 3–4; [co-observation](co-observation.md)).
+- **A finer upper reference:** a model that keeps training on all data seen so far, from its previous state, removes forgetting but keeps the effects of training in steps; it isolates what a single model loses by seeing chunks apart ([hess2026forgetting](../../../literature/hess2026forgetting.md), pp. 3–4; [co-observation](co-observation.md)).
 
 **Without an upper reference, the headroom is unknown.** Some continual-merging papers compare only with sequential fine-tuning and with the separate per-task models, not with joint training on all the data ([lin2026unlocking](../../../literature/lin2026unlocking.md), Table 1, p. 6; [tang2025merging](../../../literature/tang2025merging.md), Table 6, p. 36): from their tables, one can tell which method is best, but not how far all of them are from training on everything.
 
@@ -102,11 +102,10 @@ A simulation: two strategies that truly close 40% and 60% of the gap, with a see
 
 ## Sources
 
-- Hess, T., Jha, A., van de Ven, G. M., and Tuytelaars, T. (2026), [Forgetting, Plasticity, and Co-observation: A Third Facet of Continual Learning][hess], CoLLAs 2026; arXiv:2608.18803 (v1): incremental joint training as an upper reference (pp. 3–4), "closing half the gap" (p. 8), the ImageNet-100 results (Table 2, p. 20). Read on 2026-12-02.
+- [hess2026forgetting](../../../literature/hess2026forgetting.md): incremental joint training as an upper reference (pp. 3–4), "closing half the gap" (p. 8), the ImageNet-100 results (Table 2, p. 20).
 - van de Ven, G. M., and Tolias, A. S. (2019), [Three scenarios for continual learning][three], arXiv:1904.07734 (v1): fine-tuning as lower bound, joint training as upper bound (p. 6). Read on 2026-12-02.
 - [ilharco2023editing](../../../literature/ilharco2023editing.md): normalized accuracy (p. 5), joint multi-task training against merged task vectors, 0.994 against 0.912 (p. 25).
 - [lin2026unlocking](../../../literature/lin2026unlocking.md): a comparison with no joint-training reference (Table 1, p. 6).
 - [tang2025merging](../../../literature/tang2025merging.md): a comparison with sequential fine-tuning only (Table 6, p. 36).
 
-[hess]: https://arxiv.org/abs/2608.18803
 [three]: https://arxiv.org/abs/1904.07734

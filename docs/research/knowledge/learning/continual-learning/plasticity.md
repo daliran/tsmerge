@@ -3,7 +3,7 @@
 **In one sentence:** plasticity is a model's ability to keep learning from new data; protecting old knowledge tends to cost some of it (the stability–plasticity trade-off), and long sequences of training can wear it away on their own (loss of plasticity).
 
 - **Builds on:** [Continual learning](continual-learning.md), [Forgetting](forgetting.md).
-- **Used by:** [Co-observation](co-observation.md), the [method](../../../method/README.md).
+- **Used by:** [Co-observation](co-observation.md), [Continual learning in time series](../../time-series/learning/continual-learning-in-time-series.md), the [method](../../../method/README.md).
 
 ## The idea
 
@@ -97,7 +97,7 @@ Each of these "partially explains" the loss ([Dohare et al., 2024][dohare], p. 1
 
 - **Warm-starting:** training first on part of a dataset, then on all of it, "can lead to much lower final performance compared to the case in which the network is trained once on the entire dataset" ([Dohare et al., 2024][dohare], p. 3, citing earlier work).
 - **After merging:** models obtained by merging can end up in flat regions where they adapt poorly to the next task, which one paper calls "kinetic dormancy" ([wang2026revitalizing](../../../literature/wang2026revitalizing.md), p. 4).
-- **Even with all the data:** a model that keeps training on all chunks seen so far, from its previous state, ends below one trained once from scratch on everything: by 0.93 points in one supervised image setting, and by 6.71 in one self-supervised setting ([Hess et al., 2026][hess], Tables 2 and 4, pp. 20–21). That study attributes this gap to loss of plasticity ([Hess et al., 2026][hess], p. 4).
+- **Even with all the data:** a model that keeps training on all chunks seen so far, from its previous state, ends below one trained once from scratch on everything: by 0.93 points in one supervised image setting, and by 6.71 in one self-supervised setting ([hess2026forgetting](../../../literature/hess2026forgetting.md), Tables 2 and 4, pp. 20–21). That study attributes this gap to loss of plasticity ([hess2026forgetting](../../../literature/hess2026forgetting.md), p. 4).
 
 ## Key points
 
@@ -112,7 +112,7 @@ Each of these "partially explains" the loss ([Dohare et al., 2024][dohare], p. 1
 - De Lange, M., et al. (2021), [A continual learning survey: Defying forgetting in classification tasks][delange], arXiv:1909.08383 (v3): definitions of plasticity and stability, the dilemma (p. 1), hyperparameters that balance the trade-off (Section 4, p. 4). Read on 2026-12-02.
 - [Catastrophic interference (Wikipedia)][wiki]: lookup tables against networks on the stability–plasticity spectrum, "sensitive to, but not disrupted by". Read on 2026-12-02.
 - Dohare, S., Hernandez-Garcia, J. F., Rahman, P., Mahmood, A. R., and Sutton, R. S., [Maintaining Plasticity in Deep Continual Learning][dohare], arXiv:2306.13812 (v3, 2024), published in Nature (2024) as "Loss of plasticity in deep continual learning": definition and evidence of loss of plasticity, its remedies (p. 1), its relation to forgetting (p. 2), warm-starting (p. 3), the ImageNet sequence (Section 2, pp. 5–7), dead units, weight growth and effective rank (Section 4, pp. 11–13). Read on 2026-12-02.
-- Hess, T., Jha, A., van de Ven, G. M., and Tuytelaars, T. (2026), [Forgetting, Plasticity, and Co-observation: A Third Facet of Continual Learning][hess], CoLLAs 2026; arXiv:2608.18803 (v1): the gap between incremental and offline joint training, attributed to loss of plasticity (p. 4; Tables 2 and 4, pp. 20–21). Read on 2026-12-02.
+- [hess2026forgetting](../../../literature/hess2026forgetting.md): the gap between incremental and offline joint training, attributed to loss of plasticity (p. 4; Tables 2 and 4, pp. 20–21).
 - [li2025became](../../../literature/li2025became.md): stable and plastic models (pp. 2, 5–7), intransigence and the split of final accuracy (Eqs. 27 and 29, pp. 8, 15), results on 10-Split CIFAR-100 (Tables 1 and 11, pp. 6, 17), gains from plasticity (p. 8).
 - [wang2026revitalizing](../../../literature/wang2026revitalizing.md): loss of plasticity after merging (p. 4).
 - Saha, G., Garg, I., and Roy, K. (2021), [Gradient Projection Memory for Continual Learning][gpm], arXiv:2103.09762: the name behind GPM (title only). Read on 2026-12-02.
@@ -120,5 +120,4 @@ Each of these "partially explains" the loss ([Dohare et al., 2024][dohare], p. 1
 [delange]: https://arxiv.org/abs/1909.08383
 [wiki]: https://en.wikipedia.org/wiki/Catastrophic_interference
 [dohare]: https://arxiv.org/abs/2306.13812
-[hess]: https://arxiv.org/abs/2608.18803
 [gpm]: https://arxiv.org/abs/2103.09762

@@ -2,7 +2,7 @@
 
 **In one sentence:** regularization methods protect earlier chunks by adding a term to the loss of the new one: either a penalty on changing the weights that mattered before (elastic weight consolidation, EWC) or a penalty on changing the old model's answers (learning without forgetting, LwF); they store no old data, but they trade learning the new chunk against keeping the old.
 
-- **Builds on:** [Continual learning](continual-learning.md), [Forgetting](forgetting.md), [Fisher information](model-merging/fisher-information.md), [Sequential fine-tuning](sequential-fine-tuning.md).
+- **Builds on:** [Training neural networks](../training-neural-networks.md), [Continual learning](continual-learning.md), [Forgetting](forgetting.md), [Fisher information](model-merging/fisher-information.md), [Sequential fine-tuning](sequential-fine-tuning.md).
 - **Used by:** the [method](../../../method/README.md).
 
 ## The idea

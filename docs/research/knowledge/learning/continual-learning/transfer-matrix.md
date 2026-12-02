@@ -3,19 +3,19 @@
 **In one sentence:** the transfer matrix is the table of a continual learner's test scores, one row per training step and one column per task, from which forgetting, forward transfer and the usual summary measures (ACC, BWT, FWT) are read.
 
 - **Builds on:** [Continual learning](continual-learning.md), [Forgetting](forgetting.md).
-- **Used by:** [Headroom](headroom.md), [Splitting](../../time-series/data-preparation/splitting.md).
+- **Used by:** [Headroom](headroom.md), [Splitting](../../time-series/data-preparation/splitting.md), [Continual learning in time series](../../time-series/learning/continual-learning-in-time-series.md).
 
 ## The idea
 
 A model that learns one task after another changes at every step. One final score can't show what happened along the way: whether old tasks were kept, and whether learning helped tasks still to come.
 
-So the model is tested **on every task after every step** ([Lopez-Paz and Ranzato, 2017][gem], p. 3):
+So the model is tested **on every task after every step** ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 3):
 
 - after learning task 1, test on tasks 1, 2, 3, …: the first row;
 - after learning task 2, test on all tasks again: the second row;
 - and so on, until the last task.
 
-Formally, $R_{i,j}$ is "the test classification accuracy of the model on task $t_j$ after observing the last sample from task $t_i$" ([Lopez-Paz and Ranzato, 2017][gem], p. 3). The tasks can be classes, datasets or periods of a series, and the score any test measure; papers call the same table an **accuracy matrix** ([tang2025merging](../../../literature/tang2025merging.md), p. 34) or write its entries $a_{k,i}$ ([lin2026unlocking](../../../literature/lin2026unlocking.md), p. 3) or $A_{t,i}$ ([li2025became](../../../literature/li2025became.md), p. 15).
+Formally, $R_{i,j}$ is "the test classification accuracy of the model on task $t_j$ after observing the last sample from task $t_i$" ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 3). The tasks can be classes, datasets or periods of a series, and the score any test measure; papers call the same table an **accuracy matrix** ([tang2025merging](../../../literature/tang2025merging.md), p. 34) or write its entries $a_{k,i}$ ([lin2026unlocking](../../../literature/lin2026unlocking.md), p. 3) or $A_{t,i}$ ([li2025became](../../../literature/li2025became.md), p. 15).
 
 Testing on every task needs a held-out test set for each one, including the tasks not trained on yet ([splitting](../../time-series/data-preparation/splitting.md) shows how for periods of a series).
 
@@ -47,7 +47,7 @@ The same matrix, read column by column, gives one curve per task:
 
 ## The three summary measures
 
-Three numbers summarize the matrix ([Lopez-Paz and Ranzato, 2017][gem], Eqs. 2–4, p. 3), for $T$ tasks, with $\bar{b}_i$ the test accuracy on task $i$ of the model at random initialization:
+Three numbers summarize the matrix ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), Eqs. 2–4, p. 3), for $T$ tasks, with $\bar{b}_i$ the test accuracy on task $i$ of the model at random initialization:
 
 **Average accuracy (ACC):** the final model's average over all tasks, the mean of the last row.
 
@@ -61,12 +61,13 @@ $$\mathrm{BWT} = \frac{1}{T-1}\sum_{i=1}^{T-1} \left(R_{T,i} - R_{i,i}\right)$$
 
 $$\mathrm{FWT} = \frac{1}{T-1}\sum_{i=2}^{T} \left(R_{i-1,i} - \bar{b}_i\right)$$
 
-How to read them ([Lopez-Paz and Ranzato, 2017][gem], pp. 2–3):
+How to read them ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), pp. 2–3):
 
 - **For all three, larger is better.** "If two models have similar ACC, the most preferable one is the one with larger BWT and FWT."
 - **Negative BWT is forgetting;** "Large negative backward transfer is also known as (catastrophic) forgetting." **Positive BWT** means learning later tasks improved earlier ones.
-- **Positive FWT** means the model does better on a task it hasn't been trained on than an untrained one. In that paper's own setting, where each task is known only by a number and has its own outputs, "one cannot expect significant positive forward transfer" ([Lopez-Paz and Ranzato, 2017][gem], p. 3). When the tasks share their outputs and structure, as in the example, earlier learning can already help.
-- **Edges:** "it is meaningless to discuss backward transfer for the first task, or forward transfer for the last task" ([Lopez-Paz and Ranzato, 2017][gem], p. 3); hence the $T - 1$ in both.
+- **Positive FWT** means the model does better on a task it hasn't been trained on than an untrained one. In that paper's own setting, where each task is known only by a number and has its own outputs, "one cannot expect significant positive forward transfer" ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 3). When the tasks share their outputs and structure, as in the example, earlier learning can already help.
+- **Edges:** "it is meaningless to discuss backward transfer for the first task, or forward transfer for the last task" ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 3); hence the $T - 1$ in both.
+- **Which divisor:** the paper's own printed BWT and FWT match its full matrices only when the sums are divided by $T$, not $T - 1$ ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), pp. 12–17, recomputed in the note). With few tasks the two differ noticeably (by a factor of 4/3 for $T = 4$), so a reported BWT or FWT should say which divisor it uses.
 
 ### A worked example
 
@@ -101,7 +102,7 @@ So: the final model averages 79%; an old task lost 14 points on average; and a n
 ## Variants
 
 - **Weighted by importance:** when some tasks matter more, each task gets a weight $w_i$, and ACC and BWT become weighted averages; with equal weights they are the usual ones ([lin2026unlocking](../../../literature/lin2026unlocking.md), Eqs. 2–3, p. 3).
-- **More rows than tasks:** evaluating more often, e.g. every few training steps, gives a taller matrix whose columns are learning curves ([Lopez-Paz and Ranzato, 2017][gem], p. 3).
+- **More rows than tasks:** evaluating more often, e.g. every few training steps, gives a taller matrix whose columns are learning curves ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 3).
 - **Other forward-transfer measures:** for instance, the accuracy on each new task after only one epoch of training on it, a measure of how fast it is learned ([li2025became](../../../literature/li2025became.md), Eq. 28, p. 9).
 - **Average forgetting:** some papers report the drop from the accuracy "when first learning a task" to the accuracy after later tasks ([De Lange et al., 2021][delange], p. 7), as a positive number; averaged over the same tasks on the last row, it is BWT with the sign flipped.
 - **Scores where lower is better,** such as an error: the same differences change sign, so a positive change means forgetting. Say which convention is used.
@@ -123,11 +124,10 @@ So: the final model averages 79%; an old task lost 14 points on average; and a n
 
 ## Sources
 
-- Lopez-Paz, D., and Ranzato, M. (2017), [Gradient Episodic Memory for Continual Learning][gem], NIPS 2017; arXiv:1706.08840 (v6): the matrix $R$, ACC, BWT and FWT (Eqs. 2–4, p. 3), how to read them, the edge cases and taller matrices (p. 3), forward transfer without task descriptions (p. 3). Read on 2026-12-02.
+- [lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md): the matrix $R$, ACC, BWT and FWT (Eqs. 2–4, p. 3), how to read them, the edge cases and taller matrices (p. 3), forward transfer without task descriptions (p. 3), the divisor behind the printed results (Appendix B, pp. 12–17).
 - De Lange, M., et al. (2021), [A continual learning survey: Defying forgetting in classification tasks][delange], arXiv:1909.08383 (v3): forgetting measured from first learning (Section 6.1, p. 7). Read on 2026-12-02.
 - [tang2025merging](../../../literature/tang2025merging.md): the accuracy matrix and the tasks that decline most (p. 34), results over 10 task orders (Table 1, p. 7).
 - [lin2026unlocking](../../../literature/lin2026unlocking.md): the notation $a_{k,i}$ and the utility-weighted ACC and BWT (Eqs. 2–3, p. 3), higher ACC with more negative BWT (p. 6).
 - [li2025became](../../../literature/li2025became.md): the notation $A_{t,i}$ (p. 15) and a one-epoch measure of forward transfer (Eq. 28, p. 9).
 
-[gem]: https://arxiv.org/abs/1706.08840
 [delange]: https://arxiv.org/abs/1909.08383

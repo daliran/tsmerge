@@ -17,30 +17,30 @@
 - **Buffer length** $\ell$: the total width of the buffer, $\ell/2$ steps on each side.
 - **Range-AUC:** AUROC or AUPRC (an AUC, area under the curve) computed with one buffer length. **VUS** combines the range-AUCs of all buffer lengths up to a maximum.
 
-Two variants exist: **VUS-ROC**, built on the ROC (receiver operating characteristic) curve, and **VUS-PR**, built on the precision-recall curve ([Paparrizos et al., 2022][vus], Section 4.2).
+Two variants exist: **VUS-ROC**, built on the ROC (receiver operating characteristic) curve, and **VUS-PR**, built on the precision-recall curve ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), p. 7).
 
 ## The idea
 
-Threshold-free measures such as AUROC and AUPRC avoid choosing a threshold ([AUROC](../../evaluation/auroc.md#the-idea)). But they judge every step on its own. In a time series, that is too strict in two ways ([Paparrizos et al., 2022][vus], Section 3.2):
+Threshold-free measures such as AUROC and AUPRC avoid choosing a threshold ([AUROC](../../evaluation/auroc.md#the-idea)). But they judge every step on its own. In a time series, that is too strict in two ways ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), p. 5):
 
 - **Labels have fuzzy edges.** Where an anomaly starts and ends is a judgment call, and datasets label it differently: some mark the whole abnormal period, others only part of it.
 - **Detectors smear in time.** Many detectors score a sliding window, so an abnormal stretch raises the score up to half a window before and after it.
 
-So a detector whose score peaks just before a stretch can get a low AUPRC, though a person looking at the plot would say it found the anomaly. In one of the paper's examples, AUPRC moved between 0.75 and 0.50 for a lag of a quarter of the stretch's length ([Paparrizos et al., 2022][vus], Section 3.2).
+So a detector whose score peaks just before a stretch can get a low AUPRC, though a person looking at the plot would say it found the anomaly. In one of the paper's examples, AUPRC moved between 0.75 and 0.50 for a lag of a quarter of the stretch's length ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), p. 5).
 
-VUS keeps what works in AUROC and AUPRC (no threshold) and adds a tolerance: **a buffer around each stretch, where flags count partly as hits**. The authors set five goals: robust to lag, to noise in the score, and to how many steps are anomalous; separating accurate detectors from inaccurate ones; and ranking detectors consistently on similar series ([Paparrizos et al., 2022][vus], Section 3.3).
+VUS keeps what works in AUROC and AUPRC (no threshold) and adds a tolerance: **a buffer around each stretch, where flags count partly as hits**. The authors set five goals: robust to lag, to noise in the score, and to how many steps are anomalous; separating accurate detectors from inaccurate ones; and ranking detectors consistently on similar series ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), p. 5).
 
 ## From labels to buffered labels
 
 Why it matters: the buffer is where the tolerance comes from.
 
-For one buffer length $\ell$, each step's label becomes a number between 0 and 1 ([Paparrizos et al., 2022][vus], Section 4.1, Eq. 13):
+For one buffer length $\ell$, each step's label becomes a number between 0 and 1 ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), Eq. 13, p. 6):
 
 - **inside a stretch:** 1, as before;
 - **in the buffer**, at distance $d$ from the stretch ($d = 1, \dots, \ell/2$): $\sqrt{1 - d/\ell}$, a value that fades with the distance;
 - **elsewhere:** 0.
 
-Precision and recall are then counted with these weights. A flag inside a stretch counts as a full hit; a flag in the buffer counts partly as a hit and partly as a false alarm ([Paparrizos et al., 2022][vus], Section 4.1, Eq. 14). Two more adjustments ([Paparrizos et al., 2022][vus], Section 4.1, Eqs. 15–16):
+Precision and recall are then counted with these weights. A flag inside a stretch counts as a full hit; a flag in the buffer counts partly as a hit and partly as a false alarm ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), Eq. 14, p. 6). Two more adjustments ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), Eqs. 15–16, p. 6):
 
 - **the number of positives** is the average of the plain and the buffered labels, so that a buffer much wider than a short stretch doesn't change the task too much;
 - **recall is multiplied by the share of stretches found**, those with at least one flag: a detector that hits one stretch many times and misses another doesn't get full recall.
@@ -70,9 +70,9 @@ Two detectors, at one threshold:
 
 Why it matters: the buffer length is a choice, and a different choice gives a different score. VUS removes that choice by using them all.
 
-1. **For one buffer length:** sweep the threshold over every score, as for the ordinary curves, and compute the buffered recall, precision and false positive rate at each threshold. The areas under the resulting ROC and precision-recall curves are the **range-AUC-ROC** and **range-AUC-PR** ([Paparrizos et al., 2022][vus], Section 4.1).
-2. **For every buffer length** from 0 up to a maximum $\ell$: repeat. The curves stack into a **surface**, with the buffer length as the third axis ([Paparrizos et al., 2022][vus], Section 4.2, Figure 4).
-3. **VUS** is the volume under that surface: VUS-ROC for the ROC surface, VUS-PR for the precision-recall one ([Paparrizos et al., 2022][vus], Section 4.2, Eqs. 17–18). In the authors' code, it is computed as the **average of the range-AUCs over the buffer lengths** $0, 1, \dots, \ell$ ([VUS code][vus-code], `RangeAUC_volume_opt`).
+1. **For one buffer length:** sweep the threshold over every score, as for the ordinary curves, and compute the buffered recall, precision and false positive rate at each threshold. The areas under the resulting ROC and precision-recall curves are the **range-AUC-ROC** and **range-AUC-PR** ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), p. 6).
+2. **For every buffer length** from 0 up to a maximum $\ell$: repeat. The curves stack into a **surface**, with the buffer length as the third axis ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), p. 7; Figure 4(d), p. 6).
+3. **VUS** is the volume under that surface: VUS-ROC for the ROC surface, VUS-PR for the precision-recall one ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), Eqs. 17–18, p. 7). In the authors' code, it is computed as the **average of the range-AUCs over the buffer lengths** $0, 1, \dots, \ell$ ([VUS code][vus-code], `RangeAUC_volume_opt`).
 
 At buffer length 0 there is no buffer, and range-AUC-PR is close to the ordinary AUPRC (only the share-of-stretches factor differs).
 
@@ -88,22 +88,22 @@ The figure scores the two detectors of the right panel above: A peaks on the two
 
 ## Why VUS was proposed
 
-The authors tested 13 measures with 10 detectors on 900 labeled series, for robustness to lag, noise and the share of anomalous steps, for how well they separate accurate from inaccurate detectors, and for consistent rankings ([Paparrizos et al., 2022][vus], Sections 1 and 5):
+The authors tested 13 measures with 10 detectors on 900 labeled series, for robustness to lag, noise and the share of anomalous steps, for how well they separate accurate from inaccurate detectors, and for consistent rankings ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), pp. 2, 8):
 
-- **Threshold-based measures** (precision, recall, F1 and their range-based versions) came last in the overall ranking: they depend on the threshold, and noise makes the score cross it back and forth (Sections 3.1 and 5.6, Figure 12).
-- **AUROC and AUPRC** fixed the threshold problem but "cannot handle lag and noise" (Section 6).
-- **VUS-ROC came first overall,** then range-AUC-ROC, VUS-PR and range-AUC-PR; plain AUROC and AUPRC were fifth and sixth (Section 5.6, Figure 12).
+- **Threshold-based measures** (precision, recall, F1 and their range-based versions) came last in the overall ranking: they depend on the threshold, and noise makes the score cross it back and forth (p. 4; Figure 12, p. 12).
+- **AUROC and AUPRC** fixed the threshold problem and were robust to noise, but not to lag (p. 10); the conclusion puts it more broadly, saying "they cannot handle lag and noise" (p. 12).
+- **VUS-ROC came first overall,** then range-AUC-ROC, VUS-PR and range-AUC-PR; plain AUROC and AUPRC were fifth and sixth (Figure 12, p. 12).
 
 Other work uses VUS-PR as its main measure; [anon2026when](../../../literature/anon2026when.md) scores time-series foundation models with it, following an earlier benchmark (p. 5).
 
 ## What it still misses
 
 - **It is still rank-based.** Like AUPRC, VUS-PR "only cares about the relative ranking of the scores rather than their actual values"; in one case, score bumps of about $10^{-5}$ just after a spike raised a model's VUS-PR to 0.51, against 0.05 for a baseline that scored exact zeros there ([anon2026when](../../../literature/anon2026when.md), p. 21).
-- **The maximum buffer length is still a choice.** The authors suggest deriving the buffer length from the series' period or from expert knowledge, and note that different estimates of the period give different range-AUCs, which is why VUS averages over lengths (Section 4.2). The range of lengths still ends at a chosen $\ell$.
+- **The maximum buffer length is still a choice.** The authors suggest deriving the buffer length from the series' period or from expert knowledge, and note that different estimates of the period give different range-AUCs, which is why VUS averages over lengths ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), p. 7). The range of lengths still ends at a chosen $\ell$.
 - **It tolerates small shifts, not wrong labels.** The buffer forgives a peak a few steps off. It can't fix a stretch labeled where nothing abnormal happens; one study found 50 series with problematic labels in a VUS-scored benchmark ([anon2026when](../../../literature/anon2026when.md), p. 21).
 - **It can favor smeared scores.** In the figure above, the precise detector A loses a little as the buffer widens, while a score that spills around the stretch gains.
 - **It says nothing about a working threshold.** A deployed detector needs one; a good VUS means good scores, not good alarms. The authors of the point adjustment paper preferred the best F-score for this reason: "it should be more important to have an excellent F-score at a certain threshold than to have just high but not so excellent F-scores on most thresholds" ([Xu et al., 2018][xu], Section 4.2).
-- **It costs more:** one curve per buffer length, so the work grows with the number of thresholds times the number of buffer lengths, against the number of thresholds alone for a single range-AUC (Section 4.2).
+- **It costs more:** one curve per buffer length, so the work grows with the number of thresholds times the number of buffer lengths, against the number of thresholds alone for a single range-AUC ([paparrizos2022volume](../../../literature/paparrizos2022volume.md), p. 7).
 
 | | [Point adjustment](point-adjustment.md) | AUROC, AUPRC | VUS |
 |---|---|---|---|
@@ -122,11 +122,10 @@ Other work uses VUS-PR as its main measure; [anon2026when](../../../literature/a
 
 ## Sources
 
-- Paparrizos, J., Boniol, P., Palpanas, T., Tsay, R. S., Elmore, A., & Franklin, M. J. (2022), [Volume Under the Surface: A New Accuracy Evaluation Measure for Time-Series Anomaly Detection][vus], PVLDB 15(11), 2774–2787: limits of threshold-based and point-based measures (Sections 3.1, 3.2), goals (Section 3.3), buffered labels and range-AUC (Section 4.1, Eqs. 13–16), VUS and its cost (Section 4.2, Eqs. 17–18, Figure 4), the evaluation (Sections 1, 5, 5.6, Figure 12), conclusions (Section 6). Read on 2026-12-02.
+- [paparrizos2022volume](../../../literature/paparrizos2022volume.md): limits of threshold-based and point-based measures (Sections 3.1, 3.2, pp. 4–5), goals (Section 3.3, p. 5), buffered labels and range-AUC (Section 4.1, Eqs. 13–16, p. 6), VUS and its cost (Section 4.2, Eqs. 17–18, Figure 4, pp. 6–7), the evaluation (pp. 2, 8; robustness, Section 5.3, p. 10; Figure 12, p. 12), conclusions (Section 6, p. 12).
 - The authors' code, [TheDatumOrg/VUS][vus-code], `vus/utils/metrics.py`: VUS computed as the average of the range-AUCs over buffer lengths (`RangeAUC_volume_opt`). Read on 2026-12-02.
 - Xu, H., et al. (2018), [Unsupervised Anomaly Detection via Variational Auto-Encoder for Seasonal KPIs in Web Applications][xu], arXiv:1802.03903: the preference for the best F-score over an area (Section 4.2). Read on 2026-12-02.
 - [anon2026when](../../../literature/anon2026when.md): VUS-PR as a main measure (p. 5), its sensitivity to tiny score differences, and problematic labels (p. 21).
 
-[vus]: https://doi.org/10.14778/3551793.3551830
 [vus-code]: https://github.com/TheDatumOrg/VUS/blob/main/vus/utils/metrics.py
 [xu]: https://arxiv.org/abs/1802.03903

@@ -68,6 +68,11 @@ The measures above apply to time series too, with some additions for how series 
 | **Forecast evaluation** | errors averaged over horizon steps and channels, on normalized data | [forecast evaluation](../time-series/evaluation/forecast-evaluation.md) |
 | **Point adjustment** | counting a whole anomalous stretch as found when one of its steps is flagged, and why it inflates scores | [point adjustment](../time-series/evaluation/point-adjustment.md) |
 | **VUS** (volume under the surface) | AUROC and AUPRC made tolerant to small misalignments around anomalous stretches | [VUS](../time-series/evaluation/vus.md) |
+| **Model selection in time series** | validation data that come before the test period, and how benchmarks set anomaly thresholds | [model selection in time series](../time-series/evaluation/model-selection-in-time-series.md) |
+
+## Choosing on validation data
+
+Every choice made before the final score (hyperparameters, the checkpoint, a threshold) is made on validation data, never on the test set: a choice made on the test set makes the test score optimistic ([model selection](model-selection.md)).
 
 ## Comparing methods
 
@@ -79,6 +84,7 @@ Whatever the measure, one run of a method is one draw: to say that method A beat
 2. [AUROC](auroc.md), then [AUPRC](auprc.md): scores, over every threshold.
 3. [Regression errors](regression-errors.md): numbers.
 4. [Comparing results](comparing-results.md): telling a real difference from luck.
+5. [Model selection](model-selection.md): making every choice on validation data, thresholds included.
 
 ## Key points
 
@@ -86,6 +92,7 @@ Whatever the measure, one run of a method is one draw: to say that method A beat
 - **Calls and scores are both classification:** scores are judged before a threshold, calls after.
 - **Rare positives:** prefer precision, recall and AUPRC over accuracy and AUROC alone.
 - **Numbers:** MAE for a typical error, RMSE when large errors matter, MASE across scales, R² only on test data.
+- **Every choice is made on validation data;** the test set only gives the final score.
 - **Comparing methods** needs several runs of each, whatever the measure.
 
 ## Sources

@@ -2,7 +2,7 @@
 
 **In one sentence:** first train a general model once, on lots of data (pre-training), then adapt a copy of it to each specific task with a short extra training on that task's data (fine-tuning).
 
-- **Builds on:** [Masked autoencoder](../models/masked-autoencoder.md), [Self-supervised learning](self-supervised-learning.md).
+- **Builds on:** [Training neural networks](training-neural-networks.md), [Masked autoencoder](../models/masked-autoencoder.md), [Self-supervised learning](self-supervised-learning.md).
 - **Used by:**
   - [Parameter-efficient fine-tuning](parameter-efficient-fine-tuning.md)
   - [Joint training](joint-training.md)

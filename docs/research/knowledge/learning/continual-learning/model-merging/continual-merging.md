@@ -10,7 +10,7 @@
   - [Task arithmetic](task-arithmetic.md)
   - [Model merging](model-merging.md)
   - [Interference reduction](interference-reduction.md)
-- **Used by:** the [method](../../../../method/README.md).
+- **Used by:** [Continual learning in time series](../../../time-series/learning/continual-learning-in-time-series.md), the [method](../../../../method/README.md).
 
 ## Words used here
 

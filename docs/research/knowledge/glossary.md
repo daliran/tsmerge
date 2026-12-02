@@ -48,6 +48,7 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Classification:** giving a whole series one label out of a fixed set ([classification](time-series/tasks/classification.md)).
 - **Forecasting:** predicting the next values of a series from its past ([forecasting](time-series/tasks/forecasting.md)).
 - **Imputation:** filling the gaps of a series with estimates of the missing values ([imputation](time-series/tasks/imputation.md)).
+- **Simple exponential smoothing (SES):** a forecast that is a weighted average of the latest value and the previous forecast, weighted by α ([model selection in time series](time-series/evaluation/model-selection-in-time-series.md#a-worked-example)).
 
 ## Preparing the data
 
@@ -71,21 +72,28 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 ## Evaluation
 
 - **Accuracy:** the share of all calls, positive and negative, that were right: $(tp+tn)/(tp+tn+fp+fn)$ ([precision, recall and F1](evaluation/precision-recall-f1.md#accuracy)).
+- **Anomaly ratio:** the assumed contamination as used on time-series benchmarks, with the percentile taken over training and test scores pooled ([model selection in time series](time-series/evaluation/model-selection-in-time-series.md#how-tslib-sets-the-threshold)).
 - **AUPRC (area under the precision-recall curve):** the area under the precision-recall curve; random guessing scores the share of positives ([AUPRC](evaluation/auprc.md)).
 - **AUROC (area under the receiver operating characteristic curve):** the chance that a random positive scores above a random negative; 0.5 is random guessing ([AUROC](evaluation/auroc.md)).
 - **Average precision (AP):** the usual way to compute AUPRC: each precision weighted by the recall it adds ([AUPRC](evaluation/auprc.md#a-small-example)).
 - **Call:** a model's yes-or-no answer for one item: "positive" or "negative"; it can be right or wrong ([precision, recall and F1](evaluation/precision-recall-f1.md#positives-negatives-and-calls)).
 - **Coefficient of determination (R²):** the share of the variation in the data a model explains: 1 is perfect, 0 no better than predicting the average; judge it on test data only ([regression errors](evaluation/regression-errors.md#coefficient-of-determination)).
 - **Coefficient of variation:** the standard deviation divided by the mean; a spread without units ([comparing results](evaluation/comparing-results.md#mean-and-spread)).
+- **Contamination (assumed):** the share of anomalies assumed in the data, used to set the threshold as a percentile of the scores ([model selection](evaluation/model-selection.md#thresholds-in-anomaly-detection)).
+- **Cross-validation (k-fold):** scoring a candidate as the average over k folds, each held out in turn ([model selection](evaluation/model-selection.md#cross-validation)).
 - **F1:** the harmonic mean of precision and recall ([precision, recall and F1](evaluation/precision-recall-f1.md)).
 - **False positive rate:** of the real negatives, the share wrongly called positive: $fp/(fp+tn)$ ([AUROC](evaluation/auroc.md#the-curve-behind-the-name)).
 - **Forecast error:** the difference between an observed value and its forecast ([regression errors](evaluation/regression-errors.md)).
+- **Grid search, random search:** trying every combination of listed values, or a fixed number of random draws, to find a configuration ([model selection](evaluation/model-selection.md#search-strategies)).
+- **Hyperparameter:** a setting chosen before training, such as the learning rate ([model selection](evaluation/model-selection.md#what-counts-as-a-choice)).
 - **MAE (mean absolute error):** the average absolute forecast error, in the units of the data ([regression errors](evaluation/regression-errors.md)).
 - **MAPE (mean absolute percentage error):** the average error as a percentage of the true value; breaks when true values are near zero ([regression errors](evaluation/regression-errors.md#percentage-errors)).
 - **MASE (mean absolute scaled error):** the average error divided by the error of the naive forecast on the training data; below 1 beats it ([regression errors](evaluation/regression-errors.md#scaled-errors)).
 - **Method:** a recipe for producing a model (training data, architecture, hyperparameters, training procedure); each run of it gives one trained model ([comparing results](evaluation/comparing-results.md#what-a-method-is)).
 - **MSE (mean squared error):** the average squared error, in squared units; it punishes large errors more ([regression errors](evaluation/regression-errors.md)).
 - **Naive forecast:** predicting each value as the previous one (or, for seasonal data, the one a season before) ([regression errors](evaluation/regression-errors.md#scaled-errors)).
+- **Nested cross-validation:** an inner cross-validation that chooses, inside an outer one that scores the whole procedure ([model selection](evaluation/model-selection.md#nested-cross-validation)).
+- **Oracle:** a choice made with knowledge that isn't available in use, such as the threshold with the best F1 on the test set ([model selection](evaluation/model-selection.md#thresholds-in-anomaly-detection)).
 - **Pairing:** running two methods with the same seeds and data splits, and comparing them run by run ([comparing results](evaluation/comparing-results.md#how-to-compare-step-by-step)).
 - **PA%K:** point adjustment applied only when more than K% of a stretch is flagged ([point adjustment](time-series/evaluation/point-adjustment.md#the-alternatives)).
 - **Point adjustment (PA):** if any step of an anomalous stretch is flagged, the whole stretch counts as flagged; it inflates F1 ([point adjustment](time-series/evaluation/point-adjustment.md#the-idea)).
@@ -100,10 +108,13 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Run:** one execution of a method, with its own seed, giving one trained model and one score ([comparing results](evaluation/comparing-results.md#what-a-method-is)).
 - **Scale-free error:** an error without units, so comparable across series: a percentage error or a scaled error ([regression errors](evaluation/regression-errors.md#scale-free-errors)).
 - **Seed:** the number that starts a random number generator; fixing it makes a run repeatable ([comparing results](evaluation/comparing-results.md#what-a-method-is)).
+- **Selection bias (optimism):** how much the winner's score on the data that picked it overstates its score on new data ([model selection](evaluation/model-selection.md#why-choosing-on-test-is-optimistic)).
 - **sMAPE (symmetric mean absolute percentage error):** a variant of MAPE, still widely used but unstable near zero and not recommended ([regression errors](evaluation/regression-errors.md#percentage-errors)).
 - **Standard error of the mean:** the standard deviation divided by the square root of the number of runs: how precisely the mean is known ([comparing results](evaluation/comparing-results.md#mean-and-spread)).
+- **Test set:** data used once, to measure the chosen model; no choice may look at it ([model selection](evaluation/model-selection.md#three-roles-of-data)).
 - **Threshold:** the value that turns a score into a yes-or-no call ([precision, recall and F1](evaluation/precision-recall-f1.md#the-threshold)).
 - **True positive rate:** another name for recall, used on the ROC curve ([AUROC](evaluation/auroc.md#the-curve-behind-the-name)).
+- **Validation set:** data held out from training to compare candidates and make every choice; never the source of the final score ([model selection](evaluation/model-selection.md#three-roles-of-data)).
 - **VUS (volume under the surface), VUS-ROC, VUS-PR:** range-AUC averaged over buffer lengths; threshold-free and tolerant to small lags ([VUS](time-series/evaluation/vus.md#from-one-buffer-to-a-volume)).
 
 ## Anomaly detection
@@ -125,6 +136,7 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Gradual, incremental, recurring, sudden drift:** the shapes a change takes over time ([kinds of drift](drift/kinds-of-drift.md)).
 - **In-distribution (ID), out-of-distribution (OOD):** data from the training distribution, or from a different one ([distribution shift](drift/distribution-shift.md#in-anomaly-detection)).
 - **Label shift:** how often each outcome occurs changes, what each outcome looks like doesn't ([distribution shift](drift/distribution-shift.md#three-things-that-can-change)).
+- **Regime:** a stretch in which a series follows one rule; a new regime is a drift, and an old one can come back ([continual learning in time series](time-series/learning/continual-learning-in-time-series.md#drift-between-periods-and-regimes-that-come-back)).
 - **RevIN (reversible instance normalization):** normalizing each window per channel with a learned scale and shift, then restoring the window's statistics on the output ([drift in time series](time-series/drift/drift-in-time-series.md#per-window-normalization-against-temporal-shift)).
 - **Severity (of a drift):** how far apart the old and the new distribution are ([kinds of drift](drift/kinds-of-drift.md#why-the-shape-matters)).
 - **Temporal shift:** in forecasting, the distribution of the series' values changes while the rule stays ([drift in time series](time-series/drift/drift-in-time-series.md#two-shifts-specific-to-forecasting)).
@@ -155,21 +167,34 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 
 ## Learning
 
+- **Adam, AdamW:** an optimizer with a separate step size for each weight, from running averages of the gradient and its square; AdamW applies weight decay separately from that step ([training neural networks](learning/training-neural-networks.md#adam)).
 - **Adapter:** a small module added inside a frozen pre-trained model, and the only part trained ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md#the-options)).
+- **Batch (mini-batch):** the examples used for one training step, their losses averaged ([training neural networks](learning/training-neural-networks.md#batches-epochs-iterations)).
+- **Checkpoint:** a saved snapshot of training: the weights, and for resuming also the optimizer state and the progress ([training neural networks](learning/training-neural-networks.md#checkpoints)).
 - **Contrastive learning:** self-supervised learning that makes altered views of the same example close, and of different examples far apart ([self-supervised learning](learning/self-supervised-learning.md#two-families)).
+- **Early stopping:** halting training when the validation loss stops improving, and keeping the best checkpoint ([training neural networks](learning/training-neural-networks.md#early-stopping)).
+- **Epoch:** one full pass over the training set ([training neural networks](learning/training-neural-networks.md#batches-epochs-iterations)).
 - **Fine-tuning:** continuing to train a pre-trained model on a specific task's data ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md)).
 - **Foundation model:** a large model pre-trained once on broad data and used for many tasks, as it is or after adapting it ([foundation models](learning/foundation-models.md)).
 - **Frozen (weights):** kept as pre-trained, not changed during training ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md#the-problem)).
+- **Gradient descent:** repeatedly moving the weights a small step against the gradient of the loss ([training neural networks](learning/training-neural-networks.md#one-step)).
 - **Joint training:** training one model on all the data at once, every chunk shuffled together; the reference for learning one chunk at a time ([joint training](learning/joint-training.md)).
+- **Learning rate:** the size of each training step ([training neural networks](learning/training-neural-networks.md#the-learning-rate)).
+- **Learning-rate schedule:** changing the learning rate along training, usually a warmup then a decay, such as cosine ([training neural networks](learning/training-neural-networks.md#schedules)).
 - **Linear probing:** freezing a pre-trained model and training only a new last layer ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md#how-much-of-the-model-to-change)).
 - **LoRA (low-rank adaptation):** fine-tuning that learns the change to each weight matrix as the product of two thin matrices, keeping the original frozen ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md#the-options)).
 - **Masked modeling:** self-supervised learning that hides part of the input and reconstructs it ([self-supervised learning](learning/self-supervised-learning.md#two-families)).
 - **Multi-task training:** joint training when the chunks are different tasks ([joint training](learning/joint-training.md#the-idea)).
+- **Optimizer:** the rule that turns gradients into weight changes, such as SGD, momentum, Adam or AdamW ([training neural networks](learning/training-neural-networks.md#optimizers)).
+- **Overfitting, underfitting:** fitting the noise of the training data (low training loss, higher validation loss), or being too rigid for the pattern (both losses high) ([training neural networks](learning/training-neural-networks.md#overfitting-and-underfitting)).
 - **Parameter-efficient fine-tuning:** fine-tuning only a small part of a pre-trained model and freezing the rest ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md)).
-- **Pre-training:** a first, long training on lots of data, often without labels, to learn general knowledge ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md)).
+- **Patience:** how many epochs early stopping waits without improvement before stopping ([training neural networks](learning/training-neural-networks.md#early-stopping)).
 - **Pretext task:** a made-up task whose answer is in the data, such as predicting hidden words, used for self-supervised learning ([self-supervised learning](learning/self-supervised-learning.md#the-idea)).
+- **Pre-training:** a first, long training on lots of data, often without labels, to learn general knowledge ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md)).
 - **Self-supervised learning:** learning without human labels, by hiding part of the data and predicting it ([self-supervised learning](learning/self-supervised-learning.md)).
+- **SGD (stochastic gradient descent):** gradient descent with the gradient estimated on a random batch ([training neural networks](learning/training-neural-networks.md#batches-epochs-iterations)).
 - **Transfer learning:** reusing what a model learned on one task for another ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md#the-idea)).
+- **Weight decay:** shrinking every weight by a fixed fraction at each step; the same as an L2 penalty for SGD, but not for Adam ([training neural networks](learning/training-neural-networks.md#weight-decay-l2-regularization-and-adamw)).
 - **Zero-shot:** using a pre-trained model as it is, with no further training ([foundation models](learning/foundation-models.md#three-ways-to-use-one)).
 
 ## Continual learning and model merging
@@ -201,6 +226,7 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Model merging:** combining several models' weights into one model ([model merging](learning/continual-learning/model-merging/model-merging.md#the-idea)).
 - **Model soup:** the average of models fine-tuned from one pre-trained model with different hyperparameters ([model merging](learning/continual-learning/model-merging/model-merging.md#simple-averaging-and-model-soups)).
 - **Normalized accuracy:** a task's accuracy divided by that of the model fine-tuned on it alone ([task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md#how-well-it-works)).
+- **Online learning:** learning from a stream one step (or a few) at a time, each step seen once, usually scored test-then-train ([continual learning in time series](time-series/learning/continual-learning-in-time-series.md#words-used-here)).
 - **Orthogonal (updates):** with dot product zero; adding one doesn't change the other's movement along its own direction ([weight-space geometry](learning/continual-learning/model-merging/weight-space-geometry.md#orthogonality)).
 - **Parameter isolation:** giving each task its own frozen parameters: masks, added modules or specialists ([parameter isolation](learning/continual-learning/parameter-isolation.md#the-three-ways)).
 - **Plasticity:** a model's ability to keep learning from new data ([plasticity](learning/continual-learning/plasticity.md)).
@@ -213,8 +239,10 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Task arithmetic:** editing a model by adding, negating or combining task vectors ([ilharco2023editing](../literature/ilharco2023editing.md), p. 2; doc: [task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md)).
 - **Task-, domain-, class-incremental:** continual scenarios where, at test time, the task is given; is not given but needn't be named; must be inferred ([continual learning](learning/continual-learning/continual-learning.md#the-scenarios)).
 - **Task vector:** the difference between a model's weights after fine-tuning on a task and its pre-trained weights ([ilharco2023editing](../literature/ilharco2023editing.md), p. 2; doc: [task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md)).
+- **Task-free continual learning:** continual learning that is never told where one task ends and the next begins ([continual learning in time series](time-series/learning/continual-learning-in-time-series.md#three-ways-a-series-becomes-a-continual-problem)).
 - **TIES:** trimming each task vector, electing a sign per weight, and averaging the changes that agree ([interference reduction](learning/continual-learning/model-merging/interference-reduction.md#ties-trim-elect-sign-merge)).
 - **Transfer matrix:** test scores with one row per training step and one column per task ([transfer matrix](learning/continual-learning/transfer-matrix.md)).
+- **Warm-up:** an initial stretch of a stream used to train the model and fix settings, such as normalization statistics, before online learning ([continual learning in time series](time-series/learning/continual-learning-in-time-series.md#the-normalization-statistics-change)).
 - **Weight disentanglement:** each task vector changes the outputs only on its own task's inputs ([task arithmetic](learning/continual-learning/model-merging/task-arithmetic.md#why-it-works-weight-disentanglement)).
 - **Weight space:** the space of all weight settings of one architecture; each model is a point, each update an arrow ([weight-space geometry](learning/continual-learning/model-merging/weight-space-geometry.md#the-idea)).
 

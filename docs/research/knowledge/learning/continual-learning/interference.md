@@ -47,7 +47,7 @@ $$\Delta L_A \approx -\eta \; g_A \cdot g_B$$
 - **Output:** the expected change of A's loss: negative means A improves.
 - **Reading it:** only the dot product matters, and its sign is the sign of the cosine. Aligned gradients (cosine above 0): A improves. Orthogonal (cosine 0): no first-order effect. Opposed (cosine below 0): A gets worse.
 
-This is why one method checks for interference by "computing the angle between their loss gradient vector and the proposed update" ([Lopez-Paz and Ranzato, 2017][gem], p. 4), and another defines two gradients as conflicting "if they point away from one another, i.e., have a negative cosine similarity" ([Yu et al., 2020][pcgrad], p. 1).
+This is why one method checks for interference by "computing the angle between their loss gradient vector and the proposed update" ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 4), and another defines two gradients as conflicting "if they point away from one another, i.e., have a negative cosine similarity" ([Yu et al., 2020][pcgrad], p. 1).
 
 ### A worked example
 
@@ -75,7 +75,7 @@ $$g_B \leftarrow g_B - \frac{g_B \cdot g_A}{\|g_A\|^2} \, g_A \qquad \text{only 
 - **In the example:** $g_B = (-2, 0.5)$, $g_B \cdot g_A = -3.5$, $\|g_A\|^2 = 5$, so $g_B \leftarrow (-2, 0.5) + 0.7 \times (2, 1) = (-0.6, 1.2)$. Check: $(-0.6, 1.2) \cdot (2, 1) = 0$. A step along the new $g_B$ no longer changes A's loss, to first order.
 - Gradients that don't conflict are left unchanged, "allowing for constructive interaction" ([Yu et al., 2020][pcgrad], Figure 2, p. 4).
 
-The same projection is used across time. **GEM** (Gradient Episodic Memory) keeps a few examples of each old task, computes their gradients, and requires each new step to satisfy $g \cdot g_k \geq 0$ for every old task $k$, projecting the step when it doesn't: the old tasks' losses may go down, but not up ([Lopez-Paz and Ranzato, 2017][gem], Eqs. 6–8, p. 4; [replay](replay.md#replay-that-constrains-the-step)). The projection itself is described in [weight-space geometry](model-merging/weight-space-geometry.md#projection-the-part-along-and-the-part-orthogonal).
+The same projection is used across time. **GEM** (Gradient Episodic Memory) keeps a few examples of each old task, computes their gradients, and requires each new step to satisfy $g \cdot g_k \geq 0$ for every old task $k$, projecting the step when it doesn't: the old tasks' losses may go down, but not up ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), Eqs. 6–8, p. 4; [replay](replay.md#replay-that-constrains-the-step)). The projection itself is described in [weight-space geometry](model-merging/weight-space-geometry.md#projection-the-part-along-and-the-part-orthogonal).
 
 ### When conflict really hurts
 
@@ -136,7 +136,7 @@ Another paper measures interference directly in the outputs: adding B's task vec
 ## Sources
 
 - Rolnick, D., Ahuja, A., Schwarz, J., Lillicrap, T. P., and Wayne, G. (2019), [Experience Replay for Continual Learning][clear], NeurIPS 2019; arXiv:1811.11682 (v2): the definitions of interference and forgetting (Section 4.1, p. 3), the driving example (p. 4, footnote), separate, simultaneous and sequential training and their reading (pp. 4–5, Figure 3). Read on 2026-12-02.
-- Lopez-Paz, D., and Ranzato, M. (2017), [Gradient Episodic Memory for Continual Learning][gem], NIPS 2017; arXiv:1706.08840 (v6): the angle between gradients as a test for interference and the constraint on old tasks' losses (Eqs. 6–8, p. 4). Read on 2026-12-02.
+- [lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md): the angle between gradients as a test for interference and the constraint on old tasks' losses (Eqs. 6–8, p. 4).
 - Yu, T., Kumar, S., Gupta, A., Levine, S., Hausman, K., and Finn, C. (2020), [Gradient Surgery for Multi-Task Learning][pcgrad], NeurIPS 2020; arXiv:2001.06782 (v4): conflicting gradients (p. 1, Definition 1, p. 3), the tragic triad (pp. 1–3), the PCGrad projection (Section 2.3, Algorithm 1 and Figure 2, pp. 3–4). Read on 2026-12-02.
 - [ilharco2023editing](../../../literature/ilharco2023editing.md): normalized accuracy of two and eight added task vectors (p. 5).
 - [anon2026quasi](../../../literature/anon2026quasi.md): interference at consolidation (pp. 1–2), the parallel and orthogonal parts of an update (p. 4).
@@ -144,5 +144,4 @@ Another paper measures interference directly in the outputs: adding B's task vec
 - The worked examples and the first figure are computed for this doc (quadratic losses, and a small network on random tasks with a fixed seed); they are illustrations, not published results.
 
 [clear]: https://arxiv.org/abs/1811.11682
-[gem]: https://arxiv.org/abs/1706.08840
 [pcgrad]: https://arxiv.org/abs/2001.06782

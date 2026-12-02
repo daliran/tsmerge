@@ -19,13 +19,13 @@ Read top-down the first time; the numbers are a suggested path, not a requiremen
 | # | Area | What it covers | Status |
 |---|---|---|---|
 | 1 | [signals/](signals/) | [signals](signals/signals.md), [sampling](signals/sampling.md), [Fourier transform](signals/fourier-transform.md) | 3 written |
-| 2 | [time-series/](time-series/README.md) | what a series is, its structure, the tasks, data preparation; the time-series side of evaluation, drift and models; datasets | 19 written, 1 placeholder |
+| 2 | [time-series/](time-series/README.md) | what a series is, its structure, the tasks, data preparation; the time-series side of evaluation, drift, models and continual learning; datasets | 21 written, 1 placeholder |
 | 3 | [data-preparation/](data-preparation/) | [normalization](data-preparation/normalization.md) | 1 written |
-| 4 | [evaluation/](evaluation/overview.md) | the [evaluation overview](evaluation/overview.md), a map of the measures (start here); [precision, recall and F1](evaluation/precision-recall-f1.md), [regression errors](evaluation/regression-errors.md); [AUROC (area under the receiver operating characteristic curve)](evaluation/auroc.md), [AUPRC (area under the precision-recall curve)](evaluation/auprc.md), [comparing results](evaluation/comparing-results.md) | 6 written |
+| 4 | [evaluation/](evaluation/overview.md) | the [evaluation overview](evaluation/overview.md), a map of the measures (start here); [precision, recall and F1](evaluation/precision-recall-f1.md), [regression errors](evaluation/regression-errors.md); [AUROC (area under the receiver operating characteristic curve)](evaluation/auroc.md), [AUPRC (area under the precision-recall curve)](evaluation/auprc.md), [comparing results](evaluation/comparing-results.md), [model selection](evaluation/model-selection.md) | 7 written |
 | 5 | [anomaly-detection/](anomaly-detection/) | [anomaly detection](anomaly-detection/anomaly-detection.md), [kinds of anomalies](anomaly-detection/kinds-of-anomalies.md), [methods](anomaly-detection/methods.md) | 3 written |
 | 6 | [drift/](drift/) | [distribution shift](drift/distribution-shift.md), [kinds of drift](drift/kinds-of-drift.md), [drift detection](drift/drift-detection.md), [responding to drift](drift/responding-to-drift.md) | 4 written |
 | 7 | [models/](models/) | [transformers](models/transformers.md), [masked autoencoder](models/masked-autoencoder.md) | 2 written |
-| 8 | [learning/](learning/README.md) | pretraining and fine-tuning, joint training, foundation models, continual learning, model merging | 23 written |
+| 8 | [learning/](learning/README.md) | training neural networks, pretraining and fine-tuning, joint training, foundation models, continual learning, model merging | 24 written |
 
 The generic areas (3 to 7) come before the time-series docs that build on them; the [time-series README](time-series/README.md) says where. It also notes one loop: splitting and normalization in time series, and the generic responding to drift in 6, build on one another, so no order puts each after the docs it builds on.
 

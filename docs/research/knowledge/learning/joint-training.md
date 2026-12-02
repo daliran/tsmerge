@@ -2,8 +2,8 @@
 
 **In one sentence:** joint training trains one model on all the data at once, every chunk shuffled together; when data arrive in chunks over time, it's the reference that other strategies try to match, because it sees everything and forgets nothing, but it needs all the data and a full retraining each time.
 
-- **Builds on:** [Pretraining and fine-tuning](pretraining-and-fine-tuning.md).
-- **Used by:** [Continual learning](continual-learning/continual-learning.md), [Headroom](continual-learning/headroom.md), [Co-observation](continual-learning/co-observation.md).
+- **Builds on:** [Training neural networks](training-neural-networks.md), [Pretraining and fine-tuning](pretraining-and-fine-tuning.md).
+- **Used by:** [Continual learning](continual-learning/continual-learning.md), [Headroom](continual-learning/headroom.md), [Co-observation](continual-learning/co-observation.md), [Continual learning in time series](../time-series/learning/continual-learning-in-time-series.md).
 
 ## The idea
 

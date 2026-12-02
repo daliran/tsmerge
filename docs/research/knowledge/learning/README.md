@@ -10,7 +10,7 @@ Read top-down the first time; the numbers are a suggested path, not a requiremen
 
 | # | Folder | Docs | Status |
 |---|---|---|---|
-| 1 | this folder | [self-supervised learning](self-supervised-learning.md), [pretraining and fine-tuning](pretraining-and-fine-tuning.md), [parameter-efficient fine-tuning](parameter-efficient-fine-tuning.md), [joint training](joint-training.md), [foundation models](foundation-models.md) | written |
+| 1 | this folder | [training neural networks](training-neural-networks.md), [self-supervised learning](self-supervised-learning.md), [pretraining and fine-tuning](pretraining-and-fine-tuning.md), [parameter-efficient fine-tuning](parameter-efficient-fine-tuning.md), [joint training](joint-training.md), [foundation models](foundation-models.md) | written |
 | 2 | [continual-learning/](continual-learning/) | [continual learning](continual-learning/continual-learning.md), [forgetting](continual-learning/forgetting.md), [plasticity](continual-learning/plasticity.md), [transfer matrix](continual-learning/transfer-matrix.md), [headroom](continual-learning/headroom.md), [sequential fine-tuning](continual-learning/sequential-fine-tuning.md), [replay](continual-learning/replay.md) | written |
 | 3 | [continual-learning/model-merging/](continual-learning/model-merging/) | [weight-space geometry](continual-learning/model-merging/weight-space-geometry.md), [loss landscape](continual-learning/model-merging/loss-landscape.md), [Fisher information](continual-learning/model-merging/fisher-information.md) | written |
 | 4 | [continual-learning/](continual-learning/) | [regularization](continual-learning/regularization.md), [parameter isolation](continual-learning/parameter-isolation.md) | written |

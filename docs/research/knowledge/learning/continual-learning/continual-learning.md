@@ -13,6 +13,7 @@
   - [Parameter isolation](parameter-isolation.md)
   - [Continual merging](model-merging/continual-merging.md)
   - [Co-observation](co-observation.md)
+  - [Continual learning in time series](../../time-series/learning/continual-learning-in-time-series.md)
 
 ## Words used here
 
@@ -27,7 +28,7 @@ Most models are trained once: collect a dataset, train, deploy. But data often k
 
 Two simple answers both fall short:
 
-- **Retrain from scratch on everything** each time ([joint training](../joint-training.md)): it works best, but needs all the old data stored and a full training that grows with every chunk. Retraining on all past data "becomes expensive or sometimes infeasible due to, e.g. computational, privacy, or storage constraints" ([Hess et al., 2026][hess], p. 1).
+- **Retrain from scratch on everything** each time ([joint training](../joint-training.md)): it works best, but needs all the old data stored and a full training that grows with every chunk. Retraining on all past data "becomes expensive or sometimes infeasible due to, e.g. computational, privacy, or storage constraints" ([hess2026forgetting](../../../literature/hess2026forgetting.md), p. 1).
 - **Keep training the current model on the new chunk only** ([sequential fine-tuning](sequential-fine-tuning.md)): cheap, but the model tends to lose what it learned before ([forgetting](forgetting.md)).
 
 **Continual learning** looks for the middle way: "networks that can continually accumulate knowledge over different tasks without the need to retrain from scratch" ([De Lange et al., 2021][delange], p. 1). The same problem is also called lifelong, sequential or incremental learning ([De Lange et al., 2021][delange], p. 1).
@@ -40,7 +41,7 @@ It is one of the ways to [respond to drift](../../drift/responding-to-drift.md#u
 
 ## What makes it hard
 
-A continual learner meets three challenges that ordinary training does not ([Lopez-Paz and Ranzato, 2017][gem], p. 2):
+A continual learner meets three challenges that ordinary training does not ([lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md), p. 2):
 
 1. **The data are not shuffled:** a whole run of examples from one task arrives before the next task starts, so the training data are not a random sample of everything.
 2. **Forgetting:** "learning new tasks may hurt the performance of the learner at previously solved tasks" ([forgetting](forgetting.md)).
@@ -64,7 +65,7 @@ The same tasks can be harder or easier depending on what the model is told at te
 - **Domain-incremental** fits problems where "the structure of the tasks is always the same, but the input-distribution is changing" ([van de Ven and Tolias, 2019][three], p. 2): the same question about a signal whose behavior changes from one period to the next is of this kind.
 - **Class-incremental** covers the common case of "incrementally learning new classes of objects" ([van de Ven and Tolias, 2019][three], p. 2), and is the hardest.
 
-A fourth setting removes the change of task altogether: **data-incremental** learning, or "chunking", where one dataset is split at random into chunks that all look alike and arrive one at a time ([Hess et al., 2026][hess], p. 2, p. 6). There is no shift between chunks; the only difficulty is that they are seen apart.
+A fourth setting removes the change of task altogether: **data-incremental** learning, or "chunking", where one dataset is split at random into chunks that all look alike and arrive one at a time ([hess2026forgetting](../../../literature/hess2026forgetting.md), p. 2, p. 6). There is no shift between chunks; the only difficulty is that they are seen apart.
 
 These scenarios assume clear boundaries between tasks. When the change is gradual, there is no moment to switch, and the problem "becomes less structured and potentially a lot harder" ([van de Ven and Tolias, 2019][three], p. 3).
 
@@ -131,8 +132,8 @@ After each chunk, the model is tested on every chunk, filling a table of scores,
 
 - De Lange, M., et al. (2021), [A continual learning survey: Defying forgetting in classification tasks][delange], IEEE Transactions on Pattern Analysis and Machine Intelligence; arXiv:1909.08383 (v3): definition and other names, the stability–plasticity dilemma (p. 1), the three families (Section 3, pp. 3–4), the fine-tuning and joint-training baselines (Section 6.1, p. 7). Read on 2026-12-02.
 - van de Ven, G. M., and Tolias, A. S. (2019), [Three scenarios for continual learning][three], arXiv:1904.07734 (v1): the three scenarios (Table 1, pp. 2–3), task boundaries (Section 2.3, p. 3), strategies (Section 3, pp. 4–5), the lower and upper bounds (p. 6), results on split MNIST (Table 4, p. 7) and conclusions (pp. 6–8). Read on 2026-12-02.
-- Lopez-Paz, D., and Ranzato, M. (2017), [Gradient Episodic Memory for Continual Learning][gem], NIPS 2017; arXiv:1706.08840 (v6): the three challenges of continual learning (p. 2). Read on 2026-12-02.
-- Hess, T., Jha, A., van de Ven, G. M., and Tuytelaars, T. (2026), [Forgetting, Plasticity, and Co-observation: A Third Facet of Continual Learning][hess], CoLLAs 2026; arXiv:2608.18803 (v1): why retraining on everything can be infeasible (p. 1), the data-incremental chunking setting (p. 2, p. 6). Read on 2026-12-02.
+- [lopezpaz2017gradient](../../../literature/lopezpaz2017gradient.md): the three challenges of continual learning (p. 2).
+- [hess2026forgetting](../../../literature/hess2026forgetting.md): why retraining on everything can be infeasible (p. 1), the data-incremental chunking setting (pp. 2, 6).
 - [MNIST database (Wikipedia)][mnist]: the name behind the acronym. Read on 2026-12-02.
 - [tang2025merging](../../../literature/tang2025merging.md): continual model merging (pp. 1–3).
 - [ilharco2023editing](../../../literature/ilharco2023editing.md): the task vectors of eight fine-tuned models added together keep 91.2% of their separate accuracy, on average (p. 5).
@@ -140,6 +141,4 @@ After each chunk, the model is tested on every chunk, filling a table of scores,
 
 [delange]: https://arxiv.org/abs/1909.08383
 [three]: https://arxiv.org/abs/1904.07734
-[gem]: https://arxiv.org/abs/1706.08840
-[hess]: https://arxiv.org/abs/2608.18803
 [mnist]: https://en.wikipedia.org/wiki/MNIST_database

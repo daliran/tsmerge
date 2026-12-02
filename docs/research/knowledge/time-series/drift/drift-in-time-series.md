@@ -9,7 +9,7 @@
   - [Forecasting](../tasks/forecasting.md)
   - [Anomaly detection in time series](../tasks/anomaly-detection.md)
   - [Normalization in time series](../data-preparation/normalization.md)
-- **Used by:** the [method](../../../method/README.md).
+- **Used by:** [Continual learning in time series](../learning/continual-learning-in-time-series.md), [Model selection in time series](../evaluation/model-selection-in-time-series.md), the [method](../../../method/README.md).
 
 ## Words used here
 

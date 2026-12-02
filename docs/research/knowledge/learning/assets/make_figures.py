@@ -559,6 +559,339 @@ def tsfm_vs_baselines() -> None:
     save(fig, "tsfm-vs-baselines")
 
 
+def _valley_loss(x1, x2):
+    """The toy loss of the training doc: a narrow valley, 0.1 x1² + 2 x2²."""
+    return 0.1 * x1**2 + 2 * x2**2
+
+
+def _valley_grad(p):
+    return np.array([0.2 * p[0], 4 * p[1]])
+
+
+def learning_rate() -> None:
+    """The learning rate on two toy problems: gradient descent on a narrow valley
+    with three constant learning rates; three schedules; and minibatch SGD on a
+    small linear regression with a constant learning rate against a warmup then
+    cosine decay from the same peak."""
+    fig, (ax_lr, ax_sched, ax_noise) = plt.subplots(1, 3, figsize=(14, 4))
+
+    steps = 60
+    for lr, color, label in [
+        (0.05, GRAY, "0.05: too low"),
+        (0.45, BLUE, "0.45: good"),
+        (0.52, ORANGE, "0.52: too high"),
+    ]:
+        p = np.array([-5.0, -2.0])
+        losses = [_valley_loss(*p)]
+        for _ in range(steps):
+            p = p - lr * _valley_grad(p)
+            losses.append(_valley_loss(*p))
+        ax_lr.plot(losses, color=color, lw=1.8, label=f"learning rate {label}")
+    ax_lr.set(
+        yscale="log",
+        ylim=(1e-3, 1e3),
+        xlabel="step",
+        ylabel="loss (log scale)",
+    )
+    ax_lr.legend(frameon=False, fontsize=8.5, loc="lower left")
+    ax_lr.set_title("Gradient descent on 0.1 x₁² + 2 x₂²", loc="left", fontsize=10)
+
+    total, peak, warm = 1000, 0.05, 50
+    t = np.arange(total)
+    constant = np.full(total, peak)
+    step_decay = peak * np.where(t < 500, 1.0, np.where(t < 750, 0.1, 0.01))
+    cosine = np.where(
+        t < warm,
+        peak * (t + 1) / warm,
+        peak * 0.5 * (1 + np.cos(np.pi * (t - warm) / (total - warm))),
+    )
+    ax_sched.plot(t, constant, color=GRAY, lw=1.8, label="constant")
+    ax_sched.plot(t, step_decay, color=GREEN, lw=1.8, label="step decay (\u00d7 0.1)")
+    ax_sched.plot(t, cosine, color=BLUE, lw=1.8, label="warmup, then cosine")
+    ax_sched.annotate(
+        "warmup:\n50 steps",
+        (warm, peak),
+        xytext=(90, 0.036),
+        fontsize=8.5,
+        color=BLUE,
+        arrowprops={"arrowstyle": "->", "color": BLUE, "lw": 0.8},
+    )
+    ax_sched.set(xlabel="step", ylabel="learning rate", ylim=(0, 0.06))
+    ax_sched.legend(frameon=False, fontsize=8.5, loc="lower left")
+    ax_sched.set_title("Three schedules, same peak", loc="left", fontsize=10)
+
+    rng = np.random.default_rng(21)
+    n, d, batch = 1000, 10, 10
+    x = rng.normal(size=(n, d))
+    y = x @ rng.normal(size=d) + rng.normal(0, 0.5, n)
+    best = np.linalg.lstsq(x, y, rcond=None)[0]
+    floor = np.mean((x @ best - y) ** 2)
+    order_rng = np.random.default_rng(22)
+    orders = [order_rng.permutation(n) for _ in range(total * batch // n)]
+    batches = np.concatenate(orders).reshape(total, batch)
+    for rates, color, label in [
+        (constant, GRAY, "constant"),
+        (cosine, BLUE, "warmup, then cosine"),
+    ]:
+        w = np.zeros(d)
+        excess = []
+        for k in range(total):
+            xb, yb = x[batches[k]], y[batches[k]]
+            w = w - rates[k] * 2 * xb.T @ (xb @ w - yb) / batch
+            excess.append(np.mean((x @ w - y) ** 2) - floor)
+        ax_noise.plot(t, excess, color=color, lw=1.2, label=label)
+        ax_noise.annotate(
+            f"{excess[-1]:.5f}",
+            (total, excess[-1]),
+            xytext=(4, -3),
+            textcoords="offset points",
+            fontsize=8.5,
+            color=color,
+        )
+    ax_noise.set(
+        yscale="log",
+        xlabel="step (batches of 10)",
+        ylabel="training loss above its minimum (log)",
+    )
+    ax_noise.legend(frameon=False, fontsize=8.5, loc="upper right")
+    ax_noise.set_title("Minibatch SGD on a linear regression", loc="left", fontsize=10)
+    save(fig, "learning-rate")
+
+
+def optimizers() -> None:
+    """Paths of SGD, SGD with momentum and Adam on the narrow valley, from the same
+    start, with each optimizer's update rule computed by hand."""
+    start, steps = np.array([-5.0, -2.0]), 40
+    paths = {}
+
+    p, path = start.copy(), [start.copy()]
+    for _ in range(steps):
+        p = p - 0.4 * _valley_grad(p)
+        path.append(p.copy())
+    paths["SGD, learning rate 0.4"] = (np.array(path), GRAY)
+
+    p, v, path = start.copy(), np.zeros(2), [start.copy()]
+    for _ in range(steps):
+        v = 0.5 * v + _valley_grad(p)
+        p = p - 0.4 * v
+        path.append(p.copy())
+    paths["momentum 0.5, learning rate 0.4"] = (np.array(path), BLUE)
+
+    p, m, s, path = start.copy(), np.zeros(2), np.zeros(2), [start.copy()]
+    for k in range(1, steps + 1):
+        g = _valley_grad(p)
+        m = 0.9 * m + 0.1 * g
+        s = 0.999 * s + 0.001 * g**2
+        p = p - 0.2 * (m / (1 - 0.9**k)) / (np.sqrt(s / (1 - 0.999**k)) + 1e-8)
+        path.append(p.copy())
+    paths["Adam, learning rate 0.2"] = (np.array(path), ORANGE)
+
+    fig, (ax_path, ax_dist) = plt.subplots(
+        1, 2, figsize=(13, 4.2), gridspec_kw={"width_ratios": [1.5, 1]}
+    )
+    g1, g2 = np.meshgrid(np.linspace(-5.5, 1.5, 200), np.linspace(-2.5, 2.5, 200))
+    ax_path.contour(
+        g1, g2, _valley_loss(g1, g2), levels=[0.1, 0.5, 1, 2, 4, 8], colors=LIGHT
+    )
+    for label, (path, color) in paths.items():
+        ax_path.plot(path[:, 0], path[:, 1], color=color, lw=1.4, marker="o", ms=2.5)
+        dist = np.linalg.norm(path, axis=1)
+        ax_dist.plot(dist, color=color, lw=1.8, label=label)
+    ax_path.plot(0, 0, marker="*", ms=12, color="black")
+    ax_path.annotate("minimum", (0, 0), xytext=(6, 6), textcoords="offset points")
+    ax_path.annotate("start", tuple(start), xytext=(6, -12), textcoords="offset points")
+    ax_path.set(xlabel="x₁ (flat direction)", ylabel="x₂ (steep direction)")
+    ax_path.set_aspect("equal")
+    ax_path.set_title("40 steps on 0.1 x₁² + 2 x₂²", loc="left", fontsize=10)
+    ax_dist.set(yscale="log", xlabel="step", ylabel="distance to the minimum (log)")
+    ax_dist.legend(frameon=False, fontsize=8.5, loc="lower left")
+    ax_dist.set_title("How fast each one gets there", loc="left", fontsize=10)
+    save(fig, "optimizers")
+
+
+def early_stopping() -> None:
+    """A small network (one hidden layer of 64 units, trained with Adam) fitted to
+    15 noisy points of a sine wave: the training and validation losses along
+    training, the best epoch, where a patience rule stops, and the two fits."""
+    rng = np.random.default_rng(4)
+    n, n_val, hidden, epochs, lr = 15, 300, 64, 1000, 0.01
+    patience, min_delta = 100, 0.001
+
+    def truth(x):
+        return np.sin(2 * np.pi * x)
+
+    x_train, x_val = rng.uniform(0, 1, n), rng.uniform(0, 1, n_val)
+    y_train = truth(x_train) + rng.normal(0, 0.3, n)
+    y_val = truth(x_val) + rng.normal(0, 0.3, n_val)
+    params = {
+        "w1": rng.normal(0, 3, hidden),
+        "b1": rng.normal(0, 1, hidden),
+        "w2": rng.normal(0, 1 / np.sqrt(hidden), hidden),
+        "b2": np.zeros(1),
+    }
+    mom = {k: np.zeros_like(v) for k, v in params.items()}
+    sq = {k: np.zeros_like(v) for k, v in params.items()}
+
+    def predict(x, p):
+        z = np.tanh(np.outer(x, p["w1"]) + p["b1"])
+        return z, z @ p["w2"] + p["b2"]
+
+    train_loss, val_loss, snapshots = [], [], {}
+    for epoch in range(1, epochs + 1):
+        z, out = predict(x_train, params)
+        r = 2 * (out - y_train) / n
+        dz = np.outer(r, params["w2"]) * (1 - z**2)
+        grads = {"w2": z.T @ r, "b2": np.array([r.sum()])}
+        grads["w1"], grads["b1"] = x_train @ dz, dz.sum(0)
+        for k in params:
+            mom[k] = 0.9 * mom[k] + 0.1 * grads[k]
+            sq[k] = 0.999 * sq[k] + 0.001 * grads[k] ** 2
+            m_hat, s_hat = mom[k] / (1 - 0.9**epoch), sq[k] / (1 - 0.999**epoch)
+            params[k] = params[k] - lr * m_hat / (np.sqrt(s_hat) + 1e-8)
+        train_loss.append(np.mean((predict(x_train, params)[1] - y_train) ** 2))
+        val_loss.append(np.mean((predict(x_val, params)[1] - y_val) ** 2))
+        snapshots[epoch] = {k: v.copy() for k, v in params.items()}
+
+    # The patience rule of D2L Section 4.5: stop once the validation loss has not
+    # beaten its best by more than min_delta for `patience` epochs, then keep the
+    # epoch with the lowest validation loss so far.
+    record, last_gain, stop_epoch = np.inf, 0, epochs
+    for epoch, loss in enumerate(val_loss, start=1):
+        if loss < record - min_delta:
+            record, last_gain = loss, epoch
+        elif epoch - last_gain >= patience:
+            stop_epoch = epoch
+            break
+    best_epoch = int(np.argmin(val_loss[:stop_epoch])) + 1
+
+    fig, (ax_curve, ax_fit) = plt.subplots(
+        1, 2, figsize=(13, 4.2), gridspec_kw={"width_ratios": [1.4, 1]}
+    )
+    epochs_axis = np.arange(1, epochs + 1)
+    ax_curve.plot(epochs_axis, train_loss, color=BLUE, lw=1.8, label="training loss")
+    ax_curve.plot(epochs_axis, val_loss, color=ORANGE, lw=1.8, label="validation loss")
+    ax_curve.axvspan(last_gain, stop_epoch, color=LIGHT, alpha=0.6, lw=0)
+    ax_curve.axvline(best_epoch, color=GREEN, lw=1.2, ls="--")
+    ax_curve.axvline(stop_epoch, color=GRAY, lw=1.2, ls="--")
+    ax_curve.annotate(
+        f"best epoch {best_epoch}\n(validation {val_loss[best_epoch - 1]:.3f})",
+        (best_epoch, 0.5),
+        xytext=(-6, 0),
+        textcoords="offset points",
+        ha="right",
+        fontsize=8.5,
+        color=GREEN,
+    )
+    ax_curve.annotate(
+        f"stop at {stop_epoch}:\n{patience} epochs without\nimproving by {min_delta}",
+        (stop_epoch, 0.5),
+        xytext=(6, 0),
+        textcoords="offset points",
+        fontsize=8.5,
+        color=GRAY,
+    )
+    ax_curve.annotate(
+        f"epoch {epochs}: validation {val_loss[-1]:.3f}",
+        (epochs, val_loss[-1]),
+        xytext=(-4, 8),
+        textcoords="offset points",
+        ha="right",
+        fontsize=8.5,
+        color=ORANGE,
+    )
+    ax_curve.set(xlabel="epoch", ylabel="mean squared error", ylim=(0, 0.6))
+    ax_curve.legend(frameon=False, fontsize=8.5, loc="upper right")
+    ax_curve.set_title("Training against validation loss", loc="left", fontsize=10)
+
+    grid = np.linspace(0, 1, 300)
+    ax_fit.plot(grid, truth(grid), color=LIGHT, lw=3, label="true curve")
+    ax_fit.scatter(x_train, y_train, color="black", s=14, zorder=3, label="training")
+    for epoch, color, label in [
+        (best_epoch, GREEN, f"best checkpoint (epoch {best_epoch})"),
+        (epochs, ORANGE, f"last epoch ({epochs})"),
+    ]:
+        fit = predict(grid, snapshots[epoch])[1]
+        ax_fit.plot(grid, fit, color=color, lw=1.6, label=label)
+    ax_fit.set(xlabel="input", ylabel="output", ylim=(-2, 2))
+    ax_fit.legend(frameon=False, fontsize=8, loc="lower left")
+    ax_fit.set_title("The two fits", loc="left", fontsize=10)
+    save(fig, "early-stopping")
+
+
+def weight_decay() -> None:
+    """Weight decay with AdamW, computed with the update rule of the PyTorch AdamW
+    documentation (learning rate 0.001, weight decay 0.1). Left: a weight whose
+    gradient is always zero shrinks, while one left out of the optimizer does not.
+    Right: an L2 penalty inside Adam decays a weight with small gradients far faster
+    than one with large gradients; AdamW decays both at the same rate."""
+    lr, decay, steps = 1e-3, 0.1, 10_000
+    t = np.arange(steps + 1)
+
+    def adam(grad_scale, coupled, rng):
+        w, m, s, out = 1.0, 0.0, 0.0, [1.0]
+        for k in range(1, steps + 1):
+            g = grad_scale * rng.normal()
+            if coupled:
+                g = g + decay * w
+            else:
+                w = w * (1 - lr * decay)
+            m = 0.9 * m + 0.1 * g
+            s = 0.999 * s + 0.001 * g**2
+            w = w - lr * (m / (1 - 0.9**k)) / (np.sqrt(s / (1 - 0.999**k)) + 1e-8)
+            out.append(w)
+        return np.array(out)
+
+    fig, (ax_frozen, ax_l2) = plt.subplots(1, 2, figsize=(13, 4.2))
+    ax_frozen.plot(
+        t,
+        np.ones_like(t, dtype=float),
+        color=GREEN,
+        lw=1.8,
+        label="left out of the optimizer (or gradient None)",
+    )
+    ax_frozen.plot(
+        t,
+        (1 - lr * decay) ** t,
+        color=ORANGE,
+        lw=1.8,
+        label="in the optimizer, gradient always 0",
+    )
+    ax_frozen.annotate(
+        f"{(1 - lr * decay) ** steps:.2f}",
+        (steps, (1 - lr * decay) ** steps),
+        xytext=(4, -3),
+        textcoords="offset points",
+        fontsize=8.5,
+        color=ORANGE,
+    )
+    ax_frozen.set(xlabel="step", ylabel="weight value", ylim=(0, 1.1))
+    ax_frozen.legend(frameon=False, fontsize=8.5, loc="lower left")
+    ax_frozen.set_title(
+        "A weight meant to stay frozen, under AdamW", loc="left", fontsize=10
+    )
+
+    for seed, scale, coupled, color, ls, label in [
+        (31, 0.01, True, ORANGE, "-", "Adam + L2, small gradients (0.01)"),
+        (32, 10.0, True, BLUE, "-", "Adam + L2, large gradients (10)"),
+        (33, 0.01, False, ORANGE, "--", "AdamW, small gradients (0.01)"),
+        (34, 10.0, False, BLUE, "--", "AdamW, large gradients (10)"),
+    ]:
+        path = adam(scale, coupled, np.random.default_rng(seed))
+        ax_l2.plot(t, path, color=color, ls=ls, lw=1.6, label=label)
+    ax_l2.plot(
+        t,
+        (1 - lr * decay) ** t,
+        color=GRAY,
+        ls=":",
+        lw=1.6,
+        label="decay alone: 0.9999 per step",
+    )
+    ax_l2.set(xlabel="step", ylabel="weight value", ylim=(-0.2, 1.4))
+    ax_l2.legend(frameon=False, fontsize=8, loc="upper right", ncol=2)
+    ax_l2.set_title("L2 in the loss against decoupled decay", loc="left", fontsize=10)
+    save(fig, "weight-decay")
+
+
 if __name__ == "__main__":
     pretext_tasks()
     pretraining_gains()
@@ -571,3 +904,7 @@ if __name__ == "__main__":
     peft_mechanics()
     joint_cost()
     tsfm_vs_baselines()
+    learning_rate()
+    optimizers()
+    early_stopping()
+    weight_decay()

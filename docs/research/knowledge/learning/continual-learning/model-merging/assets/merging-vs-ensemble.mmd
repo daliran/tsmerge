@@ -1,0 +1,14 @@
+%% Several models fine-tuned from one pre-trained model, combined two ways: an ensemble runs them all and averages their outputs; merging combines their weights into one model.
+%% Shown in docs/research/knowledge/learning/continual-learning/model-merging/model-merging.md.
+flowchart LR
+  P["pre-trained model<br/>θ₀"] --> A["fine-tuned on task A<br/>θ_A"]
+  P --> B["fine-tuned on task B<br/>θ_B"]
+  P --> C["fine-tuned on task C<br/>θ_C"]
+  A --> E["ensemble:<br/>run all three,<br/>average their outputs<br/>(3 models kept and run)"]
+  B --> E
+  C --> E
+  A --> M{"merging rule<br/>on the weights"}
+  B --> M
+  C --> M
+  P -. "start, for rules<br/>on task vectors" .-> M
+  M --> O["one merged model<br/>(1 model kept and run)"]

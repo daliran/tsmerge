@@ -1,0 +1,11 @@
+%% Continual merging: each new fine-tuned model is merged into the running merged model and then discarded; only the pre-trained model and the merged model are kept between arrivals.
+%% Shown in docs/research/knowledge/learning/continual-learning/model-merging/continual-merging.md.
+flowchart LR
+  P[("kept: pre-trained model θ₀")] --> F["fine-tune on the<br/>new task t"]
+  F --> N["new model θ_t<br/>(task vector θ_t − θ₀)"]
+  N --> R{"continual merging rule"}
+  M[("kept: merged model<br/>after t − 1 tasks")] --> R
+  P --> R
+  R --> M2[("kept: merged model<br/>after t tasks")]
+  N -. "after merging" .-> X["discarded,<br/>with its training data"]
+  M2 -. "next arrival" .-> R

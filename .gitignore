@@ -5,7 +5,7 @@ outputs/
 /docs/research/literature/papers/
 
 # --- Datasets (ED-0020): the local data folder, and data files anywhere -------------
-data/
+/data/
 *.parquet
 *.npz
 *.h5
@@ -34,8 +34,8 @@ dist/
 
 # Virtual environments (uv creates .venv/)
 .venv/
-venv/
-env/
+/venv/
+/env/
 
 # Environment variables and secrets
 .env

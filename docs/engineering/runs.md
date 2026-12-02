@@ -60,8 +60,8 @@ Every recorded run gets these environment variables. The experiment code reads t
 | Variable | What it is | Cluster run | Local run (`run_local.sh`) | Started directly |
 |---|---|---|---|---|
 | `RUN_DIR` | this run's folder: write `results/` and `checkpoints/` here | the run folder | the run folder | `outputs/scratch/` |
-| `DATA_DIR` | the datasets folder ([ED-0020](decisions/ED-0020-dataset-location.md)) | `/work/<project account>/<username>/tsmerge/data/` | `DATA_DIR` in `.env`, or `data/` in the repository | `DATA_DIR` if set (the debugger loads `.env`; in a terminal, `uv run --env-file .env`), or `data/` |
-| `RUNS_ROOT` | the root of all runs, to read the outputs of the runs listed in `inputs` ([ED-0021](decisions/ED-0021-runs-and-their-inputs.md)) | `/work/<project account>/<username>/tsmerge/runs/` | `outputs/runs/` | `outputs/runs/` |
+| `DATA_DIR` | the datasets folder ([ED-0020](decisions/ED-0020-dataset-location.md)) | `/work/<project account>/<username>/tsmerge/data/` | `DATA_DIR` if set in the environment, else in `.env`, or `data/` in the repository; made absolute | `DATA_DIR` if set (the debugger loads `.env`; in a terminal, `uv run --env-file .env`), or `data/` |
+| `RUNS_ROOT` | the root of all runs, to read the outputs of the runs listed in `inputs` ([ED-0021](decisions/ED-0021-runs-and-their-inputs.md)) | `/work/<project account>/<username>/tsmerge/runs/` | `RUNS_ROOT` if set, or `outputs/runs/`; made absolute | `outputs/runs/` |
 | `TMPDIR` | a temporary folder, deleted at the end of the job | `/work/…/tsmerge/tmp/<job id>/` | the system's | the system's |
 | `SLURM_CPUS_PER_TASK` | the CPU (central processing unit) cores the job has, e.g. for data-loader workers | 6 by default | — | — |
 

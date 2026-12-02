@@ -33,13 +33,13 @@
   - `output.log`,
   - and the same environment variables as a cluster job (`RUN_DIR`, `DATA_DIR`, `RUNS_ROOT`).
 
-  It records `completed`, `failed`, or `canceled` (Ctrl-C).
+  It records `completed`, `failed`, or `canceled` (Ctrl-C or TERM: the runner waits for the command in the background and stops it, as `job.sbatch` does on the cluster).
 - **Execution: option 3,** a frozen copy deleted at the end: local and pulled run folders look the same.
 - **The environment is checked first** (`uv sync --locked`), as cluster jobs check theirs ([ED-0008](ED-0008-environment-integrity.md)).
 - **A script started directly** (quick tries, the debugger) is not a recorded run: its outputs go to `outputs/scratch/`, overwritten each time ([ED-0030](ED-0030-experiment-code.md)).
 - **The log has one name everywhere:** `output.log`, for local and cluster runs.
 
-**Verified** (2026-11-02): a completed, a failed (exit code 3) and a Ctrl-C run recorded `completed`, `failed` and `canceled`, with the code copy removed; covered by `tests/test_run_local.py`.
+**Verified** by `tests/test_run_local.py`: a completed, a failed (exit code 3), a Ctrl-C and a TERM run record `completed`, `failed` and `canceled` (exit codes 130 and 143), with the whole log and the code copy removed.
 
 The same day, a cluster run wrote `output.log` and `launcher: cluster`, so pulled and local runs have the same files.
 

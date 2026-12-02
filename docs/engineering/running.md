@@ -51,7 +51,8 @@ scripts/run_local.sh hello python -m tsmerge.hello
 
 *Source: [assets/local-run.mmd](assets/local-run.mmd)*
 
-- **Ctrl-C** stops a recorded run and records it as `canceled`.
+- **Ctrl-C** (or `kill`, which sends TERM) stops a recorded run and records it as `canceled`, with exit code 130 (Ctrl-C) or 143 (TERM); `output.log` keeps everything the command wrote until it stopped.
+- **A run that fails while it is being set up** (before `run.json` is written, or on Ctrl-C then) leaves no folder behind.
 - `SWEEP=<id>` and `INPUTS="<experiment>/<run id> …"` work as for `submit.sh`.
 - The environment is checked against `uv.lock` before the run starts (`uv sync --locked`).
 - Experiments use the local GPU (graphics processing unit) when PyTorch sees one (`--device auto`, the default), the CPU (central processing unit) otherwise.

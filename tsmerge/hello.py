@@ -32,7 +32,12 @@ def parse() -> Config:
     defaults = Config()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     for name, value in asdict(defaults).items():
-        parser.add_argument(f"--{name}", type=type(value), default=value)
+        if isinstance(value, bool):
+            # --name / --no-name: type=bool would turn any text, "False" too, into True.
+            action = argparse.BooleanOptionalAction
+            parser.add_argument(f"--{name}", action=action, default=value)
+        else:
+            parser.add_argument(f"--{name}", type=type(value), default=value)
     return Config(**vars(parser.parse_args()))
 
 

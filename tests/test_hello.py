@@ -31,7 +31,14 @@ class WithFlag:
 def test_bool_settings_are_flags(monkeypatch, argv, expected):
     monkeypatch.setattr(hello, "Config", WithFlag)
     monkeypatch.setattr(sys, "argv", ["hello", *argv])
-    assert hello.parse().verbose is expected
+    # parse() is typed as returning Config; here it builds the stand-in WithFlag.
+    assert vars(hello.parse())["verbose"] is expected
+
+
+def test_zero_steps_is_refused(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["hello", "--steps", "0"])
+    with pytest.raises(SystemExit):
+        hello.parse()
 
 
 def test_bool_settings_take_no_value(monkeypatch):

@@ -11,6 +11,7 @@ import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "runs_summary.py"
 _spec = importlib.util.spec_from_file_location("runs_summary", SCRIPT)
+assert _spec is not None and _spec.loader is not None
 runs_summary = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(runs_summary)
 

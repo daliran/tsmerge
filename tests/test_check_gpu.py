@@ -10,6 +10,7 @@ REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "scripts" / "cluster" / "check_gpu.py"
 DEFAULTS = REPO / "scripts" / "cluster" / "defaults.sh"
 _spec = importlib.util.spec_from_file_location("check_gpu", SCRIPT)
+assert _spec is not None and _spec.loader is not None
 check_gpu = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_gpu)
 

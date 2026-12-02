@@ -30,7 +30,7 @@ class Config:
 
 def parse() -> Config:
     defaults = Config()
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").strip().split("\n")[0])
     for name, value in asdict(defaults).items():
         if isinstance(value, bool):
             # --name / --no-name: type=bool would turn any text, "False" too, into True.
@@ -38,7 +38,11 @@ def parse() -> Config:
             parser.add_argument(f"--{name}", action=action, default=value)
         else:
             parser.add_argument(f"--{name}", type=type(value), default=value)
-    return Config(**vars(parser.parse_args()))
+    config = Config(**vars(parser.parse_args()))
+    if config.steps < 1:
+        # A run with no training step has nothing to record.
+        parser.error("--steps must be at least 1")
+    return config
 
 
 def environment() -> None:
@@ -85,11 +89,13 @@ def main() -> None:
             run.log_history(step, "train", "mse", loss.item())
             print(f"step {step}: train mse {loss.item():.4f}")
 
+    # The final model scored the same way on both splits.
     with torch.no_grad():
+        train_mse = loss_fn(model(x_train), y_train).item()
         val_mse = loss_fn(model(x_val), y_val).item()
     path = run.write_metrics(
         [
-            {"split": "train", "metric": "mse", "value": loss.item()},
+            {"split": "train", "metric": "mse", "value": train_mse},
             {"split": "val", "metric": "mse", "value": val_mse},
         ]
     )

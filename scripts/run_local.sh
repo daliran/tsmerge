@@ -14,23 +14,13 @@ source "$(dirname "$0")/cluster/common.sh"
 [[ $# -ge 2 ]] || die "usage: $0 <experiment> <command> [args...]"
 experiment=$1
 shift
-[[ $experiment =~ ^[a-z0-9][a-z0-9_-]*$ ]] \
-  || die "experiment name: lowercase letters, digits, '-' and '_' only"
-sweep=${SWEEP:-}
-[[ -z $sweep || $sweep =~ ^[a-z0-9][a-z0-9_-]*$ ]] \
-  || die "SWEEP: lowercase letters, digits, '-' and '_' only"
-read -r -a inputs <<<"${INPUTS:-}"
-for input in "${inputs[@]}"; do
-  [[ $input =~ ^[a-z0-9][a-z0-9_-]*/[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$ ]] \
-    || die "INPUTS: each entry is <experiment>/<run id>, got '$input'"
-done
+check_run_names "$experiment"
 
 # DATA_DIR and RUNS_ROOT: from the environment for one run, else DATA_DIR from .env
 # (ED-0020), else the repository's defaults; made absolute, since the command runs from
-# the frozen copy. .env is read in a separate shell, so nothing else from it leaks in.
-if [[ -z ${DATA_DIR:-} && -f $REPO_ROOT/.env ]]; then
-  # shellcheck disable=SC2016  # expanded by the inner shell, after sourcing .env
-  DATA_DIR=$(cd "$REPO_ROOT" && bash -c 'set -a && source .env && echo "${DATA_DIR:-}"')
+# the frozen copy. Only DATA_DIR is read from .env: nothing else from it leaks in.
+if [[ -z ${DATA_DIR:-} ]]; then
+  DATA_DIR=$(env_value DATA_DIR)
 fi
 DATA_DIR=$(realpath -ms "${DATA_DIR:-$REPO_ROOT/data}")
 RUNS_ROOT=$(realpath -ms "${RUNS_ROOT:-$REPO_ROOT/outputs/runs}")
@@ -38,7 +28,7 @@ export DATA_DIR RUNS_ROOT
 cd "$REPO_ROOT" || exit
 
 commit=$(git rev-parse HEAD 2>/dev/null) || die "the repository has no commit yet"
-run_id="$(date +%Y%m%d-%H%M%S)-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')"
+run_id=$(new_run_id)
 run_dir="$RUNS_ROOT/$experiment/$run_id"
 
 # The environment must match uv.lock: fail now rather than run on outdated packages.
@@ -56,8 +46,8 @@ trap 'exit 143' TERM
 mkdir "$run_dir/provenance"
 
 # 2. Provenance first, then the frozen code, both from the same working tree (ED-0007).
-working_tree_patch >"$run_dir/provenance/patch.diff" || die "could not record uncommitted changes"
-git status --porcelain=v1 -uall >"$run_dir/provenance/git-status.txt"
+capture_provenance "$run_dir/provenance/patch.diff" "$run_dir/provenance/git-status.txt" \
+  || die "could not record uncommitted changes"
 dirty=false
 [[ -s $run_dir/provenance/git-status.txt ]] && dirty=true
 git ls-files -z --cached --others --exclude-standard \
@@ -68,29 +58,8 @@ if $dirty; then
   echo "note: uncommitted changes are recorded in provenance/patch.diff"
 fi
 
-# 3. run.json, with the same fields as a cluster run, minus Slurm's (runs.md).
-RUN_ID=$run_id EXPERIMENT=$experiment SWEEP_ID=$sweep INPUT_RUNS=${INPUTS:-} COMMIT=$commit \
-  DIRTY=$dirty LOCK_HASH=$(sha256sum uv.lock | cut -d' ' -f1) UV_VERSION=$(uv --version | cut -d' ' -f2) \
-  "$python" - "$@" >"$run_dir/run.json" <<'PY'
-import datetime, json, os, sys
-
-env = os.environ
-print(json.dumps({
-    "run_id": env["RUN_ID"],
-    "experiment": env["EXPERIMENT"],
-    "launcher": "local",
-    "sweep": env["SWEEP_ID"] or None,
-    "inputs": env["INPUT_RUNS"].split(),
-    "command": sys.argv[1:],
-    "git_commit": env["COMMIT"],
-    "git_dirty": env["DIRTY"] == "true",
-    "uv_lock_sha256": env["LOCK_HASH"],
-    "uv_version": env["UV_VERSION"],
-    "slurm": None,
-    "submitted_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-    "status": "submitted",
-}, indent=2))
-PY
+# 3. run.json: the same launch fields as a cluster run, with no Slurm options (runs.md).
+launch_record local "$run_id" "$experiment" "$commit" "$dirty" "$@" >"$run_dir/run.json"
 
 # 4. Run, recording the end whatever happens: an exit handler writes the end record, and
 # a signal handler (Ctrl-C, TERM) notes the cancel and stops the command, as job.sbatch

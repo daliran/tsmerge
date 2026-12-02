@@ -9,9 +9,12 @@ _session() {
   local root
   root=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel) || return 1
   [[ -f "$root/.env" ]] || { echo "error: missing .env: copy .env.example to .env" >&2; return 1; }
+  # env_value reads .env without touching this shell's options (scripts/env.sh).
+  # shellcheck source=env.sh
+  source "$root/scripts/env.sh" || return 1
   local SSH_KEYS CLUSTER_HOST
-  # shellcheck source=/dev/null
-  eval "$(grep -E '^(SSH_KEYS|CLUSTER_HOST)=' "$root/.env")"
+  SSH_KEYS=$(env_value SSH_KEYS) || return 1
+  CLUSTER_HOST=$(env_value CLUSTER_HOST) || return 1
 
   # 1. SSH keys: keychain asks only for keys the agent doesn't hold yet.
   command -v keychain >/dev/null \
@@ -47,6 +50,6 @@ _session() {
 
 _session
 _session_status=$?
-unset -f _session
+unset -f _session env_value
 # Only exit when run as a script; when sourced, return to the caller's shell.
 (return 0 2>/dev/null) && return $_session_status || exit $_session_status

@@ -1,8 +1,12 @@
 # shellcheck shell=bash
-# Shared helpers for the cluster scripts. Sourced, never run directly.
+# Shared helpers for the cluster scripts and run_local.sh. Sourced, never run directly.
 set -euo pipefail
 
 REPO_ROOT=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
+
+# env_value NAME: one value from .env.
+# shellcheck source=../env.sh
+source "$REPO_ROOT/scripts/env.sh"
 
 # Every ssh and rsync call fails instead of prompting: the shared connection
 # must already be open (scripts/start-session.sh).
@@ -64,9 +68,55 @@ working_tree_patch() {
   return "$status"
 }
 
-# The run ids submit.sh and run_local.sh create: <date>-<time>-<4 hex digits>.
+# Experiment and sweep names, and the run ids submit.sh and run_local.sh create:
+# <date>-<time>-<4 hex digits>.
 EXPERIMENT_RE='^[a-z0-9][a-z0-9_-]*$'
 RUN_ID_RE='^[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$'
+
+# --- What both launchers (run_local.sh, submit.sh) share ----------------------------------
+
+# Check the names a launch is given: the experiment, and SWEEP and INPUTS from the
+# environment. Any bad name stops the launch before anything is created.
+check_run_names() {
+  local input inputs
+  [[ $1 =~ $EXPERIMENT_RE ]] \
+    || die "experiment name: lowercase letters, digits, '-' and '_' only"
+  [[ -z ${SWEEP:-} || $SWEEP =~ $EXPERIMENT_RE ]] \
+    || die "SWEEP: lowercase letters, digits, '-' and '_' only"
+  read -r -a inputs <<<"${INPUTS:-}"
+  for input in "${inputs[@]}"; do
+    [[ $input == */* && ${input%%/*} =~ $EXPERIMENT_RE && ${input#*/} =~ $RUN_ID_RE ]] \
+      || die "INPUTS: each entry is <experiment>/<run id>, got '$input'"
+  done
+}
+
+# A new run id, made on your machine: <date>-<time>-<4 random hex digits>.
+new_run_id() {
+  echo "$(date +%Y%m%d-%H%M%S)-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')"
+}
+
+# The uncommitted changes at launch, both from the same working tree (ED-0007): the
+# patch (working_tree_patch) and git's status, every untracked file listed on its own.
+# usage: capture_provenance <patch file> <status file>
+capture_provenance() {
+  working_tree_patch >"$1" || return
+  git -C "$REPO_ROOT" status --porcelain=v1 -uall >"$2"
+}
+
+# Print a new run's run.json as both launchers write it at launch (run_info.py init):
+# identity, code and environment, status "submitted". submit.sh passes the Slurm options
+# in S_* variables. Always uv's Python without the project's environment: init needs only
+# the standard library, and submit.sh doesn't need a local .venv.
+# usage: launch_record <launcher> <run id> <experiment> <commit> <dirty> <command> [args...]
+launch_record() {
+  local launcher=$1 run_id=$2 experiment=$3 commit=$4 dirty=$5
+  shift 5
+  RUN_ID=$run_id EXPERIMENT=$experiment SWEEP_ID=${SWEEP:-} INPUT_RUNS=${INPUTS:-} \
+    COMMIT=$commit DIRTY=$dirty \
+    LOCK_HASH=$(sha256sum "$REPO_ROOT/uv.lock" | cut -d' ' -f1) \
+    UV_VERSION=$(uv --version | cut -d' ' -f2) \
+    uv run --no-project python "$REPO_ROOT/scripts/cluster/run_info.py" init "$launcher" "$@"
+}
 
 # What pull.sh copies: empty (every run), <experiment>, or <experiment>/<run id>.
 # Trailing slashes are dropped; anything else (e.g. `..`) is refused.

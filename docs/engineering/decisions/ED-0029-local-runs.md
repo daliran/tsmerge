@@ -46,7 +46,10 @@ The same day, a cluster run wrote `output.log` and `launcher: cluster`, so pulle
 ## Consequences
 
 - Breakpoints don't stop inside a recorded run (it runs from the copy): debug from the working tree instead ([ED-0031](ED-0031-vs-code.md)).
-- `run_local.sh` reuses the cluster scripts' helpers (`common.sh`) and `run_info.py`, so both launchers record the same fields.
+- `run_local.sh` and `submit.sh` share their launch steps, so both launchers record the same fields:
+  - the helpers in `common.sh` check the names (experiment, `SWEEP`, `INPUTS`), make the run id, capture the provenance and write the launch fields of `run.json`;
+  - `run_info.py` writes those fields (`init`, with uv's Python, for both) and the start and end records;
+  - `tests/test_run_info.py` and `tests/test_common_sh.py` check that a local and a cluster `run.json` have the same fields.
 - Documented in [running.md](../running.md#running-locally) and [runs.md](../runs.md).
 
 ## Revisit if

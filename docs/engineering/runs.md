@@ -67,7 +67,7 @@ Every recorded run gets these environment variables. The experiment code reads t
 
 ## `run.json`: how the run was launched and how it went
 
-Written by `submit.sh` or `run_local.sh`, completed when the run starts and ends ([ED-0009](decisions/ED-0009-run-records.md)):
+Written by `submit.sh` or `run_local.sh`, both with the same launch fields (`scripts/cluster/run_info.py init`), and completed when the run starts and ends ([ED-0009](decisions/ED-0009-run-records.md)):
 
 | Group | Fields |
 |---|---|
@@ -149,6 +149,7 @@ Values logged during training, one JSON line per value, appended as the run goes
 ## Provenance: the exact code of a run
 
 - `git_commit` names the commit; `provenance/patch.diff` holds every uncommitted difference at launch, **new files included**, binary-safe.
+- `provenance/git-status.txt` is git's status at launch (`git status --porcelain=v1 -uall`: each changed or untracked file on its own line); `git_dirty` is `true` when it isn't empty.
 - A run launched from a clean tree is exactly its commit; `submit.sh` warns when it isn't, `run_local.sh` notes it.
 
 Why: [ED-0007](decisions/ED-0007-run-provenance.md).

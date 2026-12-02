@@ -27,7 +27,7 @@ A result is only useful if you can later say what produced it and compare it wit
 
 Option A: two records per run, each with fixed contents. Their fields are listed in [runs.md](../runs.md).
 
-- **[`run.json`](../runs.md#runjson-how-the-run-was-launched-and-how-it-went)**, written by `submit.sh` and completed by the job, records five groups:
+- **[`run.json`](../runs.md#runjson-how-the-run-was-launched-and-how-it-went)**, written by the launcher (`submit.sh`, or `run_local.sh` for local runs, [ED-0029](ED-0029-local-runs.md)) and completed by the job, records five groups:
   - the run's identity, its **sweep id** included (`SWEEP=<id> scripts/cluster/submit.sh …`);
   - the code and environment;
   - **the Slurm options actually used**;

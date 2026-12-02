@@ -1,5 +1,6 @@
 """Tests for scripts/run_local.sh: recorded local runs, as subprocesses (ED-0029)."""
 
+import hashlib
 import json
 import os
 import signal
@@ -64,6 +65,65 @@ def test_completed_run_is_recorded(tmp_path):
     assert (run_dir / "output.log").read_text().strip() == str(run_dir)
     assert (run_dir / "provenance" / "patch.diff").exists()
     assert not (run_dir / "code").exists(), "the frozen code is removed at the end"
+
+
+# The fields of a local run.json, in order: those written at launch (the same as a
+# cluster run's, run_info.py init), then those added at start and end (runs.md).
+LAUNCH_FIELDS = [
+    "run_id",
+    "experiment",
+    "launcher",
+    "sweep",
+    "inputs",
+    "command",
+    "git_commit",
+    "git_dirty",
+    "uv_lock_sha256",
+    "uv_version",
+    "slurm",
+    "submitted_at",
+    "status",
+]
+RUNTIME_FIELDS = [
+    "started_at",
+    "host",
+    "slurm_job_id",
+    "gpus",
+    "driver",
+    "python",
+    "torch",
+    "torch_cuda",
+    "cudnn",
+    "gpu_capability",
+    "exit_code",
+    "ended_at",
+]
+
+
+def test_run_json_has_every_field_with_its_launch_values(tmp_path):
+    code, record, run_dir = run_local(tmp_path, "true")
+    assert code == 0
+    assert list(record) == LAUNCH_FIELDS + RUNTIME_FIELDS
+    assert record["run_id"] == run_dir.name
+    assert record["experiment"] == "test"
+    assert record["slurm"] is None
+    assert record["slurm_job_id"] is None
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert record["git_commit"] == commit
+    lock = (REPO / "uv.lock").read_bytes()
+    assert record["uv_lock_sha256"] == hashlib.sha256(lock).hexdigest()
+    uv = subprocess.run(
+        ["uv", "--version"], capture_output=True, text=True, check=True
+    ).stdout
+    assert record["uv_version"] == uv.split()[1]
+    for field in ["submitted_at", "started_at", "ended_at"]:
+        assert record[field].endswith("+00:00"), field
 
 
 def test_failed_run_keeps_the_exit_code(tmp_path):

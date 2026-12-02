@@ -1,9 +1,18 @@
-"""Add a run's runtime facts to its run.json. Called by job.sbatch at start and end.
+"""Write a run's run.json: its launch record, then its runtime facts.
 
-usage: python run_info.py start <run.json>
+usage: python run_info.py init <local|cluster> <command> [args...]   (prints run.json)
+       python run_info.py start <run.json>
        python run_info.py end <run.json> <exit code> [timeout|canceled|stopped]
 
-The end phase needs only the standard library and runs on older Pythons too (no
+- init: the fields known at launch, the same for both launchers (common.sh's
+  launch_record, called by run_local.sh and submit.sh). It reads them from the
+  environment: RUN_ID, EXPERIMENT, SWEEP_ID, INPUT_RUNS (space-separated), COMMIT,
+  DIRTY (true or false), LOCK_HASH, UV_VERSION, and for a cluster run the Slurm options
+  in S_PROFILE, S_ACCOUNT, S_PARTITION, S_CONSTRAINT, S_NODES, S_NTASKS, S_GPUS, S_CPUS,
+  S_TIME, S_SIGNAL, S_REQUEUE (true or false), S_EXTRA.
+- start, end: called by job.sbatch (and run_local.sh) when the run starts and ends.
+
+init and end need only the standard library, and end runs on older Pythons too (no
 `X | Y` at runtime, no datetime.UTC): when the job's environment is missing, job.sbatch
 records the end with the system's python3.
 """
@@ -17,6 +26,7 @@ import platform
 import socket
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 
@@ -38,6 +48,43 @@ def driver_version() -> str | None:
         return None
     lines = out.split()
     return lines[0] if lines else None
+
+
+def slurm_options(env: Mapping[str, str]) -> dict:
+    """The Slurm options a cluster job actually gets, overrides included (submit.sh)."""
+    return {
+        "profile": env["S_PROFILE"],
+        "account": env["S_ACCOUNT"],
+        "partition": env["S_PARTITION"],
+        "constraint": env["S_CONSTRAINT"] or None,
+        "nodes": env["S_NODES"],
+        "ntasks": env["S_NTASKS"],
+        "gpus": env["S_GPUS"],
+        "cpus_per_task": env["S_CPUS"],
+        "time": env["S_TIME"],
+        "signal": env["S_SIGNAL"],
+        "requeue": env["S_REQUEUE"] == "true",
+        "extra_options": env["S_EXTRA"] or None,
+    }
+
+
+def launch_facts(launcher: str, command: list[str], env: Mapping[str, str]) -> dict:
+    """The run.json written at launch; "slurm" is null for a local run."""
+    return {
+        "run_id": env["RUN_ID"],
+        "experiment": env["EXPERIMENT"],
+        "launcher": launcher,
+        "sweep": env["SWEEP_ID"] or None,
+        "inputs": env["INPUT_RUNS"].split(),
+        "command": command,
+        "git_commit": env["COMMIT"],
+        "git_dirty": env["DIRTY"] == "true",
+        "uv_lock_sha256": env["LOCK_HASH"],
+        "uv_version": env["UV_VERSION"],
+        "slurm": slurm_options(env) if launcher == "cluster" else None,
+        "submitted_at": now(),
+        "status": "submitted",
+    }
 
 
 def start_facts() -> dict:
@@ -71,9 +118,16 @@ def end_facts(exit_code: int, stop_reason: str | None) -> dict:
 
 
 def main() -> None:
-    phase, path = sys.argv[1], Path(sys.argv[2])
+    phase = sys.argv[1] if len(sys.argv) > 1 else ""
+    if phase == "init":
+        launcher = sys.argv[2] if len(sys.argv) > 2 else ""
+        if launcher not in {"local", "cluster"}:
+            sys.exit(f"run_info: unknown launcher {launcher!r}: use local or cluster")
+        print(json.dumps(launch_facts(launcher, sys.argv[3:], os.environ), indent=2))
+        return
     if phase not in {"start", "end"}:
-        sys.exit(f"run_info: unknown phase {phase!r}: use start or end")
+        sys.exit(f"run_info: unknown phase {phase!r}: use init, start or end")
+    path = Path(sys.argv[2])
     info = json.loads(path.read_text())
     if phase == "start":
         info.update(start_facts())

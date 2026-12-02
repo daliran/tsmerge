@@ -6,6 +6,8 @@
 #   --scale: resolution factor (default 2.2: subscripts and small table cells stay legible;
 #   raise it, e.g. 3, for pages that are still hard to read)
 # The renderer runs in a temporary uv environment: nothing is added to the project.
+# Its packages are pinned to versions known to work, so a new release can't change it;
+# pillow is the version uv.lock has.
 set -euo pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
@@ -24,7 +26,7 @@ out=${2:-outputs/pages/$key}
 [[ -f $pdf ]] || { echo "error: $pdf not found (the git-ignored papers/ folder beside the notes holds the PDFs, RD-0001)" >&2; exit 1; }
 mkdir -p "$out"
 
-uv run --quiet --no-project --with pypdfium2 --with pillow python - "$pdf" "$out" "$scale" <<'PY'
+uv run --quiet --no-project --with pypdfium2==5.15.2 --with pillow==13.0.0 python - "$pdf" "$out" "$scale" <<'PY'
 import sys
 
 import pypdfium2 as pdfium

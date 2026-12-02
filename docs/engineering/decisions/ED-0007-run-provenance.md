@@ -36,6 +36,7 @@ Option B, with a warning:
 
 - `submit.sh` captures, **before sending anything**, the status and a binary-safe patch of every difference from the commit, **new files included** (git's diff against a temporary copy of the index; your staging area is never touched);
 - both go to `<run>/provenance/` (`patch.diff`, `git-status.txt`), outside `code/`, so `pull.sh` brings them back;
+- local runs record the same two files, with the same helper ([ED-0029](ED-0029-local-runs.md));
 - a dirty submission prints a warning, but isn't blocked;
 - rebuilding a run's code: [runs.md](../runs.md#rebuilding-a-runs-code).
 

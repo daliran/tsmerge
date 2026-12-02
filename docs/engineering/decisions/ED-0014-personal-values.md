@@ -32,6 +32,7 @@ Option A:
 
 - A new clone copies `.env.example` to `.env` and fills it in ([setup.md](../setup.md#7-the-cluster-once-per-account)).
 - `.gitignore` excludes `.env` and keeps `.env.example` (`!.env.example`).
+- How the scripts read `.env`: [scripts/README.md](../../../scripts/README.md#personal-values-env).
 
 ## Revisit if
 

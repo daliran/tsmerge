@@ -197,6 +197,7 @@ Every file in the repository, with what it's for, unless it is Markdown (`.md`, 
 | `scripts/render_pages.sh` | renders a paper's pages to images, for its distillation note |
 | `scripts/runs_summary.py` | status, duration, time-limit use and cost of the runs in `outputs/runs/` |
 | `scripts/start-session.sh` | unlocks SSH keys and the cluster connection once per session |
+| `scripts/env.sh` | reads one value from `.env` (`env_value`) |
 | `scripts/cluster/setup_remote.sh` | builds the cluster environment |
 | `scripts/cluster/submit.sh` | submits one run |
 | `scripts/cluster/job.sbatch` | the job every run executes |
@@ -204,8 +205,8 @@ Every file in the repository, with what it's for, unless it is Markdown (`.md`, 
 | `scripts/cluster/logs.sh` | the end of a job's output |
 | `scripts/cluster/pull.sh` | copies runs back |
 | `scripts/cluster/defaults.sh` | every Slurm setting |
-| `scripts/cluster/common.sh` | helpers shared by the scripts |
-| `scripts/cluster/run_info.py` | records where and how a run ran and ended |
+| `scripts/cluster/common.sh` | helpers shared by the scripts, both launchers included |
+| `scripts/cluster/run_info.py` | writes `run.json`: how a run was launched, where and how it ran and ended |
 | `scripts/cluster/check_gpu.py` | stops a job on an unsupported GPU |
 
 ### `tests/`
@@ -215,12 +216,13 @@ Every file in the repository, with what it's for, unless it is Markdown (`.md`, 
 | `tests/test_run_helper.py` | the records `tsmerge/run.py` writes |
 | `tests/test_hello.py` | the template experiment's options, and a one-step run |
 | `tests/test_run_local.py` | recorded local runs: completed, failed, canceled, frozen code, provenance |
-| `tests/test_run_info.py` | the end status `run_info.py` records |
-| `tests/test_common_sh.py` | the cluster helpers that need no cluster: pull targets, the patch of changes, the GPU list |
+| `tests/test_run_info.py` | the launch fields and the end status `run_info.py` records |
+| `tests/test_common_sh.py` | the cluster helpers that need no cluster: the launchers' shared steps, pull targets, the patch of changes, the GPU list |
+| `tests/test_env_sh.py` | reading one value from `.env` |
 | `tests/test_runs_summary.py` | Slurm time limits and costs in the runs summary |
 | `tests/test_check_gpu.py` | which GPUs the PyTorch build supports |
 | `tests/test_git_hooks.py` | which commit messages the commit-msg hook accepts |
-| `tests/test_script_arguments.py` | the render scripts refuse wrong arguments |
+| `tests/test_script_arguments.py` | the render scripts refuse wrong arguments; the renderer's pinned pillow |
 | `tests/test_agent_guard.py` | what the agent guard blocks and allows |
 | `tests/test_inventory.py` | every file is listed on this page, and every listed file exists |
 

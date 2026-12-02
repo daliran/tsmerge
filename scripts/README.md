@@ -10,9 +10,19 @@ Operational scripts, run from the repository root on your machine (a WSL (Window
 | [check.sh](check.sh) | Runs every check a commit must pass (also run by the pre-commit hook) |
 | [runs_summary.py](runs_summary.py) | Lists the runs in `outputs/runs/`, local and pulled: status, duration, share of the time limit, estimated cost (`uv run --locked python scripts/runs_summary.py`) |
 | [render_diagrams.sh](render_diagrams.sh) | Renders every Mermaid diagram in the docs' `assets/` folders to PNG with Docker; `--check` only checks they are up to date ([diagrams README](../docs/engineering/assets/README.md)) |
+| [env.sh](env.sh) | `env_value NAME`: one value from `.env`, for the other scripts; sourced, never run ([below](#personal-values-env)) |
 | [cluster/](cluster/README.md) | Runs experiments on the Unimore AImageLab-HPC (high-performance computing) cluster |
 
-Personal values (SSH (Secure Shell) keys, cluster account, paths) come from the git-ignored `.env` at the repository root. Its template is `.env.example`.
+Personal values (SSH (Secure Shell) keys, cluster account, paths) come from the git-ignored `.env` at the repository root. Its template is `.env.example`; how the scripts read it: [below](#personal-values-env).
+
+## Personal values: `.env`
+
+`.env` is a shell file of `NAME=value` lines ([ED-0014](../docs/engineering/decisions/ED-0014-personal-values.md)), read in two ways:
+
+- **One value:** `env_value NAME`, from [env.sh](env.sh), prints the value `.env` sets, or nothing.
+  - It reads `.env` in a subshell, without changing the caller's shell options and without exiting, so `start-session.sh` can use it in your interactive shell.
+  - Used by `start-session.sh` (`SSH_KEYS`, `CLUSTER_HOST`) and `run_local.sh` (`DATA_DIR`).
+- **Every value:** the cluster scripts load the whole file into their own shell (`load_env` in `cluster/common.sh`), then `cluster/defaults.sh`, and check the cluster values are filled in.
 
 ## start-session.sh
 
@@ -60,7 +70,7 @@ Optional, for one run: `SWEEP=<id>`, `INPUTS="<exp>/<run id> ..."` for runs it r
 
 **Why:** a paper note is written and verified from the pages themselves, because text extracted from a PDF garbles equations, tables and subscripts.
 
-**What it does:** renders every page of `docs/research/literature/papers/<bibkey>.pdf` to a PNG image, `p01.png`, `p02.png`, …, in `outputs/pages/<bibkey>/` (or the folder you give). The renderer runs in a temporary uv environment, so nothing is added to the project.
+**What it does:** renders every page of `docs/research/literature/papers/<bibkey>.pdf` to a PNG image, `p01.png`, `p02.png`, …, in `outputs/pages/<bibkey>/` (or the folder you give). The renderer runs in a temporary uv environment, so nothing is added to the project. Its two packages are pinned to exact versions known to work (in the script): pypdfium2 at the release current when it was pinned, pillow at the version in `uv.lock`, which a test keeps equal.
 
 **When:** before writing or checking a paper's note.
 

@@ -17,16 +17,7 @@ source "$(dirname "$0")/common.sh"
 [[ $# -ge 2 ]] || die "usage: $0 <experiment> <command> [args...]"
 experiment=$1
 shift
-[[ $experiment =~ ^[a-z0-9][a-z0-9_-]*$ ]] \
-  || die "experiment name: lowercase letters, digits, '-' and '_' only"
-sweep=${SWEEP:-}
-[[ -z $sweep || $sweep =~ ^[a-z0-9][a-z0-9_-]*$ ]] \
-  || die "SWEEP: lowercase letters, digits, '-' and '_' only"
-read -r -a inputs <<<"${INPUTS:-}"
-for input in "${inputs[@]}"; do
-  [[ $input =~ ^[a-z0-9][a-z0-9_-]*/[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$ ]] \
-    || die "INPUTS: each entry is <experiment>/<run id>, got '$input'"
-done
+check_run_names "$experiment"
 
 # Extra sbatch options are split into words here, on your machine, and each is passed
 # quoted, so the cluster's shell never interprets characters like `$` or `;` in them.
@@ -60,7 +51,7 @@ esac
 cd "$REPO_ROOT" || exit
 
 commit=$(git rev-parse HEAD 2>/dev/null) || die "the repository has no commit yet"
-run_id="$(date +%Y%m%d-%H%M%S)-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')"
+run_id=$(new_run_id)
 run_dir="$CLUSTER_WORK_DIR/runs/$experiment/$run_id"
 
 # --- If the submission fails --------------------------------------------------------------
@@ -90,8 +81,7 @@ trap on_exit EXIT
 # The uncommitted changes are captured before anything is sent, so the dirty flag and the
 # patch describe the same moment.
 step="recording uncommitted changes"
-git status --porcelain >"$status_file"
-working_tree_patch >"$patch_file"
+capture_provenance "$patch_file" "$status_file"
 dirty=false
 [[ ! -s $status_file ]] || dirty=true
 
@@ -129,44 +119,11 @@ remote "mkdir -p $(q "$CLUSTER_HOME_DIR/code") && rsync -a --delete $(q "$run_di
 # "slurm" records the options this job actually gets, overrides included: sacct's records
 # expire, and the time limit explains why a run stopped.
 step="writing run.json"
-RUN_ID=$run_id EXPERIMENT=$experiment SWEEP_ID=$sweep INPUT_RUNS=${INPUTS:-} COMMIT=$commit DIRTY=$dirty \
-  LOCK_HASH=$(sha256sum uv.lock | cut -d' ' -f1) UV_VERSION=$(uv --version | cut -d' ' -f2) \
-  S_PROFILE=$CLUSTER_PROFILE S_ACCOUNT=$CLUSTER_ACCOUNT S_PARTITION=$partition S_CONSTRAINT=$constraint \
+S_PROFILE=$CLUSTER_PROFILE S_ACCOUNT=$CLUSTER_ACCOUNT S_PARTITION=$partition S_CONSTRAINT=$constraint \
   S_NODES=$CLUSTER_NODES S_NTASKS=$CLUSTER_NTASKS S_GPUS=$gpus S_CPUS=$CLUSTER_CPUS S_TIME=$CLUSTER_TIME \
   S_SIGNAL=$CLUSTER_SIGNAL S_REQUEUE=$CLUSTER_REQUEUE S_EXTRA=${SBATCH_OPTS:-} \
-  uv run --no-project python - "$@" <<'PY' | remote "cat > $(q "$run_dir/run.json")"
-import datetime, json, os, sys
-
-env = os.environ
-print(json.dumps({
-    "run_id": env["RUN_ID"],
-    "experiment": env["EXPERIMENT"],
-    "launcher": "cluster",
-    "sweep": env["SWEEP_ID"] or None,
-    "inputs": env["INPUT_RUNS"].split(),
-    "command": sys.argv[1:],
-    "git_commit": env["COMMIT"],
-    "git_dirty": env["DIRTY"] == "true",
-    "uv_lock_sha256": env["LOCK_HASH"],
-    "uv_version": env["UV_VERSION"],
-    "slurm": {
-        "profile": env["S_PROFILE"],
-        "account": env["S_ACCOUNT"],
-        "partition": env["S_PARTITION"],
-        "constraint": env["S_CONSTRAINT"] or None,
-        "nodes": env["S_NODES"],
-        "ntasks": env["S_NTASKS"],
-        "gpus": env["S_GPUS"],
-        "cpus_per_task": env["S_CPUS"],
-        "time": env["S_TIME"],
-        "signal": env["S_SIGNAL"],
-        "requeue": env["S_REQUEUE"] == "true",
-        "extra_options": env["S_EXTRA"] or None,
-    },
-    "submitted_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-    "status": "submitted",
-}, indent=2))
-PY
+  launch_record cluster "$run_id" "$experiment" "$commit" "$dirty" "$@" \
+  | remote "cat > $(q "$run_dir/run.json")"
 
 # 5. Submit, with every Slurm option from defaults.sh and .env.
 # Values reach the job as arguments: an explicit --export gets jobs canceled.

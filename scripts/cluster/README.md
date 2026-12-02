@@ -18,7 +18,7 @@ Scripts that run experiments on the Unimore AImageLab-HPC (high-performance comp
 | `setup_remote.sh` | Creates the cluster folders and builds the Python environment from `uv.lock`. Run once, and again whenever `uv.lock` or your uv version changes |
 | `submit.sh <experiment> <command> [args…]` | Submits one run: freezes the code, records the run, submits the job |
 | `status.sh [<job id>]` | Shows your queued jobs, or the state of one job |
-| `pull.sh [--checkpoints] [<experiment>[/<run id>]]` | Copies runs back into `outputs/runs/` |
+| `pull.sh [--checkpoints] [<experiment>[/<run id>]]` | Copies runs back into `outputs/runs/`; any other target is refused |
 | `logs.sh <job id> [lines]` | Shows the end of a job's output, to follow it while it runs |
 
 Example:
@@ -60,7 +60,7 @@ scripts/cluster/pull.sh hello
 | `defaults.sh` | Project-wide settings: every Slurm option the scripts set (partition, GPU models, nodes, GPUs, time limit) | They are decisions (ED-0002, ED-0004), so they are committed, unlike the personal values in `.env`; one place instead of options scattered across scripts |
 | `common.sh` | Shared helpers: loads `.env` and `defaults.sh`, checks the connection, copies code, checks the GPU lists against the cluster | One place for what every script needs |
 | `setup_remote.sh` | Folders, the cluster's uv version, the environment (built as a Slurm step on `all_serial`, with a temporary cache on the login node's local disk; the lock hash is removed during the build) | The cluster runs the same Python, PyTorch and uv as your machine (ED-0001); no cache files pile up in the home, which seems to limit the number of files (ED-0005) |
-| `submit.sh` | Creates the run id and its folder (never reusing an existing one), freezes the code, records uncommitted changes in `provenance/` (warning when there are any), writes `run.json`, submits; on failure, removes the half-created folder | Every run is traceable to its exact code (ED-0007), and no run can overwrite another (ED-0010) |
+| `submit.sh` | Creates the run id and its folder (never reusing an existing one), freezes the code, records uncommitted changes in `provenance/` (warning when there are any), writes `run.json`, submits; on failure, removes the half-created folder; ignores Ctrl-C during the few seconds of `sbatch`, so an accepted job never loses its folder | Every run is traceable to its exact code (ED-0007), and no run can overwrite another (ED-0010) |
 | `job.sbatch` | The generic job: temporary folder, environment check, GPU check, runs the command, records the outcome | The same steps for every run; the experiment itself lives in the command |
 | `run_info.py` | Adds host, GPU model and capability, driver, Python/PyTorch/CUDA (Compute Unified Device Architecture)/cuDNN versions, start, end, exit code and status to `run.json` | Every run records where and how it ran, and how it ended; local runs use it too (`scripts/run_local.sh`) |
 | `check_gpu.py` | Stops the job if the node's GPU can't run the installed PyTorch | A clear failure in seconds instead of a cryptic CUDA error (ED-0004) |
@@ -69,7 +69,7 @@ scripts/cluster/pull.sh hello
 ## What each job does, in order
 
 1. Points `TMPDIR` to a per-job folder under `/work`, deleted at the end. Node-local `/tmp` is shared and can fill up.
-2. Sets up how the end gets recorded, whatever stops the job: an exit handler that always writes the end record, and a signal handler for Slurm's warning (time limit) or a cancel.
+2. Sets up how the end gets recorded, whatever stops the job: an exit handler that always writes the end record (with the system's `python3` if the environment is missing), and a signal handler for Slurm's warning (time limit) or a cancel.
 3. Checks that the cluster environment was built from the same `uv.lock` as the run's frozen code. If not, it stops and asks you to rerun `setup_remote.sh`.
 4. Records the start in `run.json`.
 5. Checks the GPU (`check_gpu.py`), for GPU jobs.

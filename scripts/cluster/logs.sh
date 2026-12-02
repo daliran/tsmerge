@@ -21,5 +21,12 @@ experiment=${record#*$'\t'}
 
 log="$CLUSTER_WORK_DIR/runs/$experiment/$run_id/output.log"
 echo "== $experiment/$run_id (job $job_id): last $lines lines of output.log"
-remote "tail -n $(q "$lines") $(q "$log") 2>/dev/null" \
-  || echo "(no output yet: the job may still be waiting in the queue; see scripts/cluster/status.sh $job_id)"
+# ssh exits with 255 when it can't reach the cluster; any other failure is tail's: the
+# log doesn't exist yet.
+status=0
+remote "tail -n $(q "$lines") $(q "$log") 2>/dev/null" || status=$?
+if [[ $status -eq 255 ]]; then
+  die "could not reach $CLUSTER_HOST (ssh failed): run scripts/start-session.sh, then retry"
+elif [[ $status -ne 0 ]]; then
+  echo "(no output yet: the job may still be waiting in the queue; see scripts/cluster/status.sh $job_id)"
+fi

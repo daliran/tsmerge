@@ -2,7 +2,13 @@
 
 usage: python run_info.py start <run.json>
        python run_info.py end <run.json> <exit code> [timeout|canceled|stopped]
+
+The end phase needs only the standard library and runs on older Pythons too (no
+`X | Y` at runtime, no datetime.UTC): when the job's environment is missing, job.sbatch
+records the end with the system's python3.
 """
+
+from __future__ import annotations
 
 import datetime
 import json
@@ -15,7 +21,9 @@ from pathlib import Path
 
 
 def now() -> str:
-    return datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
+    # timezone.utc, not datetime.UTC (Python 3.11+): see the module docstring.
+    utc = datetime.timezone.utc  # noqa: UP017
+    return datetime.datetime.now(utc).isoformat(timespec="seconds")
 
 
 def driver_version() -> str | None:
@@ -68,10 +76,10 @@ def main() -> None:
         sys.exit(f"run_info: unknown phase {phase!r}: use start or end")
     info = json.loads(path.read_text())
     if phase == "start":
-        info |= start_facts()
+        info.update(start_facts())
     else:
         stop_reason = sys.argv[4] if len(sys.argv) > 4 else None
-        info |= end_facts(int(sys.argv[3]), stop_reason)
+        info.update(end_facts(int(sys.argv[3]), stop_reason))
     # Write a temporary file, then rename it over run.json: a rename is atomic, so a job
     # stopped mid-write leaves the old or the new record, never a half-written one.
     tmp = path.with_name(path.name + ".tmp")

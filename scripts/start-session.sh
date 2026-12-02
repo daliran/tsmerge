@@ -14,6 +14,8 @@ _session() {
   eval "$(grep -E '^(SSH_KEYS|CLUSTER_HOST)=' "$root/.env")"
 
   # 1. SSH keys: keychain asks only for keys the agent doesn't hold yet.
+  command -v keychain >/dev/null \
+    || { echo "error: keychain is not installed: see docs/engineering/setup.md#1-base-tools" >&2; return 1; }
   # shellcheck disable=SC2086
   eval "$(keychain --eval --quiet ${SSH_KEYS:-})" || return 1
 
@@ -29,7 +31,7 @@ _session() {
   echo
   echo "keys loaded:"
   ssh-add -l | sed 's/^/  /'
-  if ssh -o BatchMode=yes -T git@github.com 2>&1 | grep -q "successfully authenticated"; then
+  if ssh -o BatchMode=yes -o ConnectTimeout=10 -T git@github.com 2>&1 | grep -q "successfully authenticated"; then
     echo "github:  ok"
   else
     echo "github:  NOT reachable"

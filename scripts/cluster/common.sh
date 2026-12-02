@@ -64,6 +64,23 @@ working_tree_patch() {
   return "$status"
 }
 
+# The run ids submit.sh and run_local.sh create: <date>-<time>-<4 hex digits>.
+EXPERIMENT_RE='^[a-z0-9][a-z0-9_-]*$'
+RUN_ID_RE='^[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$'
+
+# What pull.sh copies: empty (every run), <experiment>, or <experiment>/<run id>.
+# Trailing slashes are dropped; anything else (e.g. `..`) is refused.
+pull_target() {
+  local target=$1
+  while [[ $target == */ ]]; do target=${target%/}; done
+  if [[ -n $target && ! $target =~ $EXPERIMENT_RE ]]; then
+    local experiment=${target%%/*} run_id=${target#*/}
+    [[ $target == */* && $experiment =~ $EXPERIMENT_RE && $run_id =~ $RUN_ID_RE ]] \
+      || die "target: <experiment> or <experiment>/<run id>, got '$1'"
+  fi
+  echo "$target"
+}
+
 # The GPU features for --constraint: the allowed list, or the subset of it given in
 # CLUSTER_GPU_SUBSET for one submission (e.g. one GPU family for a comparable sweep, ED-0027).
 gpu_constraint() {

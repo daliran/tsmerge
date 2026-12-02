@@ -34,8 +34,10 @@ child=""        # the command's process id, once it runs
 finish() {
   local code=$?
   # run_info.py's end phase needs only the standard library, so it works even when the
-  # environment check failed.
-  "$venv/bin/python" "$run_dir/code/scripts/cluster/run_info.py" end \
+  # environment check failed, and with the system's python3 when there is no environment.
+  local python="$venv/bin/python"
+  [[ -x $python ]] || python=python3
+  "$python" "$run_dir/code/scripts/cluster/run_info.py" end \
     "$run_dir/run.json" "$code" ${stop_reason:+"$stop_reason"} || true
   rm -rf "$TMPDIR"
 }
@@ -81,10 +83,11 @@ on_signal() {
 }
 
 # Node-local /tmp is shared and can fill up: use a per-job folder on /work instead.
+# The handlers are set before anything can fail, so every failure is recorded.
 export TMPDIR="$tmp_root/$SLURM_JOB_ID"
-mkdir -p "$TMPDIR"
 trap finish EXIT
 trap on_signal TERM INT
+mkdir -p "$TMPDIR"
 
 # --- Checks before running --------------------------------------------------------------
 

@@ -10,7 +10,7 @@ if [[ ${1:-} == --checkpoints ]]; then
   with_checkpoints=true
   shift
 fi
-subpath=${1:-}
+subpath=$(pull_target "${1:-}")
 
 load_env
 require_connection

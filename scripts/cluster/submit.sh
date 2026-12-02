@@ -67,7 +67,7 @@ run_dir="$CLUSTER_WORK_DIR/runs/$experiment/$run_id"
 # Once the run folder exists on the cluster, a later failure (sbatch rejects the job, the
 # budget is spent, the connection drops) would leave a folder marked "submitted" with no
 # job. So until the job is accepted, a failure deletes the run folder (only if its path is
-# inside the runs area) and says which step failed.
+# a run folder: absolute, <work dir>/runs/<experiment>/<run id>) and says which step failed.
 step="preparing"
 folder_created=false
 patch_file=$(mktemp)
@@ -77,8 +77,10 @@ on_exit() {
   rm -f "$patch_file" "$status_file"
   if [[ $code -ne 0 && $folder_created == true ]]; then
     echo "error: submission failed while $step; removing the run folder $run_dir" >&2
-    if [[ $run_dir == "$CLUSTER_WORK_DIR/runs/$experiment/$run_id" && -n $run_id ]]; then
+    if [[ $CLUSTER_WORK_DIR == /* && $experiment =~ $EXPERIMENT_RE && $run_id =~ $RUN_ID_RE ]]; then
       remote "rm -rf $(q "$run_dir")" || echo "error: could not remove $run_dir" >&2
+    else
+      echo "error: $run_dir doesn't look like a run folder: not removed" >&2
     fi
   fi
 }
@@ -168,7 +170,10 @@ PY
 
 # 5. Submit, with every Slurm option from defaults.sh and .env.
 # Values reach the job as arguments: an explicit --export gets jobs canceled.
+# Ctrl-C and TERM are ignored for these few seconds (ssh inherits it): stopped halfway,
+# sbatch might accept the job and the cleanup above would then delete its folder.
 step="submitting the job (sbatch)"
+trap '' INT TERM
 job_id=$(remote "cd $(q "$run_dir") && sbatch --parsable \
   $(q --job-name="$experiment" --account="$CLUSTER_ACCOUNT" --partition="$partition" \
       --nodes="$CLUSTER_NODES" --ntasks="$CLUSTER_NTASKS" --cpus-per-task="$CLUSTER_CPUS" \
@@ -179,6 +184,7 @@ job_id=$(remote "cd $(q "$run_dir") && sbatch --parsable \
   $(q "$run_dir/code/scripts/cluster/job.sbatch" "$run_dir" "$CLUSTER_HOME_DIR/venv" "$CLUSTER_WORK_DIR" \
       "$CLUSTER_PROFILE" "$@")")
 folder_created=false # the job exists now: the folder belongs to it
+trap - INT TERM
 
 mkdir -p outputs
 printf '%s\t%s\t%s\t%s\t%s\n' "$job_id" "$run_id" "$experiment" "$(date -Is)" "$*" >>outputs/jobs.log

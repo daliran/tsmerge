@@ -9,13 +9,15 @@
 set -euo pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
+usage="usage: $0 [--scale S] <bibkey> [output folder]"
 scale=2.2
 if [[ ${1:-} == --scale ]]; then
+  [[ $# -ge 2 ]] || { echo "error: --scale takes a number; $usage" >&2; exit 1; }
   scale=$2
   shift 2
 fi
 [[ $scale =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "error: --scale takes a number" >&2; exit 1; }
-[[ $# -ge 1 ]] || { echo "usage: $0 [--scale S] <bibkey> [output folder]" >&2; exit 1; }
+[[ $# -ge 1 ]] || { echo "$usage" >&2; exit 1; }
 key=$1
 pdf="docs/research/literature/papers/$key.pdf"
 out=${2:-outputs/pages/$key}

@@ -6,8 +6,9 @@ set -euo pipefail
 # The subject is the first line that is neither empty nor a comment.
 subject=$(grep -v -e '^#' -e '^[[:space:]]*$' "$1" | head -n 1 || true)
 
-# Messages git writes itself (merges, reverts, fixup/squash for rebases) are fine.
-if [[ $subject =~ ^(Merge|Revert|fixup!|squash!|amend!) ]]; then
+# Messages git writes itself (merges, reverts, fixup/squash for rebases) are fine: matched
+# with the separator git puts after the keyword, so "Mergeable stuff" is still checked.
+if [[ $subject =~ ^(Merge\ |Revert\ \"|fixup!\ |squash!\ |amend!\ ) ]]; then
   exit 0
 fi
 

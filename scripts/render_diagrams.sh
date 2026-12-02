@@ -14,7 +14,13 @@ cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 # The renderer, pinned by version and digest: the same input always gives the same image.
 image="minlag/mermaid-cli:12.0.0@sha256:fa995339034aae7e5cd4f61482248b7f5c51be355b1a6f6eda11a2bbf8401f5f"
 
-mode=${1:-changed}
+usage="usage: $0 [--all | --check]"
+[[ $# -le 1 ]] || { echo "$usage" >&2; exit 2; }
+case ${1:-} in
+  "") mode=changed ;;
+  --all | --check) mode=$1 ;;
+  *) echo "$usage" >&2; exit 2 ;;
+esac
 # Every assets/ folder that holds at least one Mermaid source.
 mapfile -t dirs < <(find docs .claude -type f -path '*/assets/*.mmd' -printf '%h\n' | sort -u)
 

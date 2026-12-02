@@ -25,6 +25,7 @@ New to the repository? Read in this order; the [contents](#contents) below say w
 | [cluster.md](cluster.md) | Reference facts about the Unimore AImageLab-HPC (high-performance computing) cluster: access, partitions, GPUs, accounts, storage, rules | when you need a fact |
 | [running.md](running.md) | Daily operation: running locally and on the cluster, debugging, getting results back | every working day |
 | [runs.md](runs.md) | What a run is: concepts, experiment names, run ids, folder layout, what each record holds (`run.json`, `config.json`, metrics, curves), statuses, provenance | when reading or analyzing runs |
+| [pytorch.md](pytorch.md) | PyTorch pitfalls that can silently corrupt training, evaluation or model merging, each verified, with what to do in code | before writing or reviewing training, evaluation or merging code |
 | [assets/](assets/README.md) | The diagrams shown in these docs (Mermaid sources and rendered images), and how diagrams work everywhere in the repository | when changing a diagram |
 | [decisions/](decisions/README.md) | Engineering decisions (`ED-NNNN`): template, rules, index | before changing how things work |
 | [questions/](questions/README.md) | Open engineering questions (`EQ-NNNN`): template, rules, index. The goal is zero: answered questions become decisions or docs | when something isn't decided yet |

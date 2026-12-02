@@ -19,16 +19,7 @@
 
 Option A:
 
-| File | Concern |
-|---|---|
-| [setup.md](../setup.md) | one-time setup: your machine and your cluster account |
-| [cluster.md](../cluster.md) | reference facts about the Unimore cluster, independent of our scripts |
-| [running.md](../running.md) | daily operation: locally and on the cluster |
-| [runs.md](../runs.md) | what a run is and what it records |
-| [CONTRIBUTING.md](../../../CONTRIBUTING.md) (root, where GitHub finds it) | how a change gets in: decisions first, git, checks, commit messages |
-| [decisions/](README.md) | every relevant decision: problem, options, decision, consequences, when to revisit |
-| [questions/](../questions/README.md) | what is still undecided |
-
+- **One file per concern,** so each fact has an obvious home; the files and their concerns are listed in the [engineering README](../README.md#contents). How a change gets in stays in the root [CONTRIBUTING.md](../../../CONTRIBUTING.md), where GitHub finds it.
 - **The goal is zero open questions:** an answered question becomes a decision or part of a doc, and its file is deleted. Ids are never reused.
 - **No separate review records:** a review's open points become questions; its solved points become decisions or docs.
 - **The root README stays minimal:** it links to these files.

@@ -8,16 +8,16 @@
 
 Raised by the first expert review (2026-11-01):
 
-- **M18:** if `sbatch` rejected a job (bad option, budget spent), the run folder already existed on the cluster, marked "submitted" with no job: later pulls showed a run that never ran.
-- **L23:** a second run with the same id (same second, same 4 random characters) would silently reuse the first's folder.
-- **L14:** extra sbatch options (`SBATCH_OPTS`) reached the cluster's shell as raw text, where characters like `$` or `;` would be interpreted.
-- **L2:** when the GPU-list check couldn't read the cluster's GPUs (graphics processing units), the script stopped without a message.
-- **L15:** `pull.sh` skipped any folder named `code/` or `checkpoints/` at any depth, e.g. `results/code/`.
-- **L12:** `run.json` was rewritten in place, so a job stopped mid-write could leave it half-written.
+- If `sbatch` rejected a job (bad option, budget spent), the run folder already existed on the cluster, marked "submitted" with no job: later pulls showed a run that never ran.
+- A second run with the same id (same second, same 4 random characters) would silently reuse the first's folder.
+- Extra sbatch options (`SBATCH_OPTS`) reached the cluster's shell as raw text, where characters like `$` or `;` would be interpreted.
+- When the GPU-list check couldn't read the cluster's GPUs (graphics processing units), the script stopped without a message.
+- `pull.sh` skipped any folder named `code/` or `checkpoints/` at any depth, e.g. `results/code/`.
+- `run.json` was rewritten in place, so a job stopped mid-write could leave it half-written.
 
 ## Options
 
-For M18, the only real choice:
+For the half-created run folder, the only real choice:
 
 - **A. Delete the half-created folder** on failure: no trace of a run that never ran.
 - **B. Keep it, marked `submit_failed`:** a trace of the attempt, but more clutter to filter.

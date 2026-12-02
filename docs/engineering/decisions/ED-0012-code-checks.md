@@ -9,9 +9,9 @@
 - Checks that depend on remembering to run them don't get run.
 - The list of checks must live in one place, or the docs, the hook and the habits drift apart.
 - Raised by the first expert review (2026-11-01):
-  - **M7:** plain `uv run` silently rewrites `uv.lock` when it doesn't match `pyproject.toml`, so a commit could hold a mismatched pair;
-  - **L10:** ruff used its default rules, which can change when ruff is upgraded;
-  - **M21, L9:** no tests and no pytest configuration.
+  - plain `uv run` silently rewrites `uv.lock` when it doesn't match `pyproject.toml`, so a commit could hold a mismatched pair;
+  - ruff used its default rules, which can change when ruff is upgraded;
+  - no tests and no pytest configuration.
 
 ## Options
 
@@ -25,20 +25,14 @@ For running the checks:
 
 Option A:
 
-- **[scripts/check.sh](../../../scripts/check.sh)** runs every check:
-  - `uv lock --check`: the lockfile matches `pyproject.toml`;
-  - ruff lint and format, with `uv run --locked`, which never rewrites the lockfile;
-  - shellcheck on every shell script and hook (settings in `.shellcheckrc`);
-  - pytest (`tests/`; "no tests found" passes);
-  - the diagrams' images match their sources ([ED-0028](ED-0028-diagrams.md));
-- **[.githooks/](../../../.githooks/README.md)**: `pre-commit` runs `check.sh`; `commit-msg` enforces Conventional Commits; enabled once per clone with `git config core.hooksPath .githooks`;
+- **[scripts/check.sh](../../../scripts/check.sh)** runs every check, listed in [CONTRIBUTING.md](../../../CONTRIBUTING.md#checks-before-committing): among them `uv lock --check`, every tool run with `uv run --locked`, which never rewrites the lockfile, and the diagrams check ([ED-0028](ED-0028-diagrams.md));
+- **[.githooks/](../../../.githooks/README.md)**: `pre-commit` runs `check.sh`; `commit-msg` enforces Conventional Commits; enabled once per clone;
 - **ruff rules are explicit** in `pyproject.toml`: `E, W, F, I, UP, B, SIM, RUF`, line length 88 (ruff's default);
 - tests run scripts the way they really run (as subprocesses, or loaded from their file).
 
 ## Consequences
 
-- The hooks check the working tree, not only the staged files.
-- `git commit --no-verify` skips the hooks: only when really needed.
+- The hooks check the working tree, not only the staged files, and can be skipped when really needed: how, in [CONTRIBUTING.md](../../../CONTRIBUTING.md#git-hooks-the-checks-run-by-themselves).
 - After changing dependencies: `uv lock`, and commit both files together.
 
 ## Revisit if

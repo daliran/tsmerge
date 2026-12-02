@@ -3,7 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-02
 - **Decided by:** the author
-- **Answers:** question EQ-0009 (opened 2026-11-01, raised by the first expert review, item L25)
+- **Answers:** question EQ-0009 (opened 2026-11-01, raised by the first expert review)
 
 ## Problem
 
@@ -34,4 +34,4 @@ Option A:
 
 ## Revisit if
 
-- a result doesn't fit one number per record (e.g. curves): then add a separate file for it, and keep `metrics.json` for scalar values.
+- a result doesn't fit one number per record, beyond curves ([ED-0033](ED-0033-training-curves.md)): then add a separate file for it, and keep `metrics.json` for scalar values.

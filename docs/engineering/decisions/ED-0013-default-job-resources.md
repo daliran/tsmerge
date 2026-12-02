@@ -7,7 +7,7 @@
 ## Problem
 
 - Every cluster job needs Slurm options: the partition, the GPUs (graphics processing units), the time limit, and more. Hardcoded in the job script and scattered across scripts, they are hard to find, review and change.
-- Without a requested CPU (central processing unit) count, programs can't read it from `SLURM_CPUS_PER_TASK` (e.g. for data-loader workers): first expert review, item L19.
+- Without a requested CPU (central processing unit) count, programs can't read it from `SLURM_CPUS_PER_TASK` (e.g. for data-loader workers); raised by the first expert review.
 
 ## Options
 

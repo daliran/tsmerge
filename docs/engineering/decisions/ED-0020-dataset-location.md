@@ -3,14 +3,14 @@
 - **Status:** accepted
 - **Date:** 2026-11-02
 - **Decided by:** the author
-- **Answers:** question EQ-0004 (opened 2026-11-01, raised by the first expert review, item M10)
+- **Answers:** question EQ-0004 (opened 2026-11-01, raised by the first expert review)
 
 ## Problem
 
 - Nothing said where datasets go.
 - The natural first move, downloading a benchmark into the repository, would have been harmful:
   - `submit.sh` copies every non-ignored file into each run's frozen code and into the cluster's code mirror;
-  - the cluster home limits the number of files ([ED-0005](ED-0005-uv-cache-on-the-cluster.md)),
+  - the cluster home must stay lean in files ([keeping the home lean](../cluster.md#keeping-the-home-lean)),
   - and the work area asks for few large files ([cluster.md](../cluster.md#storage)).
 - `config.json` must record each dataset's identity and checksum ([ED-0009](ED-0009-run-records.md)), so data needs a known, stable location.
 
@@ -31,7 +31,7 @@ Option A:
 - **locally:** `data/` in the repository, git-ignored; another folder can be set with `DATA_DIR` in `.env`;
 - **on the cluster:** `/work/<project account>/<username>/tsmerge/data/`, created by `setup_remote.sh`; every job receives it as `DATA_DIR`;
 - datasets are uploaded once, preferably as few large files (archives, HDF5, Parquet);
-- `.gitignore` excludes `data/` and common data formats (`*.parquet`, `*.npz`, `*.h5`, `*.hdf5`, `*.safetensors`) anywhere, so data can't be committed or sent with the code by accident.
+- `.gitignore` excludes the root `data/` folder (`/data/`, so a code folder named `data` elsewhere stays tracked) and common data formats (`*.parquet`, `*.npz`, `*.h5`, `*.hdf5`, `*.safetensors`) anywhere, so data can't be committed or sent with the code by accident.
 
 ## Consequences
 
@@ -41,5 +41,5 @@ Option A:
 
 ## Revisit if
 
-- datasets become too large for the 100 GB work quota, or for one upload;
+- datasets become too large for the project's work quota, or for one upload;
 - datasets need versioning beyond a checksum (e.g. several prepared variants).

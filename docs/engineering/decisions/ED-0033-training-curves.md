@@ -17,7 +17,7 @@
     - a new dependency (several thousand files in the cluster environment, which already ran into the home's suspected file limit, [ED-0005](ED-0005-uv-cache-on-the-cluster.md)),
     - an API (application programming interface) key
     - and a sync step.
-  - Whether compute nodes reach the internet wasn't verified ([EQ-0014](../questions/EQ-0014-compute-node-internet.md)).
+  - Jobs on `all_serial` reach the internet, but whether jobs on the GPU nodes do is unknown, so they must work offline ([cluster.md](../cluster.md#observed-behavior)).
 - **B. Curves in the run folder:** a file written by the run helper, pulled and backed up with the run; no setup, no dashboard.
 
 ## Decision
@@ -38,4 +38,4 @@ Option B:
 ## Revisit if
 
 - comparing many runs' curves by hand becomes slow (then: option A, or a local dashboard);
-- the cluster's compute nodes turn out to reach the internet, making live tracking cheap.
+- the cluster's GPU nodes turn out to reach the internet, making live tracking cheap.

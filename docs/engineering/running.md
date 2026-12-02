@@ -19,27 +19,15 @@ How to run things day to day: on your machine, and on the Unimore cluster.
 
 *Source: [assets/machines-and-storage.mmd](assets/machines-and-storage.mmd)*
 
-- **`outputs/`** (git-ignored) holds everything generated on your machine, and nothing else:
-  - `runs/`: local runs and pulled cluster runs ([runs.md](runs.md));
-  - `scratch/`: outputs of quick tries and debug sessions, overwritten each time;
-  - `jobs.log`: one line per submitted job: job id, run id, experiment, date, command;
-  - `expert-reviews/` and `docs-consolidations/`: the runs of the expert-review and docs-consolidate skills ([.claude/README.md](../../.claude/README.md));
-  - `agent-guard.log`: every call of those skills' agents, allowed or blocked;
-  - `pages/`: papers' pages rendered as images, for their notes ([literature README](../research/literature/README.md)).
+- **`outputs/`** (git-ignored) holds everything generated on your machine, and nothing else: runs, quick tries, job records, review reports. What each of its paths holds, with every other git-ignored path: [overview.md](overview.md#11-on-your-machine-only-git-ignored).
 
 The run folder layout, and what each run records: [runs.md](runs.md).
 
 ## Start each session
 
-After WSL (Windows Subsystem for Linux) or the machine restarts, or when the cluster connection has closed (8 hours without use, or a network drop):
+Unlock your SSH (Secure Shell) keys and the cluster connection with `scripts/start-session.sh` before pushing or using the cluster.
 
-```bash
-scripts/start-session.sh
-```
-
-- It asks for your SSH (Secure Shell) key passphrases and the cluster password, once, and every terminal and script reuses them.
-- Without it, git pushes and the cluster scripts fail with `Permission denied`.
-- What it does and why: [scripts/README.md](../../scripts/README.md#start-sessionsh). Setting it up: [setup.md](setup.md#unlock-everything-once-per-session).
+What it does and when to rerun it: [scripts/README.md](../../scripts/README.md#start-sessionsh).
 
 ## Running locally
 
@@ -106,11 +94,11 @@ The cluster's partitions differ in hardware and cost ([cluster.md](cluster.md#pa
 | Work | Partition | Why |
 |---|---|---|
 | GPU training and evaluation | `all_usr_prod` | [ED-0002](decisions/ED-0002-cluster-partition.md) |
-| CPU-only work (data preparation, aggregating results) | `all_serial`, free: `CLUSTER_PROFILE=cpu scripts/cluster/submit.sh …` | [ED-0002](decisions/ED-0002-cluster-partition.md), [ED-0022](decisions/ED-0022-cpu-jobs.md) |
-| Very light GPU work, free | `all_serial`, on its P100 GPUs only (the K80s are too old): `CLUSTER_PROFILE=cpu SBATCH_OPTS="--constraint=gpu_P100_16G --gres=gpu:1" scripts/cluster/submit.sh …`. Not verified yet: [EQ-0013](questions/EQ-0013-p100-driver.md) | [ED-0002](decisions/ED-0002-cluster-partition.md) |
+| CPU-only work (data preparation, aggregating results) | `all_serial`, free | [ED-0002](decisions/ED-0002-cluster-partition.md), [ED-0022](decisions/ED-0022-cpu-jobs.md) |
+| Very light GPU work (short checks, small evaluations) | `all_usr_prod`, billed like any GPU work: the GPUs of `all_serial` can't run this project's PyTorch ([cluster.md](cluster.md#observed-behavior)) | [ED-0002](decisions/ED-0002-cluster-partition.md) |
 | Never | `boost_usr_prod` | reserved for projects that need high-memory GPUs ([ED-0002](decisions/ED-0002-cluster-partition.md)) |
 
-- **CPU-only jobs** (the table's second row) request and check no GPU. They run at most 4 hours, with the same run folder and records as GPU runs.
+- **CPU-only jobs** request and check no GPU: `CLUSTER_PROFILE=cpu scripts/cluster/submit.sh …`. They run at most 4 hours, with the same run folder and records as GPU runs.
   - For heavy or long CPU work, add `CLUSTER_CPU_PARTITION=all_usr_prod` (billed, up to 24 hours).
   - Why: [ED-0022](decisions/ED-0022-cpu-jobs.md).
 - **GPU models:** jobs run only on the models allowed in `scripts/cluster/defaults.sh`.
@@ -184,17 +172,6 @@ A run records the code it was submitted with, committed or not. With uncommitted
 
 Why it works this way: [ED-0008](decisions/ED-0008-environment-integrity.md) (the lock-hash guard) and [ED-0005](decisions/ED-0005-uv-cache-on-the-cluster.md) (the temporary cache).
 
-### Rebuilding a run's code
-
-A run's `run.json` names its commit; uncommitted changes, new files included, are in its `provenance/patch.diff`. To see exactly the code a run executed:
-
-```bash
-git worktree add /tmp/run-code <git_commit from run.json>
-git -C /tmp/run-code apply --binary outputs/runs/<experiment>/<run id>/provenance/patch.diff
-```
-
-The second line is needed only when the run's `git_dirty` is `true`. Remove the folder afterwards with `git worktree remove /tmp/run-code`.
-
 ## Durations and budget
 
 After pulling, see how long runs took, how close they came to their time limit, and roughly what they cost:
@@ -204,7 +181,7 @@ uv run --locked python scripts/runs_summary.py            # all pulled runs
 uv run --locked python scripts/runs_summary.py <experiment>
 ```
 
-- **Choosing `CLUSTER_TIME`:** take the durations of similar runs, add a margin, and remember a run gets its limit minus 2 minutes. A run that hits its limit restarts from scratch.
+- **Choosing `CLUSTER_TIME`:** take the durations of similar runs, add a margin, and remember a run gets its limit minus 2 minutes. A run that hits its limit is lost: resubmit it, with a larger `CLUSTER_TIME` (runs neither resume nor get requeued: [ED-0021](decisions/ED-0021-runs-and-their-inputs.md), [ED-0025](decisions/ED-0025-run-safety.md)).
 - **Cost:** the `stdh` column estimates the standard hours billed (one GPU-hour costs at least 6; `all_serial` and local runs are free). The official figure is `susage` on the cluster.
 
 Why: [ED-0023](decisions/ED-0023-durations-and-budget.md).
@@ -224,8 +201,8 @@ Most debugging happens locally. When it must happen on the cluster:
   srun --partition=all_serial --account=<project account> --time=01:00:00 --pty bash
   ```
 
-  Then activate the environment: `source /homes/<user>/tsmerge/venv/bin/activate`.
-- **VS Code:** connect with *Remote-SSH* to a login node, open the code mirror (`/homes/<user>/tsmerge/code/`), and run the debugger inside an `srun` session ([cluster documentation](https://ailb-web.ing.unimore.it/coldfront/documentation/Zf44P)).
+  Then activate the environment: `source /homes/<username>/tsmerge/venv/bin/activate`.
+- **VS Code:** connect with *Remote-SSH* to a login node, open the code mirror (`/homes/<username>/tsmerge/code/`), and run the debugger inside an `srun` session ([cluster documentation](https://ailb-hpc.ing.unimore.it/coldfront/documentation/Zf44P)).
 - **Fix the code locally**, then resubmit: the mirror is overwritten at every submit.
 
 ## Safety net

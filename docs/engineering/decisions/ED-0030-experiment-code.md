@@ -36,7 +36,7 @@
   - `write_config()` and `write_metrics()`: the two records in their fixed formats; metrics outside the format are refused.
 - **The template and smoke test:** [tsmerge/hello.py](../../../tsmerge/hello.py) fits a linear model to synthetic data through every step a real experiment takes; it replaces the smoke test that sat in the cluster tooling.
 
-**Verified** (2026-11-02): `python -m tsmerge.hello` as a recorded run locally (RTX 2070 SUPER) and on the cluster (job 178372, RTX 2080 Ti):
+**Verified** (2026-11-02): `python -m tsmerge.hello` as a recorded run locally (a Turing GPU) and on the cluster (an RTX 2080 Ti):
 
 - both imported their frozen copy and wrote `config.json` and `metrics.json`;
 - with the same seeds, both reached the same validation error (0.0096).

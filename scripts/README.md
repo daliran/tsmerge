@@ -1,6 +1,6 @@
 # Scripts
 
-Operational scripts, run from the repository root on your machine (a WSL shell on Windows).
+Operational scripts, run from the repository root on your machine (a WSL (Windows Subsystem for Linux) shell on Windows).
 
 | Script | What it does |
 |---|---|
@@ -10,9 +10,9 @@ Operational scripts, run from the repository root on your machine (a WSL shell o
 | [check.sh](check.sh) | Runs every check a commit must pass (also run by the pre-commit hook) |
 | [runs_summary.py](runs_summary.py) | Lists the runs in `outputs/runs/`, local and pulled: status, duration, share of the time limit, estimated cost (`uv run --locked python scripts/runs_summary.py`) |
 | [render_diagrams.sh](render_diagrams.sh) | Renders every Mermaid diagram in the docs' `assets/` folders to PNG with Docker; `--check` only checks they are up to date ([diagrams README](../docs/engineering/assets/README.md)) |
-| [cluster/](cluster/README.md) | Runs experiments on the Unimore AImageLab-HPC cluster |
+| [cluster/](cluster/README.md) | Runs experiments on the Unimore AImageLab-HPC (high-performance computing) cluster |
 
-Personal values (SSH keys, cluster account, paths) come from the git-ignored `.env` at the repository root. Its template is `.env.example`.
+Personal values (SSH (Secure Shell) keys, cluster account, paths) come from the git-ignored `.env` at the repository root. Its template is `.env.example`.
 
 ## start-session.sh
 
@@ -24,9 +24,16 @@ Personal values (SSH keys, cluster account, paths) come from the git-ignored `.e
 2. Opens the shared connection to the cluster (`ssh -fN ailb`), asking for the password only if no connection is open.
 3. Checks GitHub and the cluster, and prints what is unlocked.
 
-**When:** after every restart of WSL or the machine, and when the cluster connection has closed (8 hours without use, or a network drop). It is safe to rerun.
+It asks only for what isn't unlocked yet, and every terminal and script then reuses it.
 
-Setting it up (the `~/.bashrc` line, `.env`) is described in [setup.md](../docs/engineering/setup.md#unlock-everything-once-per-session).
+**When:** at the start of each working session, and whenever a session has ended; it is safe to rerun. A session lasts:
+
+- for the keys: until WSL or the machine restarts (on WSL2, WSL also stops by itself some time after every terminal and VS Code window is closed);
+- for the cluster connection: until it has gone unused for 8 hours (`ControlPersist` in `~/.ssh/config`), or the network drops.
+
+Check the loaded keys with `ssh-add -l`, and the cluster connection with `ssh -O check ailb`. In VS Code, the task *Start session (unlock SSH and the cluster)* runs the same script.
+
+Setting it up (the `~/.bashrc` line, `.env`) is described in [setup.md](../docs/engineering/setup.md#unlock-everything-once-per-session). Why it works this way: [ED-0015](../docs/engineering/decisions/ED-0015-session-unlock.md).
 
 ## run_local.sh
 
@@ -66,9 +73,7 @@ The default scale, 2.2, keeps subscripts and small table cells legible; `--scale
 
 **Why:** one place for the checks every commit must pass, so the list never exists in two copies.
 
-**What it does:** checks `uv.lock`, runs ruff (lint and format), shellcheck and pytest, checks the diagrams are rendered, reports each, and fails if any fails.
-
-The pre-commit hook in `.githooks/` runs it on every commit. Details: [CONTRIBUTING.md](../CONTRIBUTING.md#checks-before-committing).
+**What it does:** runs every check a commit must pass, reports each, and fails if any fails. The list of checks, and the pre-commit hook that runs it on every commit: [CONTRIBUTING.md](../CONTRIBUTING.md#checks-before-committing).
 
 ## runs_summary.py
 

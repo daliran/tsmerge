@@ -45,7 +45,7 @@ Option A, as the `/expert-review` skill ([.claude/README.md](../../../.claude/RE
 
 ## Consequences
 
-- The first review (2026-11-01) produced 51 verified items; their solutions are ED-0006 to ED-0013, ED-0020 and ED-0021, and the rest became open questions.
+- The first review (2026-11-01) produced 51 verified items; every decision that solves one says so ("raised by the first expert review"), and the rest became open questions.
 - A review costs several agents' worth of tokens: worth it before relying on a setup, after many changes, or for a new area.
 - The fixer's changes land in the working tree, uncommitted, next to the user's own: the skill warns first, and the user reviews them with `git diff`.
 

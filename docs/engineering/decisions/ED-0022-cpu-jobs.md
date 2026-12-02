@@ -3,7 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-02
 - **Decided by:** the author
-- **Answers:** question EQ-0006 (opened 2026-11-01, raised by the first expert review, item M17)
+- **Answers:** question EQ-0006 (opened 2026-11-01, raised by the first expert review)
 
 ## Problem
 

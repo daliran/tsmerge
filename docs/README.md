@@ -43,4 +43,4 @@ Pictures live **beside the docs that show them**, never in one central folder:
 - **engineering and research keep their pictures apart:** an engineering README never lists a research picture, and a research README never lists an engineering one;
 - **the tool follows what the picture shows,** wherever it lives: a Mermaid `.mmd` source for structure and process (boxes, arrows, states, steps), a Python drawing script for data and functions (axes, curves, numbers).
 
-How diagrams are made and checked: [engineering/assets/README.md](engineering/assets/README.md).
+How Mermaid diagrams are made and checked: [engineering/assets/README.md](engineering/assets/README.md); figures drawn by Python scripts: [research/knowledge/README.md](research/knowledge/README.md#figures).

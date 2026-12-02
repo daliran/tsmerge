@@ -51,7 +51,7 @@ The same layout locally and on the cluster:
 
 - `run_local.sh` writes local runs into `outputs/runs/` directly.
 - `pull.sh` copies cluster runs into `outputs/runs/` with the same paths, without `code/`, and without `checkpoints/` unless asked.
-- Either way, the folders look alike; `run.json`'s `launcher` says where a run ran. Runs launched before 2026-11-02 have `slurm.out` instead of `output.log`.
+- Either way, the folders look alike; `run.json`'s `launcher` says where a run ran.
 
 ## What a run provides
 
@@ -150,6 +150,16 @@ Values logged during training, one JSON line per value, appended as the run goes
 
 - `git_commit` names the commit; `provenance/patch.diff` holds every uncommitted difference at launch, **new files included**, binary-safe.
 - A run launched from a clean tree is exactly its commit; `submit.sh` warns when it isn't, `run_local.sh` notes it.
-- To rebuild a run's code: [running.md](running.md#rebuilding-a-runs-code).
 
 Why: [ED-0007](decisions/ED-0007-run-provenance.md).
+
+### Rebuilding a run's code
+
+To see exactly the code a run executed, local or pulled from the cluster:
+
+```bash
+git worktree add /tmp/run-code <git_commit from run.json>
+git -C /tmp/run-code apply --binary outputs/runs/<experiment>/<run id>/provenance/patch.diff
+```
+
+The second line is needed only when the run's `git_dirty` is `true`. Remove the folder afterwards with `git worktree remove /tmp/run-code`.

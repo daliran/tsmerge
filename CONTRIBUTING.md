@@ -11,7 +11,7 @@ How a change gets into this repository: decisions, git, checks and commit messag
 ## Git
 
 - People run every git command that changes the repository (`add`, `commit`, `push`, branches).
-- AI agents only read (`git status`, `git diff`, `git log`) and propose commits with the [commit-plan](.claude/skills/commit-plan/SKILL.md) skill: the messages and the exact commands to run.
+- AI (artificial intelligence) agents only read (`git status`, `git diff`, `git log`) and propose commits with the [commit-plan](.claude/skills/commit-plan/SKILL.md) skill: the messages and the exact commands to run.
 - The default branch is `main`.
 - Small steps: each commit has one clear purpose.
 - Never commit:
@@ -25,9 +25,9 @@ How a change gets into this repository: decisions, git, checks and commit messag
 
 ## Adding a file
 
-Every file the repository tracks, except docs, is listed with a one-line purpose in the inventory of [overview.md](docs/engineering/overview.md#every-file-in-the-repository).
+A new file gets its line, with a one-line purpose, in the inventory of [overview.md](docs/engineering/overview.md#every-file-in-the-repository), unless it is Markdown (`.md`, indexed by its folder's README) or sits in an `assets/` folder (listed in that folder's README). A test checks it.
 
-A test fails if one is missing. Add the line in the same commit as the file, together with its folder's README.
+Add the line in the same commit as the file, together with its folder's README.
 
 ## Checks before committing
 
@@ -44,7 +44,7 @@ It runs:
 - `uv run --locked ruff format --check .`: Python formatting (fix with `uv run ruff format .`);
 - `shellcheck`: the shell scripts and git hooks (settings in `.shellcheckrc`);
 - `scripts/render_diagrams.sh --check`: every diagram's PNG matches its current source ([diagrams](docs/engineering/assets/README.md); no Docker needed);
-- `uv run --locked pytest`: the tests ("no tests found" passes).
+- `uv run --locked pytest`: the tests.
 
 `--locked` makes every step fail instead of silently rewriting `uv.lock` when it doesn't match `pyproject.toml`.
 
@@ -86,7 +86,7 @@ The full rules and examples are in the [commit-plan](.claude/skills/commit-plan/
 
 ## In-depth reviews
 
-For a review of the whole repository from several expert viewpoints (Python, ML engineering, HPC/Slurm, reproducibility, research, and the docs' accuracy, coherence and readability), run `/expert-review` in Claude Code.
+For a review of the whole repository from several expert viewpoints (Python, ML (machine learning) engineering, HPC (high-performance computing) and Slurm, reproducibility, research, and the docs' accuracy, coherence and readability), run `/expert-review` in Claude Code.
 
 It writes a verified report to `outputs/expert-reviews/` (git-ignored), with options and a recommendation for each item. It then fixes the mechanical slips and turns the rest into open questions, uncommitted, for you to review with `git diff`. It never touches the cluster. See [.claude/README.md](.claude/README.md).
 

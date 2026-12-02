@@ -28,7 +28,7 @@ Option A ([CONTRIBUTING.md](../../../CONTRIBUTING.md)):
 - they propose commits with the [commit-plan](../../../.claude/skills/commit-plan/SKILL.md) skill, only when asked: which files go in each commit, the message and the exact commands;
 - commit messages follow Conventional Commits, enforced by the `commit-msg` hook ([ED-0012](ED-0012-code-checks.md));
 - each commit has one clear purpose; the default branch is `main`;
-- agent-written commits carry no attribution lines.
+- commit messages agents propose carry no attribution lines unless the user asks.
 
 ## Consequences
 

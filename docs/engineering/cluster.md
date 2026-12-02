@@ -5,9 +5,9 @@ Reference facts about the **AImageLab-HPC (high-performance computing) Slurm clu
 - How this project runs things on it: [running.md](running.md).
 - Preparing your machine and your cluster account: [setup.md](setup.md).
 
-**Official documentation:** <https://ailb-web.ing.unimore.it/coldfront/documentation/jG2I5>
+**Official documentation:** <https://ailb-hpc.ing.unimore.it/coldfront/documentation/jG2I5>
 
-- This summary was taken from it on 2026-11-01; the GPU counts come from `sinfo` on the same day.
+- This summary was taken from it on 2026-11-01, and the storage section checked again against its file-systems page on 2026-12-02; the GPU counts come from `sinfo` on 2026-11-01.
 - When they disagree, the official documentation wins.
 
 ## Access
@@ -21,7 +21,7 @@ Reference facts about the **AImageLab-HPC (high-performance computing) Slurm clu
 - **Authentication:**
   - From outside the Unimore network, an SSH (Secure Shell) key is required, and the password is still asked after the key.
   - Password-only login works only from a Unimore network or VPN (virtual private network).
-  - Scripts can't type the password: see [running.md](running.md#start-each-session).
+  - Scripts can't type the password: see [scripts/README.md](../../scripts/README.md#start-sessionsh).
 - **Login nodes are shared by every user, so they are for light work only:** editing files, submitting and monitoring jobs, commands that end within a few minutes.
   - **Never run long or blocking processes directly on a login node**, Python scripts included, even when they need no GPU. Run them through Slurm instead: `srun` (interactive) or `sbatch` (batch).
   - Long or heavy processes started directly are killed without warning.
@@ -103,7 +103,7 @@ The GPUs in `all_usr_prod` (87 in total, counted on 2026-11-01 with `sinfo`):
 | RTX PRO 6000 | `gpu_RTXPro6000B_96G` | Blackwell | 96 GB | 14 | 16% |
 | (untagged, node `vegeta`) | none | unknown | unknown | 1 | 1% |
 
-The A40, L40S and RTX PRO 6000 nodes are also in `boost_usr_prod`. The login nodes have `gpu_K80_12G` and `gpu_P100_16G`, in `all_serial` only.
+The A40, L40S and RTX PRO 6000 nodes are also in `boost_usr_prod`. The login nodes have `gpu_K80_12G` and `gpu_P100_16G`, in `all_serial` only; their driver is too old for this project's PyTorch ([Observed behavior](#observed-behavior)).
 
 **Choosing GPU models:**
 
@@ -126,9 +126,10 @@ The A40, L40S and RTX PRO 6000 nodes are also in `boost_usr_prod`. The login nod
 
 | Path | Use | Quota | On expiry |
 |---|---|---|---|
-| `/homes/<username>` | code, configs, Python environments | 100 GB | archived for 6 months, then deleted |
+| `/homes/<username>` | code, configs, Python environments | 100 GB | deleted 6 months after the username expires, with no archive |
 | `/work/<project account>` | datasets, checkpoints, job outputs | per project | **deleted immediately** |
-| node-local `/tmp` | per-job scratch | varies | cleared at job end |
+| `/dres/<project>` | long-term storage of results; provisioned only on request (HPC helpdesk) | per request | not deleted: kept until the HPC team removes it |
+| node-local `/tmp` | per-job scratch; in memory (tmpfs) on most compute nodes | varies by node | cleared at job end |
 
 - Members of a project use `/work/<project account>/<username>`.
 - What this project keeps where, and which script moves it: [running.md](running.md#the-model-local-first).
@@ -136,6 +137,16 @@ The A40, L40S and RTX PRO 6000 nodes are also in `boost_usr_prod`. The login nod
 - Check quotas with `squota`. Don't run `du` on `/work`.
 - Prefer a few large files (tar, HDF5, …), and at most about 10,000 files per folder.
 - **Nothing is backed up.**
+
+### Keeping the home lean
+
+- **Whether `/homes` limits the number of files is unknown.** The official documentation describes no file-count quota, and of `squota`'s chunk quota it says "usually not enforced - GB quota applies".
+- **Environment builds still failed once** with `Disk quota exceeded` while creating files, in a home far below its 100 GB but holding very many files; a home with far fewer files than the failing one works ([ED-0005](decisions/ED-0005-uv-cache-on-the-cluster.md)).
+- **So keep the home lean.** The usual sources of files:
+  - **old VS Code server versions:** VS Code's *Remote-SSH* keeps one server per VS Code version in `~/.vscode-server/cli/servers/`, tens of thousands of files each. Keep only the version your local VS Code uses (its commit, in *Help* → *About*), and remove the others while VS Code isn't connected;
+  - **the uv cache:** `uv cache clean` (environment builds use a temporary cache anyway, [ED-0005](decisions/ED-0005-uv-cache-on-the-cluster.md)); other caches likewise: pip's (`pip cache purge`), Hugging Face's (set `HF_HOME` to a `/work` folder);
+  - **old project folders** and their environments.
+- **Check the count** with `squota`: the *Usage (chunks)* column of the `/homes` row. It refreshes with a delay, not live. To count one folder: `find <folder> | wc -l`.
 
 ## Common commands
 
@@ -185,7 +196,7 @@ Every job needs at least `--account=<project account>` and `--partition=…`; se
 
 - HPC Helpdesk: `aimagelab-srv-support@unimore.it`
 - Service desk: <https://ailb-web.ing.unimore.it/tickets/>
-- Web portal for projects and accounts (ColdFront): <https://ailb-web.ing.unimore.it/coldfront/>
+- Web portal for projects and accounts (ColdFront): <https://ailb-hpc.ing.unimore.it/coldfront/>
 
 ## Observed behavior
 
@@ -195,23 +206,12 @@ Seen on this cluster in practice, but not in its documentation:
 - An explicit `sbatch --export=VAR=value` gets the job canceled within seconds, with no log. Pass variables as an environment prefix instead: `VAR=value sbatch …`.
 - Node-local `/tmp` can fill up: point `TMPDIR` to a per-job folder under `/work`.
 - The folder of a job's log file must exist before submitting.
-- **`/homes` seems to limit the number of files, not only their size.** With about 186,000 files in a home using 25 of 100 GB, creating more files failed with `Disk quota exceeded` (2026-11-01).
-
-  `squota` shows a "chunks" count with no limit, and the documentation states none: the limit and its value are unconfirmed ([EQ-0012](questions/EQ-0012-home-file-limit.md)).
-
-  After cleaning caches and old VS Code server versions, this project's home held about 128,000 files (2026-11-01), the environment about 17,600 of them.
-
-  To keep the home lean:
-
-  - no caches there: uv's (see [ED-0005](decisions/ED-0005-uv-cache-on-the-cluster.md)), pip's (`pip cache purge`), Hugging Face's (set `HF_HOME` to a `/work` folder);
-  - `uv cache prune` removes uv cache entries nothing uses anymore;
-  - VS Code's *Remote-SSH* server (`~/.vscode-server`) keeps a copy per VS Code version, tens of thousands of files: old versions can be removed while VS Code isn't connected;
-  - count files with `find ~ | wc -l`, or per folder with `find <folder> | wc -l`.
-
 - **On `all_usr_prod`, a job asking for more than 24 GB of GPU memory (VRAM, video random-access memory) is refused:** "Jobs requiring > 24G VRAM must be run on the 'boost_usr_prod' partition" (2026-11-02).
   - The cluster derives the memory from `--constraint`, taking the smallest GPU in the list: a list of only L40S or A40 (45 GB) is refused, a mixed list including smaller GPUs is accepted.
   - When submitting, it also prints the minimum it deduced ("you need at least 8GB of VRAM") and may suggest more GPU models.
 - **Jobs are not requeued** (`JobRequeue = 0`), and there is no preemption; Slurm waits 90 seconds between its stop signal and the hard kill (`KillWait`) (2026-11-02).
 - **Node feature tags don't always match the hardware:** node `germano`, tagged `gpu_2080_11G`, reports an RTX 2080 Ti (2026-11-02).
 - **The data-transfer node (`ailb-data`) isn't reachable from outside the Unimore network:** its SSH port doesn't answer, and the login nodes refuse to forward connections to it (2026-11-02). From outside, large copies go through the login nodes.
+- **Jobs on `all_serial` reach the internet:** `setup_remote.sh` runs `uv sync --locked` inside an `srun --partition=all_serial` step, with an empty cache, and it downloads the packages. Whether jobs on the GPU nodes (`all_usr_prod`) do is unknown, so jobs there must work offline.
+- **The login nodes' GPUs can't run this project's PyTorch:** `ailb-login-02` runs NVIDIA driver 470.256.02 (CUDA (Compute Unified Device Architecture) 11.4 at most), while the CUDA 12.6 build needs a driver of the 525 series or newer ([NVIDIA's CUDA compatibility table](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html)) (2026-12-02). So no GPU work runs on `all_serial` ([ED-0002](decisions/ED-0002-cluster-partition.md)).
 - **The login node's `/tmp` is a local disk** (71 GB free on 2026-11-01), not visible from compute nodes: fine for temporary files of commands run on the login node, never for files a job must read.

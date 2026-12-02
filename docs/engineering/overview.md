@@ -44,6 +44,7 @@ Reference: [setup.md](setup.md#4-python-with-uv).
 
 - A recorded local run executes from a **frozen copy** of the code, deleted at the end, so you can keep editing while it runs.
 - A quick try (`uv run python -m tsmerge.<module>`) or a debugger session isn't recorded: its outputs go to `outputs/scratch/`.
+- **Before writing training, evaluation or merging code:** [pytorch.md](pytorch.md), the PyTorch pitfalls that can silently corrupt results, each with what to do in code.
 
 ![A recorded local run, step by step](assets/local-run.png)
 
@@ -57,21 +58,18 @@ Reference: [running.md](running.md#running-locally).
 
 *Source: [assets/machines-and-storage.mmd](assets/machines-and-storage.mmd)*
 
-| Script (`scripts/cluster/`) | What it does | Why |
-|---|---|---|
-| `setup_remote.sh` | Builds the cluster's environment from `uv.lock`, as a Slurm step on the free `all_serial` partition | The same environment as yours; never heavy work on the shared login node ([ED-0008](decisions/ED-0008-environment-integrity.md)) |
-| `submit.sh` | Creates the run folder, freezes the code, records provenance, writes `run.json`, submits the job | One command per run, every Slurm option preset ([ED-0010](decisions/ED-0010-safe-submissions.md), [ED-0013](decisions/ED-0013-default-job-resources.md)) |
-| `job.sbatch` | The generic job: checks the environment and the GPU, runs the command, **always records how it ended** | A run's status is reliable even on time-outs and cancels ([ED-0006](decisions/ED-0006-run-endings.md)) |
-| `status.sh`, `logs.sh` | Your queue or one job's state; the end of a job's output | Follow jobs without remembering Slurm commands |
-| `pull.sh` | Copies runs back into `outputs/runs/`, without code and (unless asked) checkpoints | Cluster storage isn't backed up ([ED-0025](decisions/ED-0025-run-safety.md)) |
-| `defaults.sh` | Every Slurm setting: partition, allowed GPU models, CPUs (central processing units), time limit | Settings are decisions, so they're committed in one place ([ED-0002](decisions/ED-0002-cluster-partition.md), [ED-0027](decisions/ED-0027-gpu-pool.md)) |
-| `common.sh` | Shared helpers: loads `.env`, checks the connection, copies code, builds the provenance patch | Written once, used by every script |
-| `run_info.py` | Adds where and how a run ran (host, GPU, versions, start, end, status) to `run.json` | Used by cluster jobs and local runs alike |
-| `check_gpu.py` | Stops a job at once on a GPU this PyTorch can't use | A clear error instead of a cryptic one ([ED-0004](decisions/ED-0004-gpu-allow-list.md)) |
+**The cycle:** `submit.sh` sends a run, `status.sh` and `logs.sh` follow it, `pull.sh` brings its results back into `outputs/runs/`.
 
-- **Before using the cluster each session:** `scripts/start-session.sh` unlocks your SSH (Secure Shell) keys and opens one shared connection, so scripts never ask for passwords ([ED-0015](decisions/ED-0015-session-unlock.md)).
+- `submit.sh` freezes the code, records the run and its provenance, and submits one job with every Slurm option preset in `defaults.sh` ([ED-0010](decisions/ED-0010-safe-submissions.md), [ED-0013](decisions/ED-0013-default-job-resources.md)).
+- Every job runs `job.sbatch`, which checks the environment and the GPU, runs the command and **always records how the run ended** ([ED-0006](decisions/ED-0006-run-endings.md)).
+- The cluster's environment is built from `uv.lock` by `setup_remote.sh`, as a Slurm step, never as heavy work on the shared login node ([ED-0008](decisions/ED-0008-environment-integrity.md)).
+- Cluster storage isn't backed up, so runs come home with `pull.sh` ([ED-0025](decisions/ED-0025-run-safety.md)).
+- What each script and file does: [scripts/cluster/README.md](../../scripts/cluster/README.md).
+
+- **Before using the cluster each session:** `scripts/start-session.sh` unlocks your SSH (Secure Shell) keys and the cluster connection.
+  - What it does and when: [scripts/README.md](../../scripts/README.md#start-sessionsh); why: [ED-0015](decisions/ED-0015-session-unlock.md).
 - **Personal values** (account, paths, keys) live in the git-ignored `.env`; its template is `.env.example` ([ED-0014](decisions/ED-0014-personal-values.md)).
-- **Lessons the cluster taught us** are in [cluster.md](cluster.md#observed-behavior): the file limit suspected on `/homes`, the 24 GB rule, no requeueing, the unreachable data node.
+- **Lessons the cluster taught us** are in [cluster.md](cluster.md#observed-behavior): the 24 GB rule, no requeueing, the unreachable data node, the login nodes' old driver; and [keeping the home lean](cluster.md#keeping-the-home-lean).
 
 ![One cluster run, from submit.sh to the pulled results](assets/cluster-run.png)
 
@@ -102,7 +100,7 @@ Experiments are named `e<NNNN>-<slug>`, e.g. `e0001-joint-vs-merge` ([ED-0032](d
 
 | Piece | What it does | Why |
 |---|---|---|
-| `scripts/check.sh` | Runs every check: lockfile, ruff lint and format, shellcheck, the tests, the diagrams | One list of checks, used by people, hooks and agents ([ED-0012](decisions/ED-0012-code-checks.md)) |
+| `scripts/check.sh` | Runs every check a commit must pass ([CONTRIBUTING.md](../../CONTRIBUTING.md#checks-before-committing)) | One list of checks, used by people, hooks and agents ([ED-0012](decisions/ED-0012-code-checks.md)) |
 | `.githooks/pre-commit` | Runs `check.sh` on every commit | No commit skips the checks |
 | `.githooks/commit-msg` | Rejects messages that aren't Conventional Commits | A readable history |
 | `.shellcheckrc` | ShellCheck's options, shared by `check.sh` and the editor | Both check scripts the same way |
@@ -136,31 +134,26 @@ Setting it up: [setup.md](setup.md#9-vs-code); using it: [running.md](running.md
 ## 9. AI agent tooling
 
 - `CLAUDE.md`: the rules AI agents follow in this repository.
-- `.claude/`: three skills (commit plans; expert reviews by a panel of independent reviewers, with a fixer for mechanical slips; docs consolidation, which makes the docs consistent and compact), their agents, a guard hook that keeps the skills' agents off the cluster and within the files each may write, and the consolidation's state file ([ED-0011](decisions/ED-0011-expert-review-guard.md), [ED-0019](decisions/ED-0019-expert-reviews.md), [ED-0038](decisions/ED-0038-docs-consolidation.md)).
+- `.claude/`: three skills (commit plans; expert reviews by a panel of independent reviewers, with a fixer for mechanical slips; docs consolidation, which makes the docs consistent and compact), their agents, and a guard hook that keeps the skills' agents off the cluster and within the files each may write ([ED-0011](decisions/ED-0011-expert-review-guard.md), [ED-0019](decisions/ED-0019-expert-reviews.md), [ED-0038](decisions/ED-0038-docs-consolidation.md)).
   - Details: [.claude/README.md](../../.claude/README.md).
 
 ## 10. The research: literature, knowledge, method
 
-- `docs/research/literature/`: one verified distillation note per paper, the source of truth for what it says, and code references (a checklist per library).
-  - `references.bib` there is the bibliography, one entry per source, keyed by bibkey (`ilharco2023editing`).
-- `docs/research/knowledge/`: general theory for people, one concept per doc (signals, time series, data preparation, evaluation, anomaly detection, drift, models, learning); figures drawn by one script per `assets/` folder.
-- `docs/research/method/`: everything specific to this work (protocol, experiments, findings), created as it's needed.
-- `docs/research/decisions/` and `docs/research/questions/`: research decisions (`RD-`) and open research questions (`RQ-`), including how the research docs themselves work.
-- The PDFs themselves stay local, in the git-ignored `docs/research/literature/papers/` folder, beside their notes: the repository is public, and most papers can't be redistributed ([RD-0001](../research/decisions/RD-0001-literature.md)).
+The research lives in `docs/research/`: paper notes and the bibliography, general theory, this work's method, and the research decisions and questions; the PDFs stay local ([section 11](#11-on-your-machine-only-git-ignored)).
 
-Reference: [docs/research/README.md](../research/README.md).
+How the docs are organized: [docs/README.md](../README.md); the research area: [docs/research/README.md](../research/README.md).
 
 ## 11. On your machine only (git-ignored)
 
 | Path | Holds |
 |---|---|
 | `outputs/runs/` | local runs and pulled cluster runs |
-| `outputs/scratch/` | outputs of quick tries and debug sessions |
-| `outputs/jobs.log` | one line per submitted cluster job |
-| `outputs/expert-reviews/` | expert-review reports |
+| `outputs/scratch/` | outputs of quick tries and debug sessions, overwritten each time |
+| `outputs/jobs.log` | one line per submitted cluster job: job id, run id, experiment, date, command |
+| `outputs/expert-reviews/` | expert-review reports ([.claude/README.md](../../.claude/README.md)) |
 | `outputs/docs-consolidations/` | docs-consolidation runs: plan, changes, check |
 | `outputs/agent-guard.log` | the agent guard's log: every call of the skills' agents, allowed or blocked |
-| `outputs/pages/` | papers' pages rendered as images |
+| `outputs/pages/` | papers' pages rendered as images, for their notes ([literature README](../research/literature/README.md)) |
 | `data/` | datasets ([ED-0020](decisions/ED-0020-dataset-location.md)) |
 | `docs/research/literature/papers/` | the papers' PDFs, named by bibkey ([RD-0001](../research/decisions/RD-0001-literature.md)) |
 | `.env` | your personal values |
@@ -171,7 +164,7 @@ Back up `outputs/` regularly: it exists nowhere else ([running.md](running.md#sa
 
 ## Every file in the repository
 
-Every tracked file that isn't a doc, decision, question or diagram, with what it's for. A test (`tests/test_inventory.py`) fails when a file is missing here, so this list stays complete.
+Every file in the repository, with what it's for, unless it is Markdown (`.md`, indexed by its folder's README) or sits in an `assets/` folder (listed in that folder's README). A test (`tests/test_inventory.py`) checks it, so this list stays complete.
 
 ### Root
 
@@ -240,4 +233,9 @@ Every tracked file that isn't a doc, decision, question or diagram, with what it
 | `.claude/skills/expert-review/scripts/check_hygiene.py` | review check: personal data, secrets, links, ids, US English |
 | `.claude/skills/expert-review/scripts/check_citations.py` | review check: every finding's quoted line exists |
 | `.claude/skills/expert-review/scripts/save_report.py` | saves the aggregator's report to its file |
+
+### Research
+
+| File | What it's for |
+|---|---|
 | `docs/research/literature/references.bib` | the bibliography of the papers the project reads |

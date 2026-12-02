@@ -6,7 +6,7 @@
 
 ## Problem
 
-Raised by the first expert review (2026-11-01, items H3, M1, L22):
+Raised by the first expert review (2026-11-01):
 
 - A run submitted with uncommitted changes recorded them in `patch.diff`, but inside `code/`, which `pull.sh` skips.
   - Back on your machine, only `"git_dirty": true` remained.
@@ -37,7 +37,7 @@ Option B, with a warning:
 - `submit.sh` captures, **before sending anything**, the status and a binary-safe patch of every difference from the commit, **new files included** (git's diff against a temporary copy of the index; your staging area is never touched);
 - both go to `<run>/provenance/` (`patch.diff`, `git-status.txt`), outside `code/`, so `pull.sh` brings them back;
 - a dirty submission prints a warning, but isn't blocked;
-- rebuilding a run's code: [running.md](../running.md#rebuilding-a-runs-code).
+- rebuilding a run's code: [runs.md](../runs.md#rebuilding-a-runs-code).
 
 **Verified:** locally, the commit plus the patch rebuilt every one of 24 changed or new files identically; on the cluster, the patch came back with the pull (2026-11-01).
 

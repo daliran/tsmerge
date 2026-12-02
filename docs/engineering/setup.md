@@ -9,16 +9,7 @@ Everything here works on **native Linux** and on **WSL2 on Windows** (the Window
 **WSL2:**
 
 - Run everything from a WSL shell, never from PowerShell: the scripts need Linux `git`, `ssh` and `rsync`.
-- Enable **systemd** (Ubuntu distros created on older WSL versions boot without it, and then services such as `snapd` and `cron` don't run, and Ubuntu release upgrades hang). Needs WSL 0.67.6 or newer (`wsl --version` in PowerShell):
-
-  ```bash
-  sudo tee /etc/wsl.conf > /dev/null <<'EOF'
-  [boot]
-  systemd=true
-  EOF
-  ```
-
-  Then restart WSL from PowerShell with `wsl --shutdown`, open a new WSL shell, and check that `ps -p 1 -o comm=` prints `systemd`.
+- Check that WSL boots with **systemd**: `ps -p 1 -o comm=` prints `systemd`. If not, see [Troubleshooting](#troubleshooting).
 - WSL doesn't reboot with `sudo reboot`: restart it with `wsl --shutdown` from PowerShell, then open a new WSL shell (in VS Code: *Reconnect*).
 
 ## 1. Base tools
@@ -28,7 +19,7 @@ sudo apt update
 sudo apt install make rsync openssh-client curl keychain git-lfs shellcheck
 ```
 
-(Ubuntu/Debian; Ubuntu 24.04 LTS (long-term support) recommended, since older releases ship outdated packages. On other distributions, install the same packages with their package manager.)
+(Ubuntu/Debian; Ubuntu 24.04 LTS (long-term support) recommended, since older releases ship outdated packages: upgrading is in [Troubleshooting](#troubleshooting). On other distributions, install the same packages with their package manager.)
 
 What three of them are for:
 
@@ -36,17 +27,11 @@ What three of them are for:
 - `git-lfs` (Git Large File Storage) stores large binary files outside the normal git history, if the repository ever needs it.
 - `shellcheck` checks the shell scripts for bugs (see [CONTRIBUTING.md](../../CONTRIBUTING.md#checks-before-committing)).
 
-**Upgrading an older Ubuntu** goes one LTS at a time (20.04 → 22.04 → 24.04): run `sudo do-release-upgrade`, restart (on WSL2: `wsl --shutdown`), and repeat.
-
-- On WSL2, enable systemd first (above).
-- When the upgrade asks whether to keep a locally modified configuration file you never edited on purpose, take the package maintainer's version.
-- Afterwards, re-add any PPA (personal package archive; the upgrade disables them) and run `sudo apt autoremove`.
-
 ## 2. Git
 
 ### Install a current git
 
-Distribution packages often ship an old git, and some options below need 2.37 or newer. On Ubuntu, use the official git PPA:
+Distribution packages often ship an old git, and some options below need 2.37 or newer. On Ubuntu, use the official git PPA (personal package archive):
 
 ```bash
 sudo add-apt-repository ppa:git-core/ppa
@@ -54,17 +39,24 @@ sudo apt update && sudo apt install git
 git --version
 ```
 
-After an Ubuntu release upgrade, the PPA is left disabled and pointing at the old release: delete its old file in `/etc/apt/sources.list.d/` (`git-core-ubuntu-ppa-<old release>.*`) and run the commands above again.
-
 ### Configure it
 
-Once per machine:
+Once per machine. **What the repository needs:**
 
 ```bash
 # Identity (the same email as on GitHub)
 git config --global user.name "<your name>"
 git config --global user.email "<your email>"
 
+# Line endings: convert CRLF (carriage return + line feed) to LF (line feed) on commit, never the other way
+git config --global core.autocrlf input
+```
+
+The repository's git hooks are turned on per clone, with `core.hooksPath`, in [step 6](#6-the-repository).
+
+**Personal preferences** (recommended, not required):
+
+```bash
 # Pull: rebase local commits on top of the remote's instead of creating merge commits,
 # stashing and restoring uncommitted changes automatically
 git config --global pull.rebase true
@@ -77,9 +69,6 @@ git config --global push.default current          # push the current branch to t
 git config --global push.autoSetupRemote true     # the first push sets the upstream, no -u needed
 git config --global push.followTags true          # push annotated tags with their commits
 git config --global fetch.prune true              # drop refs to branches deleted on the remote
-
-# Line endings: convert CRLF (carriage return + line feed) to LF (line feed) on commit, never the other way
-git config --global core.autocrlf input
 
 # Editor for commit messages and rebases ("nano" works too)
 git config --global core.editor "code --wait"
@@ -95,7 +84,7 @@ git config --global commit.verbose true           # show the diff in the editor 
 git config --global branch.sort -committerdate    # `git branch` lists recent branches first
 git config --global help.autocorrect prompt       # "git stauts" → asks to run "git status"
 
-# Git LFS hooks
+# Git LFS hooks, for when a repository stores large files with it
 git lfs install
 ```
 
@@ -109,7 +98,7 @@ Check with `git config --global --list`.
 Use **one key per host**: one for GitHub, one for the cluster.
 
 - Each key is named after what it is for, and `~/.ssh/config` pins every host to its own key, so ssh never offers the wrong one.
-- The compute scripts reach the cluster through the alias `ailb`.
+- The compute scripts reach the cluster through an SSH alias, read from `CLUSTER_HOST` in `.env`. **These docs assume `CLUSTER_HOST=ailb`**, as in `.env.example`: with another alias, set it there, and read `ailb` in the docs as yours.
 - The real host and user names live only in your `~/.ssh/config`, never in the repository.
 
 ### Get the keys
@@ -131,7 +120,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_ailb   -C "<your-email>"
 Then register each public key (`.pub`):
 
 - **GitHub:** GitHub → Settings → SSH and GPG keys → *New SSH key*, type *Authentication key*; paste the output of `cat ~/.ssh/id_ed25519_github.pub`.
-- **Cluster:** follow the cluster's documentation. Where password login is allowed: `ssh-copy-id -i ~/.ssh/id_ed25519_ailb.pub <cluster-user>@<login-host>`.
+- **Cluster:** follow the cluster's documentation. Where password login is allowed: `ssh-copy-id -i ~/.ssh/id_ed25519_ailb.pub <username>@<login-host>`.
 
 **WSL2, keys already on Windows:** WSL has its own `~/.ssh`, separate from Windows' `C:\Users\<you>\.ssh`.
 
@@ -158,7 +147,7 @@ Host github.com
 
 Host ailb
   HostName <login-host>
-  User <cluster-user>
+  User <username>
   IdentityFile ~/.ssh/id_<type>_ailb
   IdentitiesOnly yes
   ControlMaster auto
@@ -180,38 +169,17 @@ chmod 644 ~/.ssh/*.pub
 
 ### Unlock everything once per session
 
-Keys with a passphrase, and a cluster that asks for a password after the key, would mean typing passwords all the time. Instead, a working session starts with **one explicit step** that asks for everything once, and every terminal then reuses it.
+A working session starts with one explicit step, `scripts/start-session.sh`, that asks for every passphrase and the cluster password once; what it does and when to run it is in [scripts/README.md](../../scripts/README.md#start-sessionsh). It needs two things set up once:
 
-**1. Terminals never ask.** In `~/.bashrc`, use `keychain` with `--noask`: each terminal joins the running SSH agent but never prompts for a passphrase.
+- **Terminals never ask.** In `~/.bashrc`, use `keychain` with `--noask`: each terminal joins the running SSH agent but never prompts for a passphrase.
 
-```bash
-eval "$(keychain --eval --quiet --noask)"
-```
+  ```bash
+  eval "$(keychain --eval --quiet --noask)"
+  ```
 
-**2. List your keys in `.env`.** Copy `.env.example` to `.env` (git-ignored) and set `SSH_KEYS` to the keys to unlock, e.g. `SSH_KEYS="id_<type>_github id_<type>_ailb"`.
+- **Your keys are listed in `.env`,** created with the repository in [step 6](#6-the-repository).
 
-**3. Start each session with the session script**, from the repository:
-
-```bash
-scripts/start-session.sh
-```
-
-It unlocks the keys and the cluster connection, asking only for what isn't unlocked yet, and checks both; it is safe to rerun. Its steps: [scripts/README.md](../../scripts/README.md#start-sessionsh).
-
-**How long a session lasts:**
-
-- the keys stay unlocked until WSL or the machine restarts (on WSL2, WSL also stops by itself some time after every terminal and VS Code window is closed);
-- the cluster connection stays open until it has gone unused for 8 hours (`ControlPersist`), or until the network drops; after that, rerun the script.
-
-**Why it matters beyond convenience:** the cluster scripts run ssh non-interactively, where nobody can type a password. Without an unlocked key and an open connection they fail with `Permission denied`.
-
-Check the loaded keys with `ssh-add -l`, and the cluster connection with `ssh -O check ailb`.
-
-**From VS Code:** the task *Start session (unlock SSH and the cluster)* runs the same script.
-
-To run it whenever VS Code opens the repository, add `"runOptions": { "runOn": "folderOpen" }` to that task in your copy of `.vscode/tasks.json` (VS Code asks once to allow automatic tasks).
-
-It then prompts on every folder open, even when you only read code.
+**From VS Code:** to run the session task whenever VS Code opens the repository, add `"runOptions": { "runOn": "folderOpen" }` to the task *Start session (unlock SSH and the cluster)* in your copy of `.vscode/tasks.json` (VS Code asks once to allow automatic tasks). It then prompts on every folder open, even when you only read code.
 
 ### Check
 
@@ -223,7 +191,7 @@ ssh ailb hostname        # second time: returns instantly (connection reused)
 
 **If the cluster asks for a password after the key** (`ssh -v` shows `Authenticated using "publickey" with partial success`), it requires both.
 
-Scripts can't type the password, so start each working session with `scripts/start-session.sh`: it opens the shared connection and asks for the password once ([running.md](running.md#start-each-session)).
+Scripts can't type the password, so start each working session with `scripts/start-session.sh`: it opens the shared connection and asks for the password once ([scripts/README.md](../../scripts/README.md#start-sessionsh)).
 
 Your cluster account is prepared once, in [step 7](#7-the-cluster-once-per-account).
 
@@ -301,25 +269,32 @@ The driver must be recent enough for the CUDA version of the PyTorch build pinne
 
 ## 6. The repository
 
-Clone it over SSH, create the environment and check it:
+Clone it over SSH, turn on its git hooks, create the environment and check it:
 
 ```bash
 git clone git@github.com:<owner>/tsmerge.git
 cd tsmerge
+git config core.hooksPath .githooks
 uv sync
 uv run --locked pytest
 uv run python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 scripts/run_local.sh hello python -m tsmerge.hello
 ```
 
+- The hooks run the checks on every commit ([CONTRIBUTING.md](../../CONTRIBUTING.md#git-hooks-the-checks-run-by-themselves)).
 - The `torch` line prints `True` when PyTorch sees the GPU.
 - The last line is a complete recorded run: it should end with `completed (exit code 0)`, and its folder appears in `outputs/runs/hello/` ([running.md](running.md#running-locally)).
 
-- Turn on the repository's git hooks, which run the checks on every commit ([CONTRIBUTING.md](../../CONTRIBUTING.md#git-hooks-the-checks-run-by-themselves)):
+**Create your `.env`,** the git-ignored file with your personal values ([ED-0014](decisions/ED-0014-personal-values.md)):
 
-  ```bash
-  git config core.hooksPath .githooks
-  ```
+```bash
+cp .env.example .env
+```
+
+- Set `SSH_KEYS` to the keys to unlock each session, e.g. `SSH_KEYS="id_<type>_github id_<type>_ailb"`; then open the session with `scripts/start-session.sh`.
+- The cluster values come in [step 7](#7-the-cluster-once-per-account).
+
+Then:
 
 - An existing clone made over HTTPS (Hypertext Transfer Protocol Secure) can switch to SSH: `git remote set-url origin git@github.com:<owner>/tsmerge.git`.
 - **WSL2:** clone into the WSL filesystem (e.g. under `~`), **not** under `/mnt/c` or `/mnt/d`: the Windows drives are much slower for git, uv and rsync.
@@ -330,7 +305,7 @@ scripts/run_local.sh hello python -m tsmerge.hello
 
 Prepares your account on the Unimore cluster ([cluster.md](cluster.md)) to run this project's jobs. It needs the SSH setup of [step 3](#3-ssh-github-and-the-cluster) and the repository of [step 6](#6-the-repository).
 
-1. **Personal values:** in the `.env` created in [step 3](#unlock-everything-once-per-session), fill in the rest: the Slurm account (`susage` on the cluster lists yours), and your home and work folders on the cluster.
+1. **Personal values:** in the `.env` created in [step 6](#6-the-repository), fill in the rest: the Slurm account (`susage` on the cluster lists yours), and your home and work folders on the cluster.
 2. **Open the session:** `scripts/start-session.sh`.
 3. **Install uv on the cluster**, once per account (a few seconds, on the login node; same installer as on your machine, [step 4](#4-python-with-uv)):
 
@@ -441,8 +416,21 @@ Nothing to set by hand: `.vscode/settings.json` holds it.
 
 - **`Permission denied (publickey)` from GitHub:** check which key ssh offers and whether GitHub accepts it: `ssh -v -T git@github.com 2>&1 | grep -E "Offering|accepts"`.
   - If it is accepted but still fails, the key has a passphrase and no prompt was possible (scripts, `BatchMode`): load it with `keychain`.
-- **`Permission denied (password)` from the cluster:** the key was accepted but the cluster also wants a password; run `scripts/start-session.sh` first, which opens the shared connection and asks for the password once ([running.md](running.md#start-each-session)).
-- **`do-release-upgrade` hangs** (the log shows it stuck on `snap list`): systemd isn't enabled in WSL2; see the WSL2 notes at the top.
+- **`Permission denied (password)` from the cluster:** the key was accepted but the cluster also wants a password; run `scripts/start-session.sh` first, which opens the shared connection and asks for the password once ([scripts/README.md](../../scripts/README.md#start-sessionsh)).
+- **WSL2 boots without systemd** (`ps -p 1 -o comm=` doesn't print `systemd`): Ubuntu distros created on older WSL versions boot without it, and then services such as `snapd` and `cron` don't run, and Ubuntu release upgrades hang (`do-release-upgrade` stuck on `snap list`). Enable it; this needs WSL 0.67.6 or newer (`wsl --version` in PowerShell):
+
+  ```bash
+  sudo tee /etc/wsl.conf > /dev/null <<'EOF'
+  [boot]
+  systemd=true
+  EOF
+  ```
+
+  Then restart WSL from PowerShell with `wsl --shutdown`, open a new WSL shell, and check again.
+- **Ubuntu older than 24.04:** upgrade one LTS at a time (20.04 → 22.04 → 24.04): run `sudo do-release-upgrade`, restart (on WSL2: `wsl --shutdown`), and repeat.
+  - On WSL2, enable systemd first (above).
+  - When the upgrade asks whether to keep a locally modified configuration file you never edited on purpose, take the package maintainer's version.
+  - Afterwards, re-add any PPA (the upgrade disables them) and run `sudo apt autoremove`. The git PPA ([step 2](#2-git)) is left disabled and pointing at the old release: delete its old file in `/etc/apt/sources.list.d/` (`git-core-ubuntu-ppa-<old release>.*`) and add it again.
 - **`UNPROTECTED PRIVATE KEY FILE`:** the key's permissions are too open; `chmod 600` it. On WSL2, this is what happens with keys used directly from `/mnt/c`.
 - **`ssh ailb` is slow every time:** the `Control*` lines aren't used; check that you edited the right `~/.ssh/config` (WSL's, on Windows).
 - **`ssh ailb` asks for a password every time:** the key isn't registered on the cluster, or `IdentityFile` points to the wrong file.

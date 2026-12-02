@@ -6,12 +6,12 @@
 
 ## Problem
 
-Raised by the first expert review (2026-11-01, item H1):
+Raised by the first expert review (2026-11-01):
 
 - `run.json`'s end record was written by the job script's last line, after the command.
 - When Slurm stops a job (time limit, `scancel`, out of memory), the script dies before that line, so the run stayed `"running"` forever, with no end time or exit code.
 - With a 1-hour default time limit, timeouts would be routine: dead runs would be indistinguishable from live ones, and only `sacct`, whose records expire, would know the truth.
-- Related (M11): Python buffers output written to a file, so a stopped job also lost its last log lines.
+- Related: Python buffers output written to a file, so a stopped job also lost its last log lines.
 
 ## Options
 

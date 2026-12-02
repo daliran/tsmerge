@@ -12,9 +12,10 @@ New to the repository? Read in this order; the [contents](#contents) below say w
 2. [setup.md](setup.md): prepare your machine and your cluster account, once.
 3. [running.md](running.md): run things day to day, locally and on the cluster.
 4. [runs.md](runs.md): what a run is and what it records, to read and analyze results.
-5. [cluster.md](cluster.md): the cluster's facts and rules, when you need one.
-6. [decisions/](decisions/README.md) and [questions/](questions/README.md): why things are as they are, and what is still open.
-7. [CONTRIBUTING.md](../../CONTRIBUTING.md): how a change gets in.
+5. [pytorch.md](pytorch.md): the PyTorch pitfalls, before writing training, evaluation or merging code.
+6. [cluster.md](cluster.md): the cluster's facts and rules, when you need one.
+7. [decisions/](decisions/README.md) and [questions/](questions/README.md): why things are as they are, and what is still open.
+8. [CONTRIBUTING.md](../../CONTRIBUTING.md): how a change gets in.
 
 ## Contents
 
@@ -26,7 +27,7 @@ New to the repository? Read in this order; the [contents](#contents) below say w
 | [running.md](running.md) | Daily operation: running locally and on the cluster, debugging, getting results back | every working day |
 | [runs.md](runs.md) | What a run is: concepts, experiment names, run ids, folder layout, what each record holds (`run.json`, `config.json`, metrics, curves), statuses, provenance | when reading or analyzing runs |
 | [pytorch.md](pytorch.md) | PyTorch pitfalls that can silently corrupt training, evaluation or model merging, each verified, with what to do in code | before writing or reviewing training, evaluation or merging code |
-| [assets/](assets/README.md) | The diagrams shown in these docs (Mermaid sources and rendered images), and how diagrams work everywhere in the repository | when changing a diagram |
+| [assets/](assets/README.md) | The diagrams shown in these docs (Mermaid sources and rendered images), and how Mermaid diagrams work everywhere in the repository | when changing a diagram |
 | [decisions/](decisions/README.md) | Engineering decisions (`ED-NNNN`): template, rules, index | before changing how things work |
 | [questions/](questions/README.md) | Open engineering questions (`EQ-NNNN`): template, rules, index. The goal is zero: answered questions become decisions or docs | when something isn't decided yet |
 

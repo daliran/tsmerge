@@ -19,7 +19,7 @@ PyTorch wheels ship their own CUDA (Compute Unified Device Architecture, NVIDIA'
 
 The cluster's `all_usr_prod` partition has 87 GPUs, from Pascal (GTX 1080) to Blackwell (RTX PRO 6000) ([GPU inventory](../cluster.md#partitions-and-gpus)).
 
-The drivers seen on its nodes are 535 (CUDA ≤ 12.2 natively). The local driver supports CUDA up to 13.4.
+The drivers seen on its nodes are 535 (CUDA ≤ 12.2 natively). A local workstation with a current NVIDIA driver supports every CUDA version below, so the cluster's drivers are the constraint.
 
 The cluster also offers its own Python and PyTorch as modules (Python 3.9–3.11; PyTorch 2.7 and 2.8 with CUDA 12.6).
 
@@ -63,14 +63,14 @@ GPU coverage is counted on the 87 GPUs of `all_usr_prod`.
 - **Environment manager:** uv everywhere, for reproducibility. The cluster's Python and PyTorch modules are not used.
 - **Python:** exactly **3.12.16** (`.python-version`), managed by uv only (`python-preference = "only-managed"`).
   - So every machine runs the same Python build, never the system one.
-  - Pinning only `3.12` would let another machine pick a newer 3.12.x (first expert review, item L21).
+  - Pinning only `3.12` would let another machine pick a newer 3.12.x (raised by the first expert review).
 - **The repository's own tooling uses the same Python:**
   - scripts run with `uv run`;
-  - the guard hook, which runs on every tool call, uses the project environment's Python directly (`.venv/bin/python`), the fastest way to start it (first expert review, item L4).
+  - the guard hook, which runs on every tool call, uses the project environment's Python directly (`.venv/bin/python`), the fastest way to start it (raised by the first expert review).
 
 **Verified** (2026-11-02):
 
-- locally, on the RTX 2070 SUPER (driver supporting CUDA 13.4): matrix multiply, a cuDNN (NVIDIA's CUDA Deep Neural Network library) convolution and a backward pass;
+- locally, on a Turing GPU with a current driver: matrix multiply, a cuDNN (NVIDIA's CUDA Deep Neural Network library) convolution and a backward pass;
 - on the cluster, with driver 535.247.01: the same operations on an RTX 2080-class node (`germano`) and an RTX A5000 node (`huber`), through CUDA's compatibility within 12.x; then the project environment, rebuilt with 2.14.1, ran the `hello` job.
 - Not tested directly: RTX 2080 Ti nodes (out of service at the time; same architecture as `germano`) and L40S (refused alone on `all_usr_prod` by the 24 GB rule, [ED-0027](ED-0027-gpu-pool.md)).
 

@@ -8,9 +8,9 @@
 
 The first build of the environment on the Unimore cluster (`setup_remote.sh`) failed twice with `Disk quota exceeded` in the home folder, while uv was unpacking PyTorch.
 
-- **Space was not the cause:** about 25 of 100 GB were used.
+- **Space was not the cause:** about a quarter of the 100 GB was used.
 - **The number of files is the likely cause:**
-  - the home held about 186,000 files when the build failed, and the failure always came while *creating* files.
+  - the home held very many files when the build failed (old VS Code server versions, caches, other projects), and the failure always came while *creating* files.
   - `squota` reports usage in "chunks" but shows no limit for them, and the documentation states no file limit.
   - A limit on the number of files is therefore a **hypothesis**, consistent with every observation but not confirmed.
 
@@ -21,7 +21,7 @@ The first build of the environment on the Unimore cluster (`setup_remote.sh`) fa
 
 **When the cache is used.** Only while installing packages: `uv sync` in `setup_remote.sh`, on the login node, once per change of `uv.lock` or of uv. Jobs never use it: they run the environment's Python directly.
 
-**Immediate fix:** `uv cache prune` removed 50,170 unused files (11 GB); the build then succeeded.
+**Immediate fix:** `uv cache prune` removed tens of thousands of unused files; the build then succeeded.
 
 ## Options
 
@@ -49,10 +49,10 @@ Option B.
 
 - The home holds only the environment itself (about 17,600 files now), not a second copy of it.
 - A rebuild takes a few minutes longer for the downloads.
-- The file-count limit of `/homes` stays a hypothesis until the HPC (high-performance computing) helpdesk confirms it ([EQ-0012](../questions/EQ-0012-home-file-limit.md)); [cluster.md](../cluster.md#observed-behavior) records the observation.
-- Other things in the cluster home add to the file count and are not managed by this repository (VS Code's server, other projects, other caches): see [cluster.md](../cluster.md#observed-behavior).
+- The file-count limit of `/homes` stays a hypothesis: the official documentation describes none. Instead of measuring it, the home is kept lean ([cluster.md](../cluster.md#keeping-the-home-lean)).
+- Other things in the cluster home add to the file count and are not managed by this repository (VS Code's server, other projects, other caches): see [cluster.md](../cluster.md#keeping-the-home-lean).
 
 ## Revisit if
 
-- the HPC helpdesk confirms or rules out the file-count limit on `/homes`;
+- a file-count limit on `/homes` is confirmed or ruled out (e.g. by the HPC (high-performance computing) helpdesk), or a build fails again in a lean home;
 - rebuilds become frequent enough that downloading 2.5 GB each time hurts.

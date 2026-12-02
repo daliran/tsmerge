@@ -17,12 +17,12 @@
 - **A. A local runner, `scripts/run_local.sh`,** that creates the same run folder and records as `submit.sh`, in `outputs/runs/`; plain `uv run` stays for quick tries.
 - **B. No local records:** simpler, but local results leave no trace.
 
-### Where a local run executes from (code size today: 90 files, 704 KB, copied in 0.05 s)
+### Where a local run executes from (code size today: 454 files, 15 MB, copied in about 0.1 s)
 
 | | During the run | After the run |
 |---|---|---|
 | **1. The working tree** | edits during the run can leak into it | nothing to clean |
-| **2. A frozen copy in `code/`, kept** | safe to keep editing | about 0.7 MB per run kept |
+| **2. A frozen copy in `code/`, kept** | safe to keep editing | about 15 MB per run kept |
 | **3. A frozen copy in `code/`, deleted at the end** | safe to keep editing | commit + `patch.diff` rebuild it, as for pulled cluster runs |
 
 ## Decision
@@ -41,7 +41,7 @@
 
 **Verified** (2026-11-02): a completed, a failed (exit code 3) and a Ctrl-C run recorded `completed`, `failed` and `canceled`, with the code copy removed; covered by `tests/test_run_local.py`.
 
-The same day, a cluster run (job 178372) wrote `output.log` and `launcher: cluster`, so pulled and local runs have the same files.
+The same day, a cluster run wrote `output.log` and `launcher: cluster`, so pulled and local runs have the same files.
 
 ## Consequences
 

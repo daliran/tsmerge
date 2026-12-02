@@ -8,6 +8,7 @@ Master's thesis project for the degree in Artificial Intelligence Engineering at
 
 | To… | read |
 |---|---|
+| start, if you're new here | [the reading order](docs/engineering/README.md#reading-order) |
 | understand how the repository works, and what every file is for | [docs/engineering/overview.md](docs/engineering/overview.md) |
 | understand how the knowledge is organized | [docs/README.md](docs/README.md) |
 | set up your machine and cluster account | [docs/engineering/setup.md](docs/engineering/setup.md) |
@@ -15,4 +16,4 @@ Master's thesis project for the degree in Artificial Intelligence Engineering at
 | find the experiment code | [tsmerge/](tsmerge/README.md) |
 | contribute (decisions, git, checks, commits) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
-AI agents follow [CLAUDE.md](CLAUDE.md).
+AI (artificial intelligence) agents follow [CLAUDE.md](CLAUDE.md).

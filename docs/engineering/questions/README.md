@@ -60,12 +60,6 @@ The smallest step that moves it.
 
 ## Index
 
-By id.
-
-| Id | Question | Status | Opened |
-|---|---|---|---|
-| [EQ-0012](EQ-0012-home-file-limit.md) | Does the cluster's `/homes` limit the number of files? | open | 2026-11-02 |
-| [EQ-0013](EQ-0013-p100-driver.md) | Can the P100 GPUs on `all_serial` run this project's PyTorch? | open | 2026-11-02 |
-| [EQ-0014](EQ-0014-compute-node-internet.md) | Can the cluster's compute nodes reach the internet? | open | 2026-11-02 |
+No open questions. Open ones are listed here by id, in a table: id, question, status, date opened.
 
 **Highest id used:** EQ-0014. The next question takes the number after it, even if earlier questions have been closed and deleted.

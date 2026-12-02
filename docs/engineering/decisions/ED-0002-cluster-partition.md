@@ -3,12 +3,14 @@
 - **Status:** accepted
 - **Date:** 2026-11-01
 - **Decided by:** the author
+- **Answers:** question EQ-0013 (opened 2026-11-02: can the P100 GPUs on `all_serial` run this project's PyTorch?)
+- **Changes:** 2026-12-02: no GPU work on `all_serial`: the login nodes' NVIDIA driver (470) is too old for the CUDA 12.6 build, so their P100 GPUs can't run it
 
 ## Problem
 
 Every job on the cluster runs on a partition, and the partitions differ in hardware and cost. The project needs a rule for which partition each kind of work uses, so that jobs neither pay for what they don't need nor take GPUs (graphics processing units) meant for others.
 
-The Unimore AImageLab-HPC (high-performance computing) Slurm cluster has three GPU partitions ([documentation](https://ailb-web.ing.unimore.it/coldfront/documentation/UKN8n)):
+The Unimore AImageLab-HPC (high-performance computing) Slurm cluster has three GPU partitions ([documentation](https://ailb-hpc.ing.unimore.it/coldfront/documentation/UKN8n)):
 
 - the default `all_serial`, free, on the 2 login nodes;
 - `all_usr_prod`, billed, on every GPU node;
@@ -37,18 +39,21 @@ What bears on the choice:
 - 54 high-end GPUs (45–96 GB), faster, with a higher scheduling priority.
 - Takes high-memory GPUs this project doesn't need.
 
-### C — `all_usr_prod` for GPU work, `all_serial` for CPU-only or light GPU work
+### C — `all_usr_prod` for GPU work, `all_serial` for CPU-only work
 
 - GPU training gets the 87 GPUs of `all_usr_prod`.
 - Light work runs free of charge on `all_serial`, through Slurm, with 4 h per job.
-- On `all_serial`, only the 8 P100 GPUs can run this project's PyTorch: the 16 K80 GPUs are too old for CUDA 12 (Compute Unified Device Architecture, NVIDIA's GPU computing platform) ([ED-0001](ED-0001-python-and-pytorch.md)).
+- `all_serial`'s GPUs can't run this project's PyTorch ([ED-0001](ED-0001-python-and-pytorch.md)), which needs CUDA 12 (Compute Unified Device Architecture, NVIDIA's GPU computing platform):
+  - the 16 K80 GPUs are too old for it;
+  - the 8 P100 GPUs have the kernels, but the login nodes' NVIDIA driver, 470.256.02 (seen on `ailb-login-02`, 2026-12-02), supports CUDA 11.4 at most, while CUDA 12 needs a driver of the 525 series or newer ([NVIDIA's CUDA compatibility table](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html)).
 
 ## Decision
 
 Option C.
 
 - **GPU training and evaluation:** `all_usr_prod`.
-- **CPU-only or very light GPU work:** `all_serial`, always through `sbatch` or `srun`.
+- **CPU-only work:** `all_serial`, always through `sbatch` or `srun`.
+- **No GPU work on `all_serial`:** even very light GPU work goes to `all_usr_prod`, billed.
 - **Never `boost_usr_prod`.**
 - **Every job states its partition explicitly**, so a job never lands on `all_serial` by accident.
 - **Never run long or blocking processes directly on a login node**, Python included: the login nodes are shared. Anything that takes more than a few minutes goes through `srun` or `sbatch`, even when it needs no GPU.
@@ -59,10 +64,11 @@ Option C.
   - Blackwell is always excluded ([ED-0001](ED-0001-python-and-pytorch.md));
   - L40S and A40 stay allowed, as part of a mixed list ([ED-0027](ED-0027-gpu-pool.md)).
 - **The memory rule is real:** on `all_usr_prod`, a job asking for more than 24 GB of GPU memory is refused and sent to `boost_usr_prod`, which confirms the author's understanding of the internal rules behind this decision ([cluster.md](../cluster.md#observed-behavior)).
-- **Light GPU work on `all_serial` must request the P100** (`--constraint=gpu_P100_16G`). The P100 node's driver is not verified yet ([EQ-0013](../questions/EQ-0013-p100-driver.md)).
+- **Every GPU job is billed,** short checks and small evaluations included.
 - **Personal values are not part of this decision.** The Slurm account and personal paths stay out of committed files.
 
 ## Revisit if
 
 - the cluster's rules for `boost_usr_prod` change, or a model needs more GPU memory than `all_usr_prod`'s older GPUs offer;
-- the `all_serial` GPUs become unusable for light work, or light work needs a GPU too often.
+- the login nodes' driver reaches the 525 series or newer, so the P100 GPUs could run light GPU work for free;
+- light GPU work becomes frequent enough that its cost matters.

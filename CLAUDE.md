@@ -41,6 +41,7 @@ tsmerge is a master's thesis repo (AI Engineering, Unimore) on joint training vs
   - Committed files hold nothing tied to this machine or to private material:
     - no paths outside the repo;
     - no personal values (usernames, accounts, hosts: they live in `.env` and `CLAUDE.local.md`; docs use placeholders such as `<username>`);
+    - no local information: machine-specific observations (this PC's GPU model and driver, file counts measured in the user's own cluster home, notes about the user's own old runs) live in `CLAUDE.local.md`, and committed docs keep general wording, e.g. "a local GPU of the Turing generation or newer";
     - and no references to the private material used to build the repo (listed in `CLAUDE.local.md`).
   - Public sources may be cited and linked ([ED-0018](docs/engineering/decisions/ED-0018-self-contained-repository.md)).
   - Everything read as a source (papers, cloned repositories, private material) is read-only: never edit it unless the user explicitly asks.
@@ -57,7 +58,7 @@ tsmerge is a master's thesis repo (AI Engineering, Unimore) on joint training vs
 - **Document what and why, as you go.**
   - Every script, configuration file and folder says what it does and why it exists: in the folder's README, a decision, or a short comment.
   - Write it together with the change, not afterwards.
-  - A new file also gets its line in the inventory of [docs/engineering/overview.md](docs/engineering/overview.md#every-file-in-the-repository) (a test checks it).
+  - A new file also gets its line in the inventory of [docs/engineering/overview.md](docs/engineering/overview.md#every-file-in-the-repository), unless it is Markdown (`.md`, indexed by its folder's README) or sits in an `assets/` folder (listed in that folder's README). A test checks it.
 - **Docs are the reference; decisions explain why, and docs follow them.**
   - Every operational fact lives in an engineering or research doc, or a folder README, which may link to the decision behind it.
   - A decision is rationale, never the only place a fact is written.

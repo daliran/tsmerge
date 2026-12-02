@@ -1,11 +1,14 @@
 %% The repository's folders, what each holds, and where to start reading.
-%% Shown in docs/README.md.
-flowchart LR
-  subgraph start["Start here"]
+%% Shown in docs/README.md and docs/engineering/overview.md.
+%% Two rows of three groups, so the picture stays narrow enough to read.
+%% The groups are declared right to left in each row: the renderer places the first one rightmost.
+flowchart TB
+  subgraph research["docs/research/: the research"]
     direction TB
-    readme["README.md<br/>what the project is"]
-    claude["CLAUDE.md<br/>rules for AI agents"]
-    contributing["CONTRIBUTING.md<br/>git, checks, commits"]
+    literature["literature/<br/>paper notes, references.bib"]
+    knowledge["knowledge/<br/>one concept per doc"]
+    method["method/<br/>protocol, experiments, findings"]
+    rdecisions["decisions/ RD-NNNN, questions/ RQ-NNNN<br/>why, and what is open"]
   end
 
   subgraph docs["docs/engineering/: the technical work"]
@@ -20,28 +23,13 @@ flowchart LR
     diagrams["assets/<br/>pictures, beside each doc folder"]
   end
 
-  subgraph research["docs/research/: the research"]
+  subgraph start["Start here"]
     direction TB
-    literature["literature/<br/>paper notes, references.bib"]
-    knowledge["knowledge/<br/>one concept per doc"]
-    method["method/<br/>protocol, experiments, findings"]
-    rdecisions["decisions/ RD-NNNN, questions/ RQ-NNNN<br/>why, and what is open"]
-  end
-
-  subgraph code["Code"]
-    direction TB
-    pkg["tsmerge/<br/>experiment code"]
-    tests["tests/"]
-    scripts["scripts/<br/>run_local, check, diagrams"]
-    clusterscripts["scripts/cluster/<br/>submit, pull, status, logs"]
-  end
-
-  subgraph tooling["Configuration"]
-    direction TB
-    pyproject["pyproject.toml, uv.lock<br/>the environment"]
-    githooks[".githooks/<br/>checks on commit"]
-    vscode[".vscode/<br/>tasks, debugging, settings"]
-    dotclaude[".claude/<br/>agent skills and hooks"]
+    readme["README.md<br/>what the project is"]
+    order["docs/engineering/README.md<br/>the reading order"]
+    overview["docs/engineering/overview.md<br/>the guided tour, every file"]
+    claude["CLAUDE.md<br/>rules for AI agents"]
+    contributing["CONTRIBUTING.md<br/>git, checks, commits"]
   end
 
   subgraph local["Git-ignored, on your machine only"]
@@ -52,8 +40,22 @@ flowchart LR
     env[".env, CLAUDE.local.md<br/>personal values"]
   end
 
-  start ~~~ docs
-  docs ~~~ research
-  research ~~~ code
-  code ~~~ tooling
-  tooling ~~~ local
+  subgraph tooling["Configuration"]
+    direction TB
+    pyproject["pyproject.toml, uv.lock<br/>the environment"]
+    githooks[".githooks/<br/>checks on commit"]
+    vscode[".vscode/<br/>tasks, debugging, settings"]
+    dotclaude[".claude/<br/>agent skills and hooks"]
+  end
+
+  subgraph code["Code"]
+    direction TB
+    pkg["tsmerge/<br/>experiment code"]
+    tests["tests/"]
+    scripts["scripts/<br/>run_local, check, diagrams"]
+    clusterscripts["scripts/cluster/<br/>submit, pull, status, logs"]
+  end
+
+  start ~~~ code
+  docs ~~~ tooling
+  research ~~~ local

@@ -1,8 +1,10 @@
-# Assets of the engineering docs, and how diagrams work
+# Assets of the engineering docs, and how Mermaid diagrams work
 
 This folder holds the pictures shown in the engineering docs.
 
-It's also the reference for **how diagrams work anywhere in the repository**: every `assets/` folder that holds diagrams follows the rules below.
+It's also the reference for **how Mermaid diagrams work anywhere in the repository**: every `assets/` folder that holds `.mmd` diagrams follows the rules below.
+
+Figures drawn by Python scripts (data and functions: axes, curves, numbers) follow the rules of the research knowledge base instead: [knowledge README](../../research/knowledge/README.md#figures).
 
 The convention itself (one `assets/` folder beside the docs it serves) is in [docs/README.md](../../README.md#assets).
 

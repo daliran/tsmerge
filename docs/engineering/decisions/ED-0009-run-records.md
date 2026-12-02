@@ -8,9 +8,9 @@
 
 A result is only useful if you can later say what produced it and compare it with others. Raised by the first expert review (2026-11-01):
 
-- **M3:** runs recorded their command line, but no resolved configuration, seed, data version or determinism settings; analysis would have had to parse command lines.
-- **M14:** [ED-0003](ED-0003-runs-and-jobs.md) promised a sweep id in `run.json`, but nothing set one.
-- **M15:** the Slurm options a job actually got, such as its time limit, its GPUs (graphics processing units) and any overrides, weren't recorded, and `sacct`'s records expire.
+- Runs recorded their command line, but no resolved configuration, seed, data version or determinism settings; analysis would have had to parse command lines.
+- [ED-0003](ED-0003-runs-and-jobs.md) promised a sweep id in `run.json`, but nothing set one.
+- The Slurm options a job actually got, such as its time limit, its GPUs (graphics processing units) and any overrides, weren't recorded, and `sacct`'s records expire.
 
 ## Options
 

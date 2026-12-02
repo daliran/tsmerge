@@ -540,6 +540,343 @@ def auprc_example() -> None:
     save(fig, "auprc-example")
 
 
+# --- Model selection ----------------------------------------------------------------
+
+GREEN, PURPLE, RED = "#2ca02c", "#9467bd", "#d62728"
+
+
+def selection_optimism() -> None:
+    """Configurations that are all equally good (true accuracy 0.80), each scored on
+    a validation set and a test set of 200 items. Picking the best one by its score
+    and reporting that same score is optimistic, more so the more configurations are
+    tried; reporting the winner's score on data not used to pick it is not."""
+    rng = np.random.default_rng(21)  # its own seed: the other figures don't change
+    p, n, reps = 0.80, 200, 4000
+    ks = np.array([1, 2, 5, 10, 20, 50, 100])
+
+    fig, (left, right) = plt.subplots(
+        1, 2, figsize=(11, 4.4), gridspec_kw={"width_ratios": [1, 1.25]}
+    )
+    k_demo = 50
+    test = rng.binomial(n, p, k_demo) / n
+    fresh = rng.binomial(n, p, k_demo) / n
+    best = int(np.argmax(test))
+    jitter = rng.uniform(-0.12, 0.12, k_demo)
+    left.scatter(jitter, test, color=GRAY, s=18, alpha=0.7)
+    left.scatter(jitter[best], test[best], color=ORANGE, s=60, zorder=3)
+    left.scatter(1 + jitter[best], fresh[best], color=BLUE, s=60, zorder=3)
+    left.plot(
+        [jitter[best], 1 + jitter[best]],
+        [test[best], fresh[best]],
+        color=GRAY,
+        ls=":",
+        lw=1,
+    )
+    left.axhline(p, color="black", lw=1, ls="--")
+    left.text(1.45, p + 0.002, "true accuracy\nof every one", fontsize=8, va="bottom")
+    left.annotate(
+        f"best of {k_demo}: {test[best]:.3f}",
+        (jitter[best], test[best]),
+        xytext=(12, 2),
+        textcoords="offset points",
+        fontsize=8.5,
+        color=ORANGE,
+    )
+    left.annotate(
+        f"same model, new test set: {fresh[best]:.3f}",
+        (1 + jitter[best], fresh[best]),
+        xytext=(-40, -16),
+        textcoords="offset points",
+        fontsize=8.5,
+        color=BLUE,
+    )
+    left.set(
+        xticks=[0, 1],
+        xticklabels=[
+            f"{k_demo} configurations\non one test set",
+            "the winner\nre-tested",
+        ],
+        xlim=(-0.5, 1.9),
+        ylabel="accuracy measured on 200 items",
+    )
+    left.set_title("Picking the best by its test score", loc="left", fontsize=10)
+
+    on_test, on_val, val_then_test = [], [], []
+    for k in ks:
+        val = rng.binomial(n, p, (reps, k)) / n
+        tst = rng.binomial(n, p, (reps, k)) / n
+        on_test.append(tst.max(axis=1).mean())
+        on_val.append(val.max(axis=1).mean())
+        pick = val.argmax(axis=1)
+        val_then_test.append(tst[np.arange(reps), pick].mean())
+    right.plot(
+        ks, on_test, "o-", color=ORANGE, label="chosen on test, reported on test"
+    )
+    right.plot(
+        ks,
+        on_val,
+        "s--",
+        color=ORANGE,
+        alpha=0.55,
+        label="chosen on validation, reported on validation",
+    )
+    right.plot(
+        ks,
+        val_then_test,
+        "o-",
+        color=BLUE,
+        label="chosen on validation, reported on test",
+    )
+    right.axhline(p, color="black", lw=1, ls="--")
+    for k, v in zip(ks, on_test, strict=True):
+        if k in (1, 10, 100):
+            right.annotate(
+                f"{v:.3f}",
+                (k, v),
+                xytext=(0, 7),
+                textcoords="offset points",
+                ha="center",
+                fontsize=8,
+                color=ORANGE,
+            )
+    right.set(
+        xscale="log",
+        xlabel="configurations tried",
+        ylabel="reported accuracy (average of 4,000 repeats)",
+        ylim=(0.79, 0.88),
+    )
+    right.set_xticks(ks, [str(k) for k in ks])
+    right.legend(frameon=False, fontsize=8.5, loc="upper left")
+    right.set_title("The more you try, the more optimistic", loc="left", fontsize=10)
+    save(fig, "selection-optimism")
+    print(
+        f"  demo: best of {k_demo} on test {test[best]:.3f}, "
+        f"re-tested {fresh[best]:.3f}"
+    )
+    first5 = test[:5]
+    print(
+        f"  first five test scores {np.round(first5, 3)}, "
+        f"fresh {np.round(fresh[:5], 3)}"
+    )
+    for k, a, b, c in zip(ks, on_test, on_val, val_then_test, strict=True):
+        print(
+            f"  K={k}: test-picked {a:.4f}, val-picked on val {b:.4f}, on test {c:.4f}"
+        )
+
+
+def grid_vs_random() -> None:
+    """Nine trials of a search over two settings, of which only one matters: a grid
+    tries the important one at three values, random search at nine."""
+    rng = np.random.default_rng(22)  # its own seed: the other figures don't change
+
+    def g(x):
+        return np.exp(-((x - 0.62) ** 2) / (2 * 0.1**2))
+
+    grid = np.array(
+        [(x, y) for x in (1 / 6, 3 / 6, 5 / 6) for y in (1 / 6, 3 / 6, 5 / 6)]
+    )
+    rand = rng.uniform(0, 1, (9, 2))
+    xs = np.linspace(0, 1, 400)
+    fig = plt.figure(figsize=(10, 5.6))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1, 2.6])
+    for col, (name, pts, color) in enumerate(
+        [("Grid search", grid, ORANGE), ("Random search", rand, BLUE)]
+    ):
+        top = fig.add_subplot(gs[0, col])
+        main = fig.add_subplot(gs[1, col])
+        top.plot(xs, g(xs), color="black", lw=1.2)
+        for x in pts[:, 0]:
+            top.plot([x, x], [0, g(x)], color=color, lw=1)
+            top.scatter([x], [g(x)], color=color, s=18, zorder=3)
+        best = g(pts[:, 0]).max()
+        distinct = len(np.unique(np.round(pts[:, 0], 6)))
+        top.set_title(
+            f"{name}: {distinct} values tried, best score {best:.2f}",
+            loc="left",
+            fontsize=10,
+        )
+        top.set(xlim=(0, 1), yticks=[0, 1], ylim=(0, 1.15), ylabel="score")
+        top.tick_params(labelbottom=False)
+        main.scatter(pts[:, 0], pts[:, 1], color=color, s=50, zorder=3, clip_on=False)
+        main.set(
+            xlim=(0, 1),
+            ylim=(0, 1),
+            xlabel="important setting",
+            ylabel="unimportant setting" if col == 0 else "",
+        )
+        print(f"  {name}: best score {best:.3f} from {distinct} distinct values")
+    save(fig, "grid-vs-random")
+    many = g(rng.uniform(0, 1, (10000, 9))).max(axis=1)
+    grid_best = g(grid[:, 0]).max()
+    print(
+        f"  random search over 10,000 repeats: mean best {many.mean():.2f}, "
+        f"beats the grid in {np.mean(many > grid_best):.0%}"
+    )
+
+
+def nested_cv() -> None:
+    """Nested cross-validation: an outer loop of five folds scores the whole
+    procedure; inside each outer training part, an inner loop of four folds chooses
+    the configuration."""
+    fig, ax = plt.subplots(figsize=(10, 5.0))
+    k_out, k_in = 5, 4
+    w = 1.6
+    for r in range(k_out):
+        y = 8.5 - r * 0.8
+        for c in range(k_out):
+            test = c == r
+            ax.add_patch(
+                plt.Rectangle(
+                    (c * w, y),
+                    w * 0.96,
+                    0.6,
+                    facecolor=ORANGE if test else BLUE,
+                    alpha=0.85 if test else 0.35,
+                    edgecolor="white",
+                )
+            )
+        ax.text(-0.15, y + 0.3, f"outer split {r + 1}", ha="right", va="center")
+    ax.text(0, 9.35, "Outer loop: score the procedure", fontweight="bold")
+    # inner loop of outer split 1: its training part (folds 2-5) is split again
+    x0, span = w, (k_out - 1) * w
+    ax.annotate(
+        "",
+        xy=(x0 + span / 2, 4.1),
+        xytext=(x0 + span / 2, 8.45),
+        arrowprops=dict(arrowstyle="->", color=GRAY),
+    )
+    ax.text(0, 3.55, "Inner loop, inside outer split 1: choose", fontweight="bold")
+    for r in range(k_in):
+        y = 2.6 - r * 0.8
+        for c in range(k_in):
+            val = c == r
+            ax.add_patch(
+                plt.Rectangle(
+                    (x0 + c * span / k_in, y),
+                    span / k_in * 0.96,
+                    0.6,
+                    facecolor=GREEN if val else BLUE,
+                    alpha=0.85 if val else 0.35,
+                    edgecolor="white",
+                )
+            )
+        ax.text(x0 - 0.15, y + 0.3, f"inner split {r + 1}", ha="right", va="center")
+    notes = [
+        (BLUE, 0.35, "training"),
+        (GREEN, 0.85, "validation: compare configurations"),
+        (ORANGE, 0.85, "test: score the chosen one, once"),
+    ]
+    for i, (color, alpha, label) in enumerate(notes):
+        ax.add_patch(
+            plt.Rectangle(
+                (k_out * w + 0.5, 8.6 - i * 0.7), 0.4, 0.4, facecolor=color, alpha=alpha
+            )
+        )
+        ax.text(k_out * w + 1.05, 8.8 - i * 0.7, label, va="center", fontsize=9)
+    ax.text(
+        k_out * w + 0.5,
+        6.2,
+        "For each outer split:\n"
+        "1. run the inner loop on its\n    training part only;\n"
+        "2. retrain the winner on that\n    whole training part;\n"
+        "3. score it on the outer test fold.\n"
+        "Report the average of the five\nouter scores.",
+        va="top",
+        fontsize=9,
+    )
+    ax.set(xlim=(-2.2, k_out * w + 5.2), ylim=(-0.2, 9.8))
+    ax.axis("off")
+    save(fig, "nested-cv")
+
+
+def threshold_rules() -> None:
+    """Four ways to set an anomaly threshold on the same detector, judged by F1 on
+    one test set: a percentile of normal validation scores (no labels), an assumed
+    contamination rate (no labels), the best F1 on a labeled validation set, and the
+    best F1 on the test set itself (an oracle)."""
+    rng = np.random.default_rng(36)  # its own seed: the other figures don't change
+
+    def sample(n, share):
+        k = round(n * share)
+        scores = np.r_[rng.normal(0, 1, n - k), rng.normal(2.6, 1, k)]
+        labels = np.r_[np.zeros(n - k, bool), np.ones(k, bool)]
+        return scores, labels
+
+    def f1_at(scores, labels, t):
+        flags = scores >= t
+        tp = np.sum(flags & labels)
+        fp = np.sum(flags & ~labels)
+        fn = np.sum(~flags & labels)
+        return 0.0 if tp == 0 else 2 * tp / (2 * tp + fp + fn)
+
+    share = 0.02
+    normal_val = rng.normal(0, 1, 5000)  # validation data known to be normal
+    val_s, val_y = sample(5000, share)  # labeled validation data
+    test_s, test_y = sample(5000, share)
+    ts = np.linspace(0, 5, 501)
+    f1_test = np.array([f1_at(test_s, test_y, t) for t in ts])
+    f1_val = np.array([f1_at(val_s, val_y, t) for t in ts])
+    rules = [
+        ("99th percentile of normal validation scores", np.percentile(normal_val, 99)),
+        (
+            f"assumed contamination {share:.0%} (top 2% of validation scores)",
+            np.percentile(val_s, 100 * (1 - share)),
+        ),
+        ("best F1 on labeled validation data", ts[np.argmax(f1_val)]),
+        ("best F1 on the test set (oracle)", ts[np.argmax(f1_test)]),
+    ]
+    colors = [GREEN, PURPLE, BLUE, ORANGE]
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.5, 4.4))
+    bins = np.linspace(-4, 6.5, 64)
+    left.hist(test_s[~test_y], bins=bins, color=GRAY, alpha=0.6, label="normal")
+    left.hist(test_s[test_y], bins=bins, color=RED, alpha=0.8, label="anomalous")
+    left.set_yscale("log")
+    for (_name, t), c in zip(rules, colors, strict=True):
+        left.axvline(t, color=c, lw=1.6)
+    left.set(xlabel="anomaly score", ylabel="test items (log scale)")
+    left.legend(frameon=False, fontsize=8.5, loc="upper right")
+    left.set_title(
+        f"Test scores: {test_y.sum()} anomalies among {test_y.size:,} items;\n"
+        "lines: the four thresholds, colors as on the right",
+        loc="left",
+        fontsize=10,
+    )
+    right.plot(ts, f1_test, color="black", lw=1.2)
+    printed = []
+    for (name, t), c in zip(rules, colors, strict=True):
+        v = f1_at(test_s, test_y, t)
+        right.scatter([t], [v], color=c, s=55, zorder=3, label=f"{name}: {v:.2f}")
+        printed.append((name, t, v))
+    right.set(xlabel="threshold", ylabel="F1 on the test set", ylim=(0, 1))
+    right.legend(frameon=False, fontsize=8, loc="upper left")
+    right.set_title("Test F1 for each threshold", loc="left", fontsize=10)
+    save(fig, "threshold-rules")
+    for name, t, v in printed:
+        print(f"  {name}: threshold {t:.2f}, test F1 {v:.3f}")
+    for wrong in (0.005, 0.05):
+        t = np.percentile(val_s, 100 * (1 - wrong))
+        print(
+            f"  assumed {wrong:.1%}: threshold {t:.2f}, "
+            f"test F1 {f1_at(test_s, test_y, t):.3f}"
+        )
+
+    # how optimistic is the oracle? choose on one test set, score on a fresh one
+    oracle, fresh_scores = [], []
+    for _ in range(300):
+        s1, y1 = sample(5000, share)
+        s2, y2 = sample(5000, share)
+        f = np.array([f1_at(s1, y1, t) for t in ts])
+        t_best = ts[np.argmax(f)]
+        oracle.append(f.max())
+        fresh_scores.append(f1_at(s2, y2, t_best))
+    oracle, fresh_scores = np.array(oracle), np.array(fresh_scores)
+    print(
+        f"  oracle F1 {oracle.mean():.3f} vs same threshold on fresh test "
+        f"{fresh_scores.mean():.3f} (300 repeats)"
+    )
+
+
 if __name__ == "__main__":
     roc_example()
     roc_pr_imbalance()
@@ -552,3 +889,7 @@ if __name__ == "__main__":
     mape_problems()
     mase_example()
     auprc_example()
+    selection_optimism()
+    grid_vs_random()
+    nested_cv()
+    threshold_rules()

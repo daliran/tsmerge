@@ -491,6 +491,289 @@ def vus_by_buffer() -> None:
         print(f"  {name}: AUPRC {ap:.3f}, VUS-PR {vus_pr:.3f}, VUS-ROC {vus_roc:.3f}")
 
 
+# --- Model selection in time series -------------------------------------------------
+
+
+def ts_validation_options() -> None:
+    """Two ways to hold out validation data before the test period: the last block
+    of the training period, or several blocks at rolling origins, each scored by a
+    model trained only on what comes before it."""
+    fig, ax = plt.subplots(figsize=(10, 4.0))
+
+    def bar(y, start, end, color, alpha=0.85, hatch=None):
+        ax.add_patch(
+            plt.Rectangle(
+                (start, y),
+                end - start,
+                0.6,
+                facecolor=color,
+                alpha=alpha,
+                edgecolor="white",
+                hatch=hatch,
+            )
+        )
+
+    y = 5.2
+    bar(y, 0, 80, BLUE, 0.35)
+    bar(y, 80, 100, GREEN)
+    bar(y, 100, 120, ORANGE)
+    ax.text(-1, y + 0.3, "last block", ha="right", va="center")
+    ax.text(0, y + 0.95, "A. One validation block: the end of the training period")
+    ax.text(90, y + 0.3, "validation", ha="center", va="center", fontsize=8.5)
+    ax.text(110, y + 0.3, "test", ha="center", va="center", fontsize=8.5)
+    ax.text(40, y + 0.3, "training", ha="center", va="center", fontsize=8.5)
+
+    ax.text(0, 4.15, "B. Several validation blocks at rolling origins")
+    for i, origin in enumerate([60, 70, 80, 90]):
+        y = 3.3 - i * 0.8
+        bar(y, 0, origin, BLUE, 0.35)
+        bar(y, origin, origin + 10, GREEN)
+        bar(y, origin + 10, 100, GRAY, 0.12)
+        bar(y, 100, 120, ORANGE, 0.25, hatch="//")
+        ax.text(-1, y + 0.3, f"origin {i + 1}", ha="right", va="center")
+    ax.text(
+        121.5,
+        2.1,
+        "test: never used\nto choose",
+        va="center",
+        fontsize=8.5,
+    )
+    ax.text(
+        121.5,
+        3.6,
+        "gray: not used\nat this origin",
+        va="center",
+        fontsize=8.5,
+        color=GRAY,
+    )
+    ax.set(xlim=(-14, 135), ylim=(0.0, 6.5))
+    ax.axis("off")
+    ax.text(60, 0.2, "time →", ha="center", color=GRAY)
+    save(fig, "ts-validation-options")
+
+
+def ses_errors(y: np.ndarray, alpha: float) -> np.ndarray:
+    """One-step errors of simple exponential smoothing: the forecast of the next value
+    is the current level, and the level moves a share alpha toward each new value."""
+    level, errors = y[0], np.zeros(y.size)
+    for t in range(1, y.size):
+        errors[t] = y[t] - level
+        level = alpha * y[t] + (1 - alpha) * level
+    return errors
+
+
+def ts_selection_drift() -> None:
+    """Choosing the smoothing setting alpha of simple exponential smoothing on a short
+    last block (steps 950-999) or on five blocks at rolling origins (steps 750-999),
+    then scoring it on the test period (steps 1000-1199). In a stable series the
+    longer validation chooses better; when the series changed shortly before the
+    test, the last block, which alone sees the change, chooses better."""
+    rng = np.random.default_rng(41)  # its own seed: the other figures don't change
+    alphas = np.array([0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9])
+    n, reps = 1200, 300
+    scenarios = [
+        ("Stable: the level wanders at one pace", 0.3, 0.3, 0),
+        ("Changed at step 930: the level starts moving fast", 0.1, 1.0, 930),
+    ]
+    fig, axes = plt.subplots(2, 2, figsize=(11.5, 6.6))
+    printed = []
+    for col, (title, before, after, change) in enumerate(scenarios):
+        regret = {"last": [], "origins": []}
+        picks = {"last": [], "origins": []}
+        for r in range(reps):
+            pace = np.where(np.arange(n) < change, before, after)
+            y = np.cumsum(rng.normal(0, 1, n) * pace) + rng.normal(0, 1, n)
+            sq = np.array([ses_errors(y, a) ** 2 for a in alphas])
+            test = sq[:, 1000:1200].mean(axis=1)
+            for key, score in (
+                ("last", sq[:, 950:1000].mean(axis=1)),
+                ("origins", sq[:, 750:1000].mean(axis=1)),
+            ):
+                i = int(np.argmin(score))
+                regret[key].append(test[i] / test.min() - 1)
+                picks[key].append(i)
+            if r == 0:
+                top = axes[0, col]
+                top.plot(np.arange(n), y, color="black", lw=0.6)
+                top.axvspan(750, 950, color=GREEN, alpha=0.12)
+                top.axvspan(950, 1000, color=GREEN, alpha=0.35)
+                top.axvspan(1000, 1200, color=ORANGE, alpha=0.25)
+                if change:
+                    top.axvline(change, color=RED, ls="--", lw=1)
+                top.set(xlabel="step", ylabel="value", xlim=(600, 1200))
+                top.set_title(title, loc="left", fontsize=10)
+        bottom = axes[1, col]
+        width = 0.38
+        for k, (key, color, label) in enumerate(
+            [
+                ("last", GREEN, "last block (50 steps)"),
+                ("origins", BLUE, "rolling origins (5 \u00d7 50 steps)"),
+            ]
+        ):
+            counts = np.bincount(picks[key], minlength=alphas.size) / reps
+            bottom.bar(
+                np.arange(alphas.size) + (k - 0.5) * width,
+                counts,
+                width,
+                color=color,
+                alpha=0.8,
+                label=f"{label}: test error {np.mean(regret[key]):.1%} above best",
+            )
+            printed.append((title, key, np.mean(regret[key])))
+        bottom.set(
+            xticks=np.arange(alphas.size),
+            xticklabels=[str(a) for a in alphas],
+            xlabel="alpha chosen (share of each new value in the level)",
+            ylabel=f"share of {reps} series",
+            ylim=(0, 0.85),
+        )
+        bottom.legend(frameon=False, fontsize=8.5, loc="upper left")
+    axes[0, 0].legend(
+        handles=[
+            Patch(color=GREEN, alpha=0.12, label="earlier origins"),
+            Patch(color=GREEN, alpha=0.35, label="last block"),
+            Patch(color=ORANGE, alpha=0.25, label="test"),
+        ],
+        frameon=False,
+        fontsize=8,
+        loc="lower left",
+        ncol=3,
+    )
+    save(fig, "ts-selection-drift")
+    for title, key, value in printed:
+        print(f"  {title} | {key}: test error {value:.1%} above the best alpha")
+
+
+def ts_threshold_pool() -> None:
+    """A threshold set as a percentile of anomaly scores at an assumed anomaly ratio,
+    with the percentile taken over the training scores only, or over the training
+    and test scores together. The test period has drifted (its normal scores sit a
+    little higher) and 4% of its steps are anomalous."""
+    rng = np.random.default_rng(42)  # its own seed: the other figures don't change
+    train = rng.normal(0, 1, 20000)
+    n, share = 10000, 0.04
+    labels = np.zeros(n, dtype=bool)
+    for s in np.linspace(200, n - 300, int(n * share / 50)).astype(int):
+        labels[s : s + 50] = True
+    test = np.where(labels, rng.normal(3.0, 1, n), rng.normal(0.4, 1.1, n))
+    ratios = np.array([0.1, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15])
+    fig, ax = plt.subplots(figsize=(9, 4.2))
+    for name, pool, color in [
+        ("percentile of training scores only", train, BLUE),
+        ("percentile of training and test scores together", np.r_[train, test], RED),
+    ]:
+        values = np.array(
+            [f1(labels, test > np.percentile(pool, 100 - r)) for r in ratios]
+        )
+        ax.plot(ratios, values, "o-", color=color, label=name)
+        b = int(np.argmax(values))
+        ax.annotate(
+            f"best: {values[b]:.2f} at {ratios[b]:g}%",
+            (ratios[b], values[b]),
+            xytext=(0, 8),
+            textcoords="offset points",
+            ha="center",
+            fontsize=8.5,
+            color=color,
+        )
+        at_true = values[list(ratios).index(4)]
+        print(f"  {name}: F1 {np.round(values, 3)}; at 4%: {at_true:.3f}")
+    ax.axvline(share * 100, color=GRAY, ls="--", lw=1)
+    ax.text(
+        share * 100 * 1.05,
+        0.05,
+        "true share of anomalous\ntest steps (4%)",
+        fontsize=8.5,
+        color=GRAY,
+    )
+    ax.set(
+        xscale="log",
+        xlabel="assumed anomaly ratio (%)",
+        ylabel="point-wise F1 on the test period",
+        ylim=(0, 0.75),
+    )
+    ax.set_xticks(ratios, [f"{r:g}" for r in ratios])
+    ax.legend(frameon=False, fontsize=8.5, loc="upper right")
+    ax.set_title(
+        "The same scores, judged at different assumed anomaly ratios",
+        loc="left",
+        fontsize=10,
+    )
+    save(fig, "ts-threshold-pool")
+
+
+def ts_double_optimism() -> None:
+    """Two detectors on test series of 20,000 steps, 5% anomalous in stretches of
+    100 steps: one with random scores, one weak but real. F1 with the threshold chosen
+    on a separate labeled validation series, or chosen as the best on the test series
+    itself, each with and without point adjustment; averages of 20 repeats."""
+    rng = np.random.default_rng(43)  # its own seed: the other figures don't change
+
+    def make_labels(n=20000, share=0.05, length=100):
+        labels = np.zeros(n, dtype=bool)
+        for s in np.linspace(300, n - 300 - length, int(n * share / length)).astype(
+            int
+        ):
+            labels[s : s + length] = True
+        return labels
+
+    def best_threshold(labels, scores, grid, adjusted):
+        def score(t):
+            flags = scores > t
+            return f1(labels, adjust(labels, flags) if adjusted else flags)
+
+        values = [score(t) for t in grid]
+        return grid[int(np.argmax(values))], max(values)
+
+    labels = make_labels()  # same layout for validation and test series
+    detectors = [
+        ("random scores", lambda: rng.uniform(size=labels.size)),
+        ("weak detector", lambda: rng.normal(0, 1, labels.size) + 0.5 * labels),
+    ]
+    qs = np.linspace(0, 1, 201)
+    protocols = [
+        "point-wise,\nthreshold from validation",
+        "point-wise,\nbest threshold on test",
+        "adjusted,\nthreshold from validation",
+        "adjusted,\nbest threshold on test",
+    ]
+    fig, ax = plt.subplots(figsize=(10, 4.4))
+    width = 0.38
+    for d, (name, make) in enumerate(detectors):
+        runs = []
+        for _ in range(20):
+            val, test = make(), make()
+            # candidate thresholds from the validation scores only, so the
+            # validated protocols never see the test scores; the oracle searches
+            # a grid built from the test scores
+            val_grid = np.quantile(val, qs)
+            test_grid = np.quantile(test, qs)
+            t_pw, _ = best_threshold(labels, val, val_grid, adjusted=False)
+            t_pa, _ = best_threshold(labels, val, val_grid, adjusted=True)
+            runs.append(
+                [
+                    f1(labels, test > t_pw),
+                    best_threshold(labels, test, test_grid, adjusted=False)[1],
+                    f1(labels, adjust(labels, test > t_pa)),
+                    best_threshold(labels, test, test_grid, adjusted=True)[1],
+                ]
+            )
+        values = np.mean(runs, axis=0)
+        xs = np.arange(len(protocols)) + (d - 0.5) * width
+        bars = ax.bar(xs, values, width, color=[GRAY, BLUE][d], label=name)
+        ax.bar_label(bars, fmt="%.2f", fontsize=8.5, padding=2)
+        print(f"  {name}: " + ", ".join(f"{v:.3f}" for v in values))
+    ax.set_xticks(np.arange(len(protocols)), protocols, fontsize=9)
+    ax.set(ylabel="F1 on the test series (average of 20)", ylim=(0, 1.1))
+    ax.legend(frameon=False, fontsize=9, loc="upper left")
+    ax.set_title(
+        "Same scores, four protocols: adjustment and a test-chosen threshold add up",
+        loc="left",
+        fontsize=10,
+    )
+    save(fig, "ts-double-optimism")
+
+
 if __name__ == "__main__":
     forecast_rolling_windows()
     forecast_error_horizon()
@@ -498,3 +781,7 @@ if __name__ == "__main__":
     pa_random()
     vus_buffer()
     vus_by_buffer()
+    ts_validation_options()
+    ts_selection_drift()
+    ts_threshold_pool()
+    ts_double_optimism()

@@ -80,11 +80,15 @@ What the paper assumes, what it doesn't show, and what it says itself about its 
 | [wang2026revitalizing](wang2026revitalizing.md) | continual model merging without storing past models (TRM, Trajectory Regularized Merging) | verified |
 | [anon2026quasi](anon2026quasi.md) | continual model merging: quasi-orthogonal projection (QOMM, Quasi-Orthogonal Model Merging); under review | verified |
 | [li2025became](li2025became.md) | continual learning: BECAME (Bayesian continual learning with adaptive model merging) | verified |
+| [lopezpaz2017gradient](lopezpaz2017gradient.md) | continual learning: GEM (Gradient Episodic Memory), the transfer matrix and the ACC, BWT and FWT measures (average accuracy, backward and forward transfer) | verified |
+| [hess2026forgetting](hess2026forgetting.md) | continual learning: the gap to joint training split into forgetting, co-observation and plasticity | verified |
 | [pang2021deep](pang2021deep.md) | anomaly detection: survey of deep methods (taxonomy, challenges, datasets) | verified |
 | [he2022masked](he2022masked.md) | self-supervised pre-training: masked autoencoders | verified |
 | [wang2026deep](wang2026deep.md) | time series: survey of deep models, and the TSLib (Time-Series-Library) benchmark | verified |
 | [wu2023timesnet](wu2023timesnet.md) | time series: TimesNet, one backbone for five tasks including anomaly detection | verified |
 | [cao2023anomaly](cao2023anomaly.md) | anomaly detection under distribution shift | verified |
+| [kim2022towards](kim2022towards.md) | time-series anomaly detection: how point adjustment inflates F1, and a random-score baseline | verified |
+| [paparrizos2022volume](paparrizos2022volume.md) | time-series anomaly detection: range-AUC and VUS (volume under the surface) | verified |
 | [mathur2016swat](mathur2016swat.md) | dataset: the SWaT (Secure Water Treatment) testbed (no released-dataset details) | verified |
 | [anon2026when](anon2026when.md) | anomaly detection: limits of foundation models, one-line baselines, VUS-PR (volume under the surface, precision-recall version), flawed labels; under review | verified |
 | [anon2026tackling](anon2026tackling.md) | distribution shift in forecasting: temporal shift vs concept drift; under review | verified |
@@ -97,4 +101,4 @@ Planned, in this order (see [references.bib](references.bib) for the full list):
 2. ~~Time series, anomaly detection, background~~: done (6 notes above).
 3. **Other time-series papers,** only if found relevant: the remaining 8 entries of `references.bib`, those without a note.
 
-Three notes fall outside steps 1 and 2: [lu2018learning](lu2018learning.md), [anon2026when](anon2026when.md) and [anon2026tackling](anon2026tackling.md). With the code reference [thuml2026time](thuml2026time.md), 18 of the 26 entries have a note.
+Seven notes fall outside steps 1 and 2: [lu2018learning](lu2018learning.md), [anon2026when](anon2026when.md), [anon2026tackling](anon2026tackling.md), and the four papers the knowledge docs needed most, [lopezpaz2017gradient](lopezpaz2017gradient.md), [hess2026forgetting](hess2026forgetting.md), [kim2022towards](kim2022towards.md) and [paparrizos2022volume](paparrizos2022volume.md). With the code reference [thuml2026time](thuml2026time.md), 22 of the 30 entries have a note.

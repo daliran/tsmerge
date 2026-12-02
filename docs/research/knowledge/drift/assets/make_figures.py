@@ -1,9 +1,7 @@
 """Draw the figures of the drift docs, in the folder above, into this one.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
-        docs/research/knowledge/drift/assets/make_figures.py
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python docs/research/knowledge/drift/assets/make_figures.py
 
 Every figure is synthetic and illustrative: made from simple formulas, with a fixed
 random seed, so the same command always draws the same picture. The PNGs are committed
@@ -228,10 +226,14 @@ def blur(img: np.ndarray, times: int) -> np.ndarray:
     for _ in range(times):
         padded = np.pad(img, ((1, 1), (1, 1), (0, 0)), mode="edge")
         img = (
-            sum(
-                padded[1 + dy : 1 + dy + img.shape[0], 1 + dx : 1 + dx + img.shape[1]]
-                for dy in (-1, 0, 1)
-                for dx in (-1, 0, 1)
+            np.asarray(
+                sum(
+                    padded[
+                        1 + dy : 1 + dy + img.shape[0], 1 + dx : 1 + dx + img.shape[1]
+                    ]
+                    for dy in (-1, 0, 1)
+                    for dx in (-1, 0, 1)
+                )
             )
             / 9
         )
@@ -457,6 +459,7 @@ def error_based_detection() -> None:
             warning = i
         if drift is None and rate[i] + sd[i] > drift_level[i] and i > change:
             drift = i
+    assert warning is not None and drift is not None  # both fire in this example
     fig, ax = plt.subplots(figsize=(10, 4.2))
     shown = steps >= 50  # the first steps are too few to estimate a rate
     ax.plot(steps[shown], rate[shown], color=BLUE, lw=1.6, label="error rate so far")

@@ -1,9 +1,7 @@
 """Draw the figures of the models docs, in the folder above, into this one.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
-        docs/research/knowledge/models/assets/make_figures.py
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python docs/research/knowledge/models/assets/make_figures.py
 
 Every figure is synthetic and illustrative: made from simple formulas, with a fixed
 random seed, so the same command always draws the same picture. The PNGs are committed
@@ -17,6 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patches import Rectangle
 
 OUT = Path(__file__).resolve().parent
 RNG = np.random.default_rng(7)
@@ -258,10 +257,14 @@ def box_blur(img: np.ndarray, times: int) -> np.ndarray:
     for _ in range(times):
         padded = np.pad(img, ((1, 1), (1, 1), (0, 0)), mode="edge")
         img = (
-            sum(
-                padded[1 + dy : 1 + dy + img.shape[0], 1 + dx : 1 + dx + img.shape[1]]
-                for dy in (-1, 0, 1)
-                for dx in (-1, 0, 1)
+            np.asarray(
+                sum(
+                    padded[
+                        1 + dy : 1 + dy + img.shape[0], 1 + dx : 1 + dx + img.shape[1]
+                    ]
+                    for dy in (-1, 0, 1)
+                    for dx in (-1, 0, 1)
+                )
             )
             / 9
         )
@@ -325,7 +328,7 @@ def mae_reconstruction_images() -> None:
                 spine.set_visible(False)
         worst = np.unravel_index(np.nanargmax(per_patch), per_patch.shape)
         axes[3].add_patch(
-            plt.Rectangle(
+            Rectangle(
                 (worst[1] * patch - 0.5, worst[0] * patch - 0.5),
                 patch,
                 patch,

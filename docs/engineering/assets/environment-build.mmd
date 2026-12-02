@@ -13,7 +13,7 @@ sequenceDiagram
   Setup->>Login: copy the code
   Setup->>Serial: srun: build the environment
   Serial->>Serial: delete the lock hash: from now on, jobs refuse to start
-  Serial->>Serial: uv sync --locked, with a temporary cache in the node's /tmp
+  Serial->>Serial: uv sync --locked --no-dev, with a temporary cache in the node's /tmp
   Serial->>Serial: write the hash of uv.lock, delete the cache
   Serial-->>Setup: done
   Note over Login,Serial: a failed build leaves no hash: jobs keep refusing until a build succeeds

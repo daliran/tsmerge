@@ -1,9 +1,7 @@
 """Draw the figures of the time-series model docs, in the folder above, into this one.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
-        docs/research/knowledge/time-series/models/assets/make_figures.py
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python docs/research/knowledge/time-series/models/assets/make_figures.py
 
 Every figure is synthetic and illustrative: made from simple formulas, with a fixed
 random seed, so the same command always draws the same picture. One figure plots
@@ -18,6 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patches import Rectangle
 
 OUT = Path(__file__).resolve().parent
 BLUE, ORANGE, GREEN, RED, GRAY = "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#7f7f7f"
@@ -409,7 +408,7 @@ def benchmark_bars() -> None:
     for ax, col, title in zip(axes, [2, 3], titles, strict=True):
         rows = sorted(data, key=lambda r: r[col], reverse=True)
         names = [r[0] for r in rows]
-        values = [r[col] for r in rows]
+        values = [float(r[col]) for r in rows]
         ax.barh(names, values, color=[colors[r[1]] for r in rows])
         for i, v in enumerate(values):
             ax.text(v + 0.005, i, f"{v:.3f}", va="center", fontsize=8)
@@ -417,7 +416,7 @@ def benchmark_bars() -> None:
         ax.set_title(title, loc="left", fontsize=10)
         ax.set_xlabel("average MSE, lower is better")
         ax.tick_params(axis="y", length=0)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colors.values()]
+    handles = [Rectangle((0, 0), 1, 1, color=c) for c in colors.values()]
     fig.legend(
         handles, list(colors), loc="lower center", ncol=5, fontsize=9, frameon=False
     )

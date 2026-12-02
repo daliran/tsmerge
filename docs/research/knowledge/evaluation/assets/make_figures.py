@@ -1,9 +1,7 @@
 """Draw the figures of the evaluation docs, in the folder above, into this one.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
-        docs/research/knowledge/evaluation/assets/make_figures.py
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python docs/research/knowledge/evaluation/assets/make_figures.py
 
 Every figure is synthetic and illustrative: made from simple formulas, with a fixed
 random seed, so the same command always draws the same picture. The PNGs are committed
@@ -17,7 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Rectangle
 
 OUT = Path(__file__).resolve().parent
 RNG = np.random.default_rng(7)
@@ -383,7 +381,7 @@ def auroc_pairs() -> None:
         for j, n in enumerate(neg):
             won = p > n
             grid.add_patch(
-                plt.Rectangle((j, 2 - i), 1, 1, color=green if won else red, alpha=0.3)
+                Rectangle((j, 2 - i), 1, 1, color=green if won else red, alpha=0.3)
             )
             grid.text(
                 j + 0.5,
@@ -517,7 +515,7 @@ def auprc_example() -> None:
     labels = ["", "0.9", "0.8", "0.7", "0.4", "0.3", "0.2"]
     fig, ax = plt.subplots(figsize=(6, 4.6))
     for r0, r1, pr in [(0, 1 / 3, 1), (1 / 3, 2 / 3, 2 / 3), (2 / 3, 1, 3 / 4)]:
-        ax.add_patch(plt.Rectangle((r0, 0), r1 - r0, pr, color=ORANGE, alpha=0.25))
+        ax.add_patch(Rectangle((r0, 0), r1 - r0, pr, color=ORANGE, alpha=0.25))
         ax.text((r0 + r1) / 2, 0.22, f"1/3 \u00d7 {pr:.2f}", ha="center", fontsize=8.5)
     # Points only: joining them with straight lines would overstate the area.
     ax.scatter(recall[1:], precision[1:], color=BLUE, s=40, zorder=3)
@@ -726,7 +724,7 @@ def nested_cv() -> None:
         for c in range(k_out):
             test = c == r
             ax.add_patch(
-                plt.Rectangle(
+                Rectangle(
                     (c * w, y),
                     w * 0.96,
                     0.6,
@@ -751,7 +749,7 @@ def nested_cv() -> None:
         for c in range(k_in):
             val = c == r
             ax.add_patch(
-                plt.Rectangle(
+                Rectangle(
                     (x0 + c * span / k_in, y),
                     span / k_in * 0.96,
                     0.6,
@@ -768,7 +766,7 @@ def nested_cv() -> None:
     ]
     for i, (color, alpha, label) in enumerate(notes):
         ax.add_patch(
-            plt.Rectangle(
+            Rectangle(
                 (k_out * w + 0.5, 8.6 - i * 0.7), 0.4, 0.4, facecolor=color, alpha=alpha
             )
         )

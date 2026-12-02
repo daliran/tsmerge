@@ -11,6 +11,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    # Figures of the knowledge docs, and plots of results; local only: the cluster
+    # environment is built without the dev group. 3.10.7 drew the committed figures.
+    "matplotlib==3.10.7",
     "pytest",
     "ruff",
 ]

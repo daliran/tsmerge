@@ -44,11 +44,10 @@ Each folder with pictures has an `assets/` folder beside its docs, holding the f
 
 Its README lists each figure and where it's shown. The figures are synthetic and illustrative, drawn from simple formulas with a fixed random seed.
 
-To redraw one folder's figures, from the repository root (matplotlib runs in a temporary uv environment, so it isn't a project dependency):
+To redraw one folder's figures, from the repository root (matplotlib is in the project's dev dependencies, at the version that drew the committed figures):
 
 ```bash
-uv run --no-project --with matplotlib==3.10.7 --with numpy python \
-    docs/research/knowledge/<folder>/assets/make_figures.py
+uv run python docs/research/knowledge/<folder>/assets/make_figures.py
 ```
 
 After changing a figure, rerun its script and commit the script and the PNGs together.

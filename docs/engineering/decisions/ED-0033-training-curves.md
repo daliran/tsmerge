@@ -4,6 +4,7 @@
 - **Date:** 2026-11-02
 - **Decided by:** the author
 - **Answers:** question EQ-0011 (opened 2026-11-02: should runs also be tracked in wandb?)
+- **Changes:** 2026-12-02: matplotlib approved as the plotting library, in the dev dependencies: the knowledge figures already needed it, and the cluster environment is built without the dev group, so it adds no files there
 
 ## Problem
 
@@ -27,7 +28,7 @@ Option B:
 - **`results/history.jsonl`:** one JSON line per value, `{"step", "epoch"?, "phase"?, "split", "metric", "value"}`, the same fields as `metrics.json` plus the step;
   - written by `run.log_history()` ([tsmerge/run.py](../../../tsmerge/run.py)), appended and flushed at once, so a stopped run keeps every point logged before it stopped;
 - each run starts a new curve (`run.write_config()` clears a curve left in `outputs/scratch/` by an earlier quick try);
-- **plots** come from a script reading these files, written with the first training experiment (it needs a plotting library, a dependency to approve then).
+- **plots** come from a script reading these files, written with the first training experiment, with matplotlib (a dev dependency: plots are drawn locally, from pulled runs).
 
 ## Consequences
 

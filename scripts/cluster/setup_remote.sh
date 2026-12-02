@@ -41,7 +41,7 @@ send_code "$code"
 build_cmd="rm -f $(q "$venv/.uv-lock.sha256") \
   && cache=\$(mktemp -d /tmp/tsmerge-uv-cache.XXXXXX) && trap 'rm -rf \"\$cache\"' EXIT \
   && cd $(q "$code") \
-  && UV_CACHE_DIR=\"\$cache\" UV_PROJECT_ENVIRONMENT=$(q "$venv") \$HOME/.local/bin/uv sync --locked \
+  && UV_CACHE_DIR=\"\$cache\" UV_PROJECT_ENVIRONMENT=$(q "$venv") \$HOME/.local/bin/uv sync --locked --no-dev \
   && sha256sum uv.lock | cut -d' ' -f1 > $(q "$venv/.uv-lock.sha256")"
 
 echo "building the environment in $venv, as a Slurm step on all_serial" \

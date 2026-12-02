@@ -1,8 +1,7 @@
 """Draw the figures of the model-merging docs, in the folder above, into this one.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python \
         docs/research/knowledge/learning/continual-learning/model-merging/assets/make_figures.py
 
 The synthetic figures are illustrative: made from simple formulas or tiny computations,
@@ -154,19 +153,21 @@ def projection() -> None:
         ((1, 2, 0), ORANGE, "in the plane:\n(1, 2, 0)", (1.15, 2.2, 0.0)),
         ((0, 0, 2), GREEN, "orthogonal part:\n(0, 0, 2)", (0.05, -0.2, 2.15)),
     ]:
-        ax3.quiver(0, 0, 0, *vec, color=c, lw=2, arrow_length_ratio=0.12)
-        ax3.text(*pos, lab, color=c, fontsize=9)
+        ax3.quiver(
+            0, 0, 0, vec[0], vec[1], vec[2], color=c, lw=2, arrow_length_ratio=0.12
+        )
+        ax3.text(pos[0], pos[1], pos[2], lab, color=c, fontsize=9)
     ax3.plot([1, 1], [2, 2], [0, 2], color=GRAY, ls=":")
     ax3.set_xlim(0, 2.2)
     ax3.set_ylim(0, 2.6)
     ax3.set_zlim(0, 2.2)
     ax3.set_xticks([0, 1, 2])
     ax3.set_yticks([0, 1, 2])
-    ax3.set_zticks([0, 1, 2])
+    ax3.zaxis.set_ticks([0, 1, 2])
     ax3.set_xlabel("weight 1")
     ax3.set_ylabel("weight 2")
     ax3.set_zlabel("weight 3", labelpad=-2)
-    ax3.set_box_aspect(None, zoom=0.85)
+    ax3.set_box_aspect(None, zoom=0.85)  # pyright: ignore[reportArgumentType]
     ax3.view_init(elev=18, azim=-60)
     ax3.set_title(
         "3D: earlier updates span a plane;\nkeep only what leaves it", fontsize=10
@@ -352,7 +353,7 @@ def interpolation_toy() -> None:
         (ft, BLUE, "fine-tuned twice from one pre-trained network"),
         (rand, RED, "trained twice from two random starts"),
     ]:
-        path = [mlp_loss(mix(*pair, s), x, task) for s in t]
+        path = [mlp_loss(mix(pair[0], pair[1], s), x, task) for s in t]
         dist = np.linalg.norm(flat(pair[0]) - flat(pair[1]))
         ax.plot(t, path, color=c, lw=2, label=f"{lab}\n(distance apart: {dist:.2f})")
         print(f"  {lab}: ends {path[0]:.4f}, {path[-1]:.4f}; max {max(path):.3f}")
@@ -363,8 +364,8 @@ def interpolation_toy() -> None:
     ax.set_title("Loss along the line between two trained models", loc="left")
 
     fax.plot(x, task, color="black", lw=3, alpha=0.3, label="target curve")
-    mid_ft = mlp_forward(mix(*ft, 0.5), x)[0]
-    mid_rand = mlp_forward(mix(*rand, 0.5), x)[0]
+    mid_ft = mlp_forward(mix(ft[0], ft[1], 0.5), x)[0]
+    mid_rand = mlp_forward(mix(rand[0], rand[1], 0.5), x)[0]
     fax.plot(x, mid_ft, color=BLUE, lw=2, label="midpoint of the fine-tuned pair")
     fax.plot(x, mid_rand, color=RED, lw=2, label="midpoint of the random-start pair")
     fax.set_xlabel("input")
@@ -670,7 +671,7 @@ def dare_figure() -> None:
     rng = np.random.default_rng(23)
     delta = rng.normal(0.0, 0.001, 1000)
     x = rng.normal(0.0, 1.0, 1000)
-    exact = delta @ x
+    exact = float(delta @ x)
     fig, ax = plt.subplots(figsize=(8.5, 3.8))
     for p, c in [(0.5, BLUE), (0.9, ORANGE), (0.99, RED)]:
         keep = rng.random((5000, 1000)) >= p

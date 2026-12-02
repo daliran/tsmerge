@@ -1,9 +1,7 @@
 """Draw the figures of the time-series learning docs (folder above) into this one.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
-        docs/research/knowledge/time-series/learning/assets/make_figures.py
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python docs/research/knowledge/time-series/learning/assets/make_figures.py
 
 Every figure is synthetic and illustrative: made from simple formulas, with a fixed
 random seed, so the same command always draws the same picture. The PNGs are committed

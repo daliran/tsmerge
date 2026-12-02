@@ -30,7 +30,7 @@ The cluster has one Python environment, built from `uv.lock` by `setup_remote.sh
 Option A:
 
 - `setup_remote.sh` deletes the lock hash **before** building and writes it only after success: during a build or after a failure, every job refuses to start;
-- the build uses `uv sync --locked`: a `uv.lock` that doesn't match `pyproject.toml` is refused, not installed; locally, `scripts/check.sh` runs `uv lock --check` and every step with `--locked` ([ED-0012](ED-0012-code-checks.md));
+- the build uses `uv sync --locked --no-dev` (the dev tools and plotting library are only needed locally): a `uv.lock` that doesn't match `pyproject.toml` is refused, not installed; locally, `scripts/check.sh` runs `uv lock --check` and every step with `--locked` ([ED-0012](ED-0012-code-checks.md));
 - the build runs as a Slurm step on `all_serial` (`srun`): still the login nodes and their local `/tmp` (as ED-0005 needs), but scheduled, and free;
 - rule in [running.md](../running.md#keeping-the-environment-current): don't rebuild while jobs run or wait.
 

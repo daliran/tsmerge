@@ -1,8 +1,7 @@
 """Draw the figures of the data-preparation docs, in the folder above, into this folder.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python \
         docs/research/knowledge/time-series/data-preparation/assets/make_figures.py
 
 Every figure is synthetic and illustrative: made from simple formulas, with a fixed
@@ -427,7 +426,7 @@ def evaluation_schemes() -> None:
         ("reordering A", [2, 1, 3, 4, 6, 5, 7, 8]),
         ("reordering B", [1, 3, 2, 4, 5, 7, 6, 8]),
     ]
-    shades = plt.cm.Blues(np.linspace(0.35, 0.95, 8))
+    shades = plt.get_cmap("Blues")(np.linspace(0.35, 0.95, 8))
     for i, (name, order) in enumerate(orders):
         y = 2 - i
         for pos, piece in enumerate(order):

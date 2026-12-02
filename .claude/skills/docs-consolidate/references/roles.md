@@ -55,7 +55,7 @@ Holds the whole together:
 - the indexes and reading orders (`docs/README.md`, each area README, each folder README), the glossary, the decisions and questions indexes and their "highest id used" lines;
 - the mirrored **Builds on / Used by** links of the knowledge docs;
 - the inventory of `docs/engineering/overview.md` (every file in the repository: a test checks it);
-- the figures: each `assets/` folder's README, `make_figures.py` rerun when a figure must change (`uv run --no-project --with matplotlib==3.10.7 --with numpy python <path>`), nothing unused;
+- the figures: each `assets/` folder's README, `make_figures.py` rerun when a figure must change (`uv run python <path>`), nothing unused;
 - the diagram sources (`.mmd`): updated so they match their text; the coordinator renders them (the guard blocks `scripts/render_diagrams.sh` for agents), so the editor lists them;
 - `scripts/check.sh` and the hygiene check, until they pass.
 

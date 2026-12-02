@@ -1,9 +1,7 @@
 """Draw the figures of the learning docs, in the folder above, into this one.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
-        docs/research/knowledge/learning/assets/make_figures.py
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python docs/research/knowledge/learning/assets/make_figures.py
 
 The synthetic figures are illustrative: made from simple formulas, with a fixed random
 seed, so the same command always draws the same picture. The figures with published
@@ -18,7 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Rectangle
 
 OUT = Path(__file__).resolve().parent
 RNG = np.random.default_rng(7)
@@ -161,9 +159,9 @@ def peft_options() -> None:
                 )
         ax.text(x0, 4.45, title, fontsize=10, fontweight="bold", va="bottom")
         ax.text(x0 + 1.0, -0.45, "input", ha="center", fontsize=8, color=GRAY)
-    ax.add_patch(plt.Rectangle((0, -1.2), 0.3, 0.25, color=ORANGE, ec="black"))
+    ax.add_patch(Rectangle((0, -1.2), 0.3, 0.25, color=ORANGE, ec="black"))
     ax.text(0.4, -1.08, "trained", va="center", fontsize=9)
-    ax.add_patch(plt.Rectangle((2.0, -1.2), 0.3, 0.25, color=LIGHT, ec="black"))
+    ax.add_patch(Rectangle((2.0, -1.2), 0.3, 0.25, color=LIGHT, ec="black"))
     ax.text(2.4, -1.08, "frozen: kept as pre-trained", va="center", fontsize=9)
     ax.set(xlim=(-0.2, 12), ylim=(-1.4, 5.2))
     ax.axis("off")
@@ -428,7 +426,7 @@ def peft_mechanics() -> None:
         "An adapter: a small bottleneck inside each layer", loc="left", fontsize=10
     )
     # LoRA: frozen W0 plus B (1024 x 8) times A (8 x 1024).
-    lo.add_patch(plt.Rectangle((0.05, 0.2), 0.4, 0.6, color=LIGHT, ec="black"))
+    lo.add_patch(Rectangle((0.05, 0.2), 0.4, 0.6, color=LIGHT, ec="black"))
     lo.text(
         0.25,
         0.5,
@@ -438,10 +436,10 @@ def peft_mechanics() -> None:
         fontsize=9,
     )
     lo.text(0.5, 0.5, "+", fontsize=18, ha="center", va="center")
-    lo.add_patch(plt.Rectangle((0.58, 0.2), 0.04, 0.6, color=ORANGE, ec="black"))
+    lo.add_patch(Rectangle((0.58, 0.2), 0.04, 0.6, color=ORANGE, ec="black"))
     lo.text(0.6, 0.15, "B\n1,024 \u00d7 8", ha="center", va="top", fontsize=8.5)
     lo.text(0.66, 0.5, "\u00d7", fontsize=14, ha="center", va="center")
-    lo.add_patch(plt.Rectangle((0.7, 0.47), 0.26, 0.06, color=ORANGE, ec="black"))
+    lo.add_patch(Rectangle((0.7, 0.47), 0.26, 0.06, color=ORANGE, ec="black"))
     lo.text(0.83, 0.42, "A\n8 \u00d7 1,024", ha="center", va="top", fontsize=8.5)
     lo.text(
         0.5,

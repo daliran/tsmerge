@@ -171,6 +171,8 @@ A run records the code it was submitted with, committed or not. With uncommitted
 
 *Source: [assets/environment-build.mmd](assets/environment-build.mmd)*
 
+It holds only what runs need (`uv sync --locked --no-dev`): the dev tools (pytest, ruff) and the plotting library (matplotlib) are used locally, so they add no files to the cluster home.
+
 Why it works this way: [ED-0008](decisions/ED-0008-environment-integrity.md) (the lock-hash guard) and [ED-0005](decisions/ED-0005-uv-cache-on-the-cluster.md) (the temporary cache).
 
 ## Durations and budget

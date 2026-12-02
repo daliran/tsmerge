@@ -1,8 +1,7 @@
 """Draw the figures of the continual-learning docs, in the folder above, into this one.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python \
         docs/research/knowledge/learning/continual-learning/assets/make_figures.py
 
 The synthetic figures are illustrative: made from simple formulas or small toy models,
@@ -23,6 +22,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patches import Rectangle
 
 OUT = Path(__file__).resolve().parent
 BLUE, ORANGE, GREEN, RED, PURPLE, GRAY = (
@@ -428,16 +428,12 @@ def transfer_matrix() -> None:
                 fontweight="bold" if i == j else "normal",
             )
     for i in range(T):
-        ax.add_patch(
-            plt.Rectangle((i - 0.5, i - 0.5), 1, 1, fill=False, ec=ORANGE, lw=2.5)
-        )
+        ax.add_patch(Rectangle((i - 0.5, i - 0.5), 1, 1, fill=False, ec=ORANGE, lw=2.5))
     for i in range(1, T):
         ax.add_patch(
-            plt.Rectangle((i - 0.5, i - 1.5), 1, 1, fill=False, ec=GREEN, lw=2, ls="--")
+            Rectangle((i - 0.5, i - 1.5), 1, 1, fill=False, ec=GREEN, lw=2, ls="--")
         )
-    ax.add_patch(
-        plt.Rectangle((-0.5, 3 - 0.5), 3, 1, fill=False, ec=RED, lw=2.5, ls=":")
-    )
+    ax.add_patch(Rectangle((-0.5, 3 - 0.5), 3, 1, fill=False, ec=RED, lw=2.5, ls=":"))
     ax.set_xticks(range(T), [f"task {j + 1}" for j in range(T)])
     ax.set_yticks(range(T), [f"after task {i + 1}" for i in range(T)])
     ax.xaxis.set_ticks_position("top")

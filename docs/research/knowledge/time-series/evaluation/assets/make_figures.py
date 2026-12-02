@@ -1,9 +1,7 @@
 """Draw the figures of the time-series evaluation docs, in the folder above, here.
 
-usage (from the repository root; matplotlib runs in a temporary uv environment, so it
-is not a project dependency):
-    uv run --no-project --with matplotlib==3.10.7 --with numpy python \
-        docs/research/knowledge/time-series/evaluation/assets/make_figures.py
+usage (from the repository root; matplotlib is in the project's dev dependencies):
+    uv run python docs/research/knowledge/time-series/evaluation/assets/make_figures.py
 
 Every figure is synthetic and illustrative: made from simple formulas, with a fixed
 random seed, so the same command always draws the same picture. The PNGs are committed
@@ -17,7 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Patch
+from matplotlib.patches import Patch, Rectangle
 
 OUT = Path(__file__).resolve().parent
 BLUE, ORANGE, RED, GRAY, GREEN = "#1f77b4", "#ff7f0e", "#d62728", "#7f7f7f", "#2ca02c"
@@ -232,7 +230,7 @@ def pa_example() -> None:
             face = color if row[i] else "white"
             added = r == 2 and row[i] and not flags[i]
             ax.add_patch(
-                plt.Rectangle(
+                Rectangle(
                     (i, y + 0.1),
                     0.9,
                     0.8,
@@ -463,7 +461,7 @@ def vus_by_buffer() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
     printed = []
     for name, score, color in [("A", on_time, BLUE), ("B", early, GREEN)]:
-        values = np.array([range_auc(labels, score, ell) for ell in ells])
+        values = np.array([range_auc(labels, score, int(ell)) for ell in ells])
         roc, pr = values[:, 0], values[:, 1]
         ap = point_ap(labels, score)
         printed.append((name, ap, pr.mean(), roc.mean()))
@@ -502,7 +500,7 @@ def ts_validation_options() -> None:
 
     def bar(y, start, end, color, alpha=0.85, hatch=None):
         ax.add_patch(
-            plt.Rectangle(
+            Rectangle(
                 (start, y),
                 end - start,
                 0.6,

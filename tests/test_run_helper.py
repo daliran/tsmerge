@@ -3,14 +3,36 @@
 import json
 
 import pytest
+import torch
 
 from tsmerge import run
 
 
+@pytest.fixture(autouse=True)
+def isolated(tmp_path, monkeypatch):
+    """No test writes in the real repository (its outputs/scratch/), and the global
+    numeric settings set_numerics() changes are restored afterwards."""
+    monkeypatch.setattr(run, "REPO", tmp_path / "repo")
+    flags = (
+        torch.backends.cudnn.deterministic,
+        torch.backends.cudnn.benchmark,
+        torch.backends.cuda.matmul.allow_tf32,
+        torch.backends.cudnn.allow_tf32,
+        torch.are_deterministic_algorithms_enabled(),
+        torch.is_deterministic_algorithms_warn_only_enabled(),
+    )
+    yield
+    torch.backends.cudnn.deterministic = flags[0]
+    torch.backends.cudnn.benchmark = flags[1]
+    torch.backends.cuda.matmul.allow_tf32 = flags[2]
+    torch.backends.cudnn.allow_tf32 = flags[3]
+    torch.use_deterministic_algorithms(flags[4], warn_only=flags[5])
+
+
 @pytest.fixture
 def run_dir(tmp_path, monkeypatch):
-    monkeypatch.setenv("RUN_DIR", str(tmp_path))
-    return tmp_path
+    monkeypatch.setenv("RUN_DIR", str(tmp_path / "run"))
+    return tmp_path / "run"
 
 
 def test_metrics_are_written_in_the_fixed_format(run_dir):
@@ -45,9 +67,9 @@ def test_config_has_the_four_sections(run_dir):
     assert record["determinism"]["allow_tf32_matmul"] is False
 
 
-def test_outside_a_recorded_run_outputs_go_to_scratch(monkeypatch):
+def test_outside_a_recorded_run_outputs_go_to_scratch(monkeypatch, tmp_path):
     monkeypatch.delenv("RUN_DIR", raising=False)
-    assert run.run_dir() == run.REPO / "outputs" / "scratch"
+    assert run.run_dir() == tmp_path / "repo" / "outputs" / "scratch"
 
 
 def test_history_appends_one_line_per_value(run_dir):

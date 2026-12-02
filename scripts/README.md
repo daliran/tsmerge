@@ -44,7 +44,9 @@ Setting it up (the `~/.bashrc` line, `.env`) is described in [setup.md](../docs/
 1. Copies the code as it is now (committed files and uncommitted changes, without git-ignored files) to a frozen folder in the run, so you can keep editing while the run goes on; the copy is deleted when the run ends.
 2. Runs your command from that copy, in a new run folder under `outputs/runs/<experiment>/`.
 3. Writes `run.json`, the provenance (commit, patch of uncommitted changes) and `output.log`.
-4. Records how the run ended: `completed`, `failed`, or `canceled` (Ctrl-C).
+4. Records how the run ended: `completed`, `failed`, or `canceled` (Ctrl-C or TERM, which it passes on to the command).
+
+If the setup fails or is interrupted before `run.json` is written, the half-made run folder is removed.
 
 **When:** for any local run you want to keep. A quick try or a debug session doesn't need it: those write to `outputs/scratch/`.
 
@@ -52,7 +54,7 @@ Setting it up (the `~/.bashrc` line, `.env`) is described in [setup.md](../docs/
 scripts/run_local.sh hello python -m tsmerge.hello
 ```
 
-Optional, for one run: `SWEEP=<id>`, and `INPUTS="<exp>/<run id> ..."` for runs it reads from. Details: [running.md](../docs/engineering/running.md#running-locally), [runs.md](../docs/engineering/runs.md).
+Optional, for one run: `SWEEP=<id>`, `INPUTS="<exp>/<run id> ..."` for runs it reads from, and `DATA_DIR` or `RUNS_ROOT` to override `.env` and the defaults. Details: [running.md](../docs/engineering/running.md#running-locally), [runs.md](../docs/engineering/runs.md).
 
 ## render_pages.sh
 
@@ -79,11 +81,13 @@ The default scale, 2.2, keeps subscripts and small table cells legible; `--scale
 
 **Why:** to choose time limits, you need to see how close past runs came to theirs; secondarily, to keep an eye on the cluster budget.
 
-**What it does:** reads the `run.json` of every run in `outputs/runs/`, local and pulled from the cluster, and lists for each:
+**What it does:** reads the `run.json` of every run in `outputs/runs/` (or `RUNS_ROOT`, when set), local and pulled from the cluster, and lists for each:
 
 - its status and duration;
 - the share of its time limit it used;
 - its estimated cost in the cluster's standard hours ([cluster.md](../docs/engineering/cluster.md)).
+
+A `run.json` it can't read is skipped with a warning.
 
 **When:** after pulling runs, and before setting the time limit of a new kind of job.
 
@@ -100,7 +104,7 @@ uv run --locked python scripts/runs_summary.py hello      # one experiment
 
 - renders to PNG every `.mmd` source in an `assets/` folder (under `docs/` and `.claude/`) whose source changed since its last render, with a pinned Docker image, so the same source always gives the same image;
 - records each source's hash in the folder's `rendered.sha256`;
-- with `--all`, renders every diagram; with `--check`, only checks that every PNG is up to date, without Docker (`check.sh` runs this).
+- with `--all`, renders every diagram; with `--check`, only checks that every PNG is up to date, without Docker (`check.sh` runs this); any other argument stops with the usage.
 
 **When:** after changing a `.mmd` file; commit the source and its PNG together.
 

@@ -213,10 +213,16 @@ Every file in the repository, with what it's for, unless it is Markdown (`.md`, 
 | File | What it's for |
 |---|---|
 | `tests/test_run_helper.py` | the records `tsmerge/run.py` writes |
-| `tests/test_run_local.py` | recorded local runs: completed, failed, frozen code |
+| `tests/test_hello.py` | the template experiment's options, and a one-step run |
+| `tests/test_run_local.py` | recorded local runs: completed, failed, canceled, frozen code, provenance |
+| `tests/test_run_info.py` | the end status `run_info.py` records |
+| `tests/test_common_sh.py` | the cluster helpers that need no cluster: pull targets, the patch of changes, the GPU list |
+| `tests/test_runs_summary.py` | Slurm time limits and costs in the runs summary |
 | `tests/test_check_gpu.py` | which GPUs the PyTorch build supports |
+| `tests/test_git_hooks.py` | which commit messages the commit-msg hook accepts |
+| `tests/test_script_arguments.py` | the render scripts refuse wrong arguments |
 | `tests/test_agent_guard.py` | what the agent guard blocks and allows |
-| `tests/test_inventory.py` | every file is listed on this page |
+| `tests/test_inventory.py` | every file is listed on this page, and every listed file exists |
 
 ### Configuration folders
 

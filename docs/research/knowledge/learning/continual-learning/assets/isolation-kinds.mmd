@@ -1,0 +1,27 @@
+%% The three ways of giving each task its own parameters (after De Lange et al., 2021, Section 3.3), and how the right ones are chosen at test time.
+%% Shown in docs/research/knowledge/learning/continual-learning/parameter-isolation.md.
+flowchart LR
+  subgraph MA ["masks: one fixed network, a share of its weights per task"]
+    direction TB
+    M0["one network"] --> M1["mask of task 1:<br/>its weights, frozen"]
+    M0 --> M2["mask of task 2:<br/>task 1's weights + its own"]
+  end
+  subgraph AD ["added parts: the network grows"]
+    direction TB
+    A0["shared part, frozen<br/>after task 1"] --> A1["part added<br/>for task 1"]
+    A0 --> A2["part added<br/>for task 2"]
+  end
+  subgraph SP ["specialists: one model per task"]
+    direction TB
+    S1["model 1"]
+    S2["model 2"]
+  end
+  X["test input"] --> Q{"which task?<br/>told (task identity)<br/>or guessed (router)"}
+  Q -->|"task 1: use its mask"| M1
+  Q -->|"task 1: shared part + its part"| A1
+  Q -->|"task 1: its model"| S1
+
+  classDef frozen fill:#e3f2fd,stroke:#1565c0
+  classDef own fill:#fff3e0,stroke:#e65100
+  class M1,A0,S1 frozen
+  class M2,A1,A2,S2 own

@@ -1,0 +1,27 @@
+%% The four reference trainings used to isolate co-observation (after Hess et al., 2026, Figure 2), on chunks 1 to 3.
+%% Shown in docs/research/knowledge/learning/continual-learning/co-observation.md.
+flowchart LR
+  subgraph JO ["joint (offline): from scratch, all chunks at once"]
+    direction LR
+    J123["train on chunks 1+2+3"] --> JM["one model"]
+  end
+  subgraph IJ ["incremental joint: continue training, on all chunks so far"]
+    direction LR
+    I1["train on chunk 1"] --> I12["train on chunks 1+2"] --> I123["train on chunks 1+2+3"] --> IM["one model"]
+  end
+  subgraph EN ["ensemble: a frozen copy after each chunk, all kept"]
+    direction LR
+    E1["train on chunk 1"] --> E2["train on chunk 2"] --> E3["train on chunk 3"]
+    E1 -.->|"copy"| EK["copies 1, 2, 3,<br/>features side by side"]
+    E2 -.->|"copy"| EK
+    E3 -.->|"copy"| EK
+  end
+  subgraph NA ["naive: continue training, on the new chunk only"]
+    direction LR
+    N1["train on chunk 1"] --> N2["train on chunk 2"] --> N3["train on chunk 3"] --> NM["one model"]
+  end
+
+  classDef seen fill:#e3f2fd,stroke:#1565c0
+  classDef alone fill:#fff3e0,stroke:#e65100
+  class J123,I12,I123 seen
+  class E1,E2,E3,N1,N2,N3,I1 alone

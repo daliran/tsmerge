@@ -1,0 +1,27 @@
+%% Continual learning: chunks of data arrive one at a time; each update sees the new chunk plus only what the method carries forward.
+%% Shown in docs/research/knowledge/learning/continual-learning/continual-learning.md.
+flowchart TB
+  subgraph KEEP ["carried forward besides the current model, depending on the method"]
+    direction LR
+    R["a few stored<br/>examples<br/>(replay)"]
+    G["which weights<br/>mattered<br/>(regularization)"]
+    P["parameters set<br/>aside per chunk<br/>(parameter isolation)"]
+    MM["earlier models,<br/>to combine<br/>(model merging)"]
+  end
+  subgraph STREAM ["chunks arrive one at a time; each update sees only the new chunk and what was carried forward"]
+    direction LR
+    M0["starting model"] --> S1["update on<br/>chunk 1"]
+    S1 --> S2["update on<br/>chunk 2"]
+    S2 --> S3["update on<br/>chunk 3"]
+    S3 --> MORE["…"]
+  end
+  TM["after each update:<br/>test on every chunk<br/>(one row of the<br/>transfer matrix)"]
+  KEEP -.-> STREAM
+  STREAM -.-> TM
+
+  classDef step fill:#e3f2fd,stroke:#1565c0
+  classDef keep fill:#f3e5f5,stroke:#6a1b9a
+  classDef eval fill:#fff3e0,stroke:#e65100
+  class S1,S2,S3 step
+  class R,G,P,MM keep
+  class TM eval

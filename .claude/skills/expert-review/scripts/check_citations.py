@@ -1,6 +1,7 @@
 """Check every reviewer finding's location and quoted evidence against the repository.
 
-usage: python3 check_citations.py <run dir>
+usage: uv run --locked python check_citations.py <run dir>
+       (run from the repository root with this file's path, as the skill does)
 
 Reads <run dir>/roles/*.md, writes <run dir>/checks/citations.md. A finding is:
 - verified: the file exists, the line exists, and the quote is within a few lines of it;

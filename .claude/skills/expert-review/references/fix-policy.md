@@ -37,7 +37,7 @@ Whatever the handling, the fixer never:
 - changes what code does, or edits a file under `tsmerge/`, `scripts/` or `tests/` except a typo in a comment or docstring;
 - answers, closes, merges or deletes an open question;
 - adds or changes a decision (`ED-`, `RD-`);
-- edits `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock` or anything under `outputs/` other than the run folder;
+- edits `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock`, the guardrails (`.claude/settings*.json`, `.claude/hooks/`, `.claude/agents/`, `.githooks/`, `scripts/check.sh`) or anything under `outputs/` other than the run folder;
 - renders diagrams or regenerates figures (it lists what needs it in `changes.md`; the orchestrator runs the commands);
 - runs git commands that change the repository;
 - invents a fact, a value or an answer.

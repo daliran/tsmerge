@@ -43,14 +43,14 @@ Option A ([agent_guard.py](../../../.claude/hooks/agent_guard.py)):
 - it blocks Write/Edit calls outside what each agent may write:
   - the review's reviewers and aggregator: `outputs/expert-reviews/` only;
   - the review's fixer: the repository, except the decision files and `outputs/` other than its review folder;
-  - the consolidation's agents: `docs/`, every `README.md`, `CONTRIBUTING.md` and `outputs/docs-consolidations/`; its checker only that folder;
-  - for every agent, never `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock` or git's files;
+  - the consolidation's agents: `docs/`, every `README.md` outside `.claude/` (tooling, owned by the user), `CONTRIBUTING.md` and `outputs/docs-consolidations/`; its checker only that folder;
+  - for every agent, never `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock`, git's files, or the guardrails themselves (`.claude/settings*.json`, `.claude/hooks/`, `.claude/agents/`, `.githooks/`, `scripts/check.sh`), so no agent can weaken its own limits or the checks;
   - what an agent may change inside what it can write (typos, links, wording) is set by its instructions;
 - it fails closed: unreadable input is blocked;
 - every call it checks is logged to `outputs/agent-guard.log` (git-ignored): an audit trail, and proof it runs;
 - the aggregator returns the report as text; `save_report.py` writes it unchanged.
 
-**Verified:** by `tests/test_agent_guard.py` (57 tests); live, a review agent's call appeared in the log (2026-11-01).
+**Verified:** by `tests/test_agent_guard.py`; live, a review agent's call appeared in the log (2026-11-01).
 
 ## Consequences
 

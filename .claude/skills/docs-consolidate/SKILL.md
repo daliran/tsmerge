@@ -1,7 +1,7 @@
 ---
 name: docs-consolidate
 description: "Consolidate the repository's documentation into one clean, consistent, compact and readable whole, taking what is written as true: one home per fact, decisions folded and questions merged or cleared, context before facts, indexes, reading orders, glossary and figures in step. A lead plans the work as tasks; analysts, writers and an editor carry it out in phases; a checker verifies the result. Agents pause on real issues and the user is asked during the run. Every major change is in a plan the user approves first. Every run is full: it starts from the docs as they are, with nothing carried over from earlier runs. Not a review. Launched manually only, with /docs-consolidate. Reads the whole repository, writes only in docs/ (plus references and stale facts in READMEs and CONTRIBUTING.md). Never runs git commands that change the repository."
-argument-hint: "[--plan-only] [--resume <run folder>]"
+argument-hint: "[--plan-only]"
 disable-model-invocation: true
 ---
 
@@ -27,7 +27,7 @@ You, the agent running this skill, are the **coordinator**: you spawn the agents
 |---|---|
 | **Reads** | the whole repository: the docs, and the code, scripts and configuration they describe |
 | **Writes** | `docs/`, following the [policy](references/policy.md) |
-| **Writes, only references and stale facts** | every other `README.md`, and `CONTRIBUTING.md`: a link, a path, a name, an id or a count that no longer matches |
+| **Writes, only references and stale facts** | every other `README.md` outside `.claude/`, and `CONTRIBUTING.md`: a link, a path, a name, an id or a count that no longer matches |
 | **Never writes** | code, scripts, tests, `.claude/`, `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock` |
 | **Literature notes** | `docs/research/literature/*.md`: links and formatting only, never their wording (they are verified distillations of their papers); `references.bib` untouched |
 
@@ -48,7 +48,6 @@ The skill is run more than once, and every run is **full**: the lead reads all t
 ## Arguments
 
 - **`--plan-only`**: stop after the plan is approved (step 4). Nothing is changed.
-- **`--resume <run folder>`**: continue an interrupted run: read `run.md` and `state.md` there and resume at the step recorded.
 
 ## Agents
 
@@ -64,7 +63,7 @@ Agents are organized by **task**, not by folder ([roles](references/roles.md)):
 
 A role with much work runs as **several instances** on disjoint task sets; within a phase, no two instances write the same file.
 
-Both agent types are guarded by the hook `.claude/hooks/agent_guard.py`: no cluster commands; `docs-consolidator` writes only `docs/`, READMEs, `CONTRIBUTING.md` and the run folder; the checker only the run folder. The policy narrows that further.
+Both agent types are guarded by the hook `.claude/hooks/agent_guard.py`: no cluster commands; `docs-consolidator` writes only `docs/`, READMEs outside `.claude/`, `CONTRIBUTING.md` and the run folder; the checker only the run folder. The policy narrows that further.
 
 ## Cost
 
@@ -82,7 +81,7 @@ A run spawns the lead, one to three instances of each working role (as the plan'
 - **Links follow every change.** Whatever is renamed, moved, folded or deleted, every link, anchor and id mention pointing to it is updated, everywhere the skill may write. Mentions in files it may not write (code, `CLAUDE.md`, `.claude/`) are listed in the report for the user.
 - **The project's rules win.** `CLAUDE.md` and the conventions apply to every change: US English, acronyms spelled out, describe the present, knowledge docs general, figures in `assets/` beside their docs.
 - **No git changes.** No agent runs git commands that change the repository, and nothing is committed.
-- **Keep your context small.** You read the agents' replies, the question files and `state.md`, not the docs or the agents' full logs.
+- **Keep your context small.** You read the agents' replies, the question files and `run.md`, not the docs or the agents' full logs.
 
 ## Files
 
@@ -106,7 +105,7 @@ A run spawns the lead, one to three instances of each working role (as the plan'
    - Run `git status --porcelain`. If it lists anything, tell the user that the consolidation would mix with their uncommitted changes, and go on only if they confirm.
    - Run `scripts/check.sh`. If it fails, tell the user and go on only if they confirm; the failures are recorded and fixed during the run.
    - Load `SendMessage` with ToolSearch (`select:SendMessage`), to resume paused agents. If it isn't available, see [the question protocol](references/question-protocol.md#when-an-agent-cant-be-resumed).
-2. **Prepare the run folder:** `outputs/docs-consolidations/<YYYY-MM-DD>/`, with `-2`, `-3`… if it exists, and the subfolders `questions/`, `changes/`, `handoff/` and `progress/`. Write `run.md` (date, arguments, `git log -1 --oneline`, the check results) and `state.md` (current step, the highest id used of each kind, the agents and their status). Keep `state.md` current after every step.
+2. **Prepare the run folder:** `outputs/docs-consolidations/<YYYY-MM-DD>/`, with `-2`, `-3`… if it exists, and the subfolders `questions/`, `changes/`, `handoff/` and `progress/`. Write `run.md`: the date, the arguments, `git log -1 --oneline`, the check results, and the run's bookkeeping (the current step, the highest id used of each kind, the agents and their status), kept current after every step.
 3. **Plan.** Spawn the lead (`Agent`, `subagent_type: docs-consolidator`) with [references/lead-prompt.md](references/lead-prompt.md). It writes `plan.md` following [references/plan-template.md](references/plan-template.md). Run the [question round](#question-round) until it is done. If the plan is empty, tell the user there is nothing to consolidate and stop.
 4. **Approve the plan.** Show the user the plan's Summary (not the whole plan) and its path, then ask with the multiple-choice prompt: approve, approve with changes (the user says which), or stop. Only what is approved happens. Record it in `run.md`. With `--plan-only`, stop and report.
 5. **Content.** Spawn the analyst instances on their task sets, in one message so they run in parallel, with [references/agent-prompt.md](references/agent-prompt.md). Wait for all; run the question round until all are done.
@@ -130,7 +129,7 @@ Run this whenever an agent replies **paused**, and after the check. The full pro
 1. Wait until every running agent has replied **done** or **paused**. Don't poll.
 2. Read `questions/*.md` for the new questions, and after the check the rows of kind *real issue* in `check.md`. Ask once what two agents raised twice.
 3. Ask the user **one question at a time**: a full explanation in the message (the situation, what each side says, with links; why it matters; what each option would change), then the multiple-choice prompt with the recommended option first, marked "(Recommended)".
-4. Write each answer to `answers.md`, with what it becomes (a text fix, a change to an existing decision, a new decision, a cleared question, or a new open question when the user can't answer now) and any id allocated. Update `state.md`.
+4. Write each answer to `answers.md`, with what it becomes (a text fix, a change to an existing decision, a new decision, a cleared question, or a new open question when the user can't answer now) and any id allocated. Update the bookkeeping in `run.md`.
 5. Resume each paused agent with `SendMessage`, giving it its answers and ids. Repeat until no agent is paused.
 
 ## When the Agent tool is unavailable

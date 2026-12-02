@@ -1,7 +1,7 @@
 ---
 name: commit-plan
 description: Check the uncommitted changes and propose a sequence of Conventional Commits with the exact git commands for the user to run. Use when the user asks to prepare, plan, split or write commits or commit messages. Never runs git commands that change the repository.
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git ls-files:*), Bash(git branch:*), Bash(git check-ignore:*), Bash(find:*), Bash(du:*), Read, Grep, Glob
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git ls-files:*), Bash(git branch --show-current), Bash(git branch -a), Bash(git branch -vv), Bash(git check-ignore:*), Bash(find . -size +5M -not -path './.git/*' -not -path './.venv/*'), Bash(du:*), Bash(scripts/check.sh), Read, Grep, Glob
 ---
 
 # Commit plan
@@ -10,7 +10,7 @@ The user owns git in this repository. Your job is to **check and propose** commi
 
 ## Hard rules
 
-- **Read-only git only:** `status`, `diff`, `log`, `show`, `ls-files`, `branch`, `check-ignore`.
+- **Read-only git only:** `status`, `diff`, `log`, `show`, `ls-files`, `branch` (only `--show-current`, `-a`, `-vv`), `check-ignore`.
   - Never run `add`, `commit`, `restore`, `reset`, `stash`, `checkout`, `switch`, `rm`, `push`, or anything else that changes the index, the working tree, branches or the remote.
 - **Don't edit files** while preparing the plan, `.gitignore` included. Report problems in the plan instead of fixing them.
 - **Describe only what the diff shows.**
@@ -24,7 +24,7 @@ The user owns git in this repository. Your job is to **check and propose** commi
    - `git log --oneline -15` to match existing scopes. With no commits yet, say the first commit is the initial one.
    - Stop early when there is nothing to commit, or when a merge, rebase or cherry-pick is in progress (tell the user to finish or abort it first).
 3. **Check** and report each item as clear / flagged / not run (why):
-   - the checks the project defines (formatter, linter, fast tests), if any;
+   - the checks the project defines: run `scripts/check.sh` (CLAUDE.md requires it before proposing a commit); a failure is flagged in the plan, never fixed;
    - **private or machine-specific content:** paths outside the repo, personal values, references to the private material used to build the repo (see `CLAUDE.md`);
    - **secrets:** tokens, passwords, keys, `.env` files;
    - **large files:** anything over ~5 MB (`find . -size +5M -not -path './.git/*' -not -path './.venv/*'`);

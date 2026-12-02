@@ -59,9 +59,9 @@ After every phase in which an agent paused:
    - **Question cleared:** the answer goes into a decision or the doc it belongs to; the question file and its index row are deleted; its id stays reserved.
    - **New question:** the user can't answer now. Allocate the next id; the agent creates it, with options and a recommendation, and leaves the affected text as it is, citing it.
 5. **Resume** each paused agent with `SendMessage`: its answers, the allocated ids, and "continue from your progress file". Then wait again. Repeat until no agent is paused.
-6. **Update `state.md`:** the agents' status, the highest ids used.
+6. **Update the bookkeeping in `run.md`:** the agents' status, the highest ids used.
 
-If the user wants to stop during a question round, stop: report what was done, and say the repository may be inconsistent until the run is resumed (`--resume <run folder>`) or the changes are reverted.
+If the user wants to stop during a question round, stop: report what was done, and say the repository may be inconsistent until the changes are reverted, or a new run, from scratch, finishes the work.
 
 ## When an agent can't be resumed
 

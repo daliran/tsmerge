@@ -48,7 +48,7 @@ One subagent per role, plus the aggregator and the fixer: 10 with the default se
   - Checks that need the cluster are listed in the report as **proposed checks**, for the user to approve and run.
   - A hook enforces this for the reviewer, aggregator and fixer subagents: `.claude/hooks/agent_guard.py`, registered in `.claude/settings.json`, acts only when the caller is one of them.
     - It blocks commands that run a cluster or network program or a cluster script.
-    - It blocks Write/Edit calls outside `outputs/expert-reviews/` for the reviewers and the aggregator; for the fixer, outside the repository and on the protected files (agent instructions, decisions, `.env`, `uv.lock`, git's files).
+    - It blocks Write/Edit calls outside `outputs/expert-reviews/` for the reviewers and the aggregator; for the fixer, outside the repository and on the protected files (agent instructions, decisions, `.env`, `uv.lock`, git's files, and the guardrails: `.claude/settings*.json`, `.claude/hooks/`, `.claude/agents/`, `.githooks/`, `scripts/check.sh`).
     - Reading and checking those scripts stays allowed.
     - It inspects command text, so it is a guardrail, not a security boundary: the rules above still apply.
 - **Only local, read-only checks** on the repository: reading and searching files, `scripts/check.sh`, linters, short inspections with `python -c`, read-only git, official documentation on the web.

@@ -11,12 +11,15 @@ it allows everything. For those subagents it blocks:
 - Write/Edit tool calls outside what each agent may write (WRITE_RULES):
   - the expert-review reviewers and aggregator: only outputs/expert-reviews/;
   - the expert-review fixer: the repository, except the protected files;
-  - the docs-consolidate agents: docs/, every README.md, CONTRIBUTING.md and their
-    run folder, except the protected files; the checker only its run folder.
+  - the docs-consolidate agents: docs/, every README.md outside .claude/,
+    CONTRIBUTING.md and their run folder, except the protected files; the checker only
+    its run folder.
   The protected files are the agent instructions (CLAUDE.md, CLAUDE.local.md), the
-  decisions for the fixer, secrets (.env*), the lock file, git's own files, and outputs/
-  other than the agent's run folder. What an agent may change inside what it can write
-  (typos, links, wording) is set by its instructions, not by this hook.
+  guardrails themselves (.claude/settings*.json, .claude/hooks/, .claude/agents/,
+  .githooks/, scripts/check.sh), the decisions for the fixer, secrets (.env*), the lock
+  file, git's own files, and outputs/ other than the agent's run folder. What an agent
+  may change inside what it can write (typos, links, wording) is set by its
+  instructions, not by this hook.
 
 Reading or checking the blocked scripts (grep, cat, shellcheck, bash -n) stays allowed:
 only what a command *runs* is checked, not every word in it. Shell redirections
@@ -43,9 +46,16 @@ PROTECTED = re.compile(
     r"|(^|/)\.env[^/]*$"
     r"|^uv\.lock$"
     r"|^\.git/"
+    # The guardrails: this hook and its registration, the agents' definitions, the git
+    # hooks and the checks they run.
+    r"|^\.claude/(settings[^/]*\.json|hooks/|agents/)"
+    r"|^\.githooks/"
+    r"|^scripts/check\.sh$"
 )
 DECISION = re.compile(r"^docs/[^/]+/decisions/[A-Z]D-\d{4}-[^/]*\.md$")
-DOCS = re.compile(r"^docs/|(^|/)README\.md$|^CONTRIBUTING\.md$")
+# What the docs consolidation writes: never .claude/, its READMEs included (tooling,
+# owned by the user).
+DOCS = re.compile(r"^docs/|^(?!\.claude/)(.*/)?README\.md$|^CONTRIBUTING\.md$")
 
 
 def fixer_may_write(path: str) -> bool:

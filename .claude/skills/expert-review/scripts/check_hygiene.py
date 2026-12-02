@@ -1,7 +1,8 @@
 """Mechanical repository checks for the expert review: things with right or wrong
 answers.
 
-usage: python3 check_hygiene.py <run dir>
+usage: uv run --locked python check_hygiene.py <run dir>
+       (run from the repository root with this file's path, as the skill does)
 
 Checks every file git would commit (tracked, plus untracked files not ignored) for:
 - personal data: absolute paths of a personal machine (ED-0018);

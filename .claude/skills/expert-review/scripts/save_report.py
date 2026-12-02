@@ -1,6 +1,7 @@
 """Save the aggregator's report, returned as text, to <run dir>/report.md, unchanged.
 
-usage: python3 save_report.py <run dir> <aggregator output file>
+usage: uv run --locked python save_report.py <run dir> <aggregator output file>
+       (run from the repository root with this file's path, as the skill does)
 
 The harness doesn't let subagents write report files, so the aggregator returns the
 report as text. Its output file (the path the Agent tool gives when the aggregator is

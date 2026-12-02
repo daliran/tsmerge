@@ -31,8 +31,8 @@ A change keeps the meaning when a reader would understand the same thing before 
 ## Limits by place
 
 - **Literature notes** (`docs/research/literature/*.md`): links and formatting only. They are verified distillations of their papers: never reword, reorder or summarize their content. `references.bib` is never edited.
-- **READMEs outside `docs/` and `CONTRIBUTING.md`:** only references and stale facts: a link, a path, a name, an id or a count that no longer matches what it points to. Nothing else.
-- **Never written:** code, scripts, tests, `.claude/`, `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock`. A mention there that the run breaks is listed for the report.
+- **READMEs outside `docs/` (except in `.claude/`) and `CONTRIBUTING.md`:** only references and stale facts: a link, a path, a name, an id or a count that no longer matches what it points to. Nothing else.
+- **Never written:** code, scripts, tests, `.claude/` (its READMEs included: it is tooling, owned by the user), `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock`. A mention there that the run breaks is listed for the report.
 
 ## Real issues
 

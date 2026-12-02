@@ -31,8 +31,8 @@ An accepted decision is a deliberate choice: don't report it as a problem unless
 ## What you may and may not do
 
 - **You may** read any file, search the repository, and run **local, read-only checks** on it:
-  - `scripts/check.sh`, `bash -n`, `shellcheck`, `uv run --frozen ruff check`;
-  - `uv run --frozen python -c "…"` to inspect something;
+  - `scripts/check.sh`, `bash -n`, `shellcheck`, `uv run --locked ruff check`;
+  - `uv run --locked python -c "…"` to inspect something;
   - `git log` and other read-only git commands.
 - **You may** read official documentation and public sources on the web to verify a fact (Python, PyTorch, Slurm, uv, the cluster's documentation site, a cited paper or reference page).
 - **You must never contact the cluster:**

@@ -7,7 +7,6 @@ stdin, exit code 2 to block, 0 to allow.
 import json
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -15,9 +14,15 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 GUARD = REPO / ".claude" / "hooks" / "agent_guard.py"
 REVIEWER = "expert-reviewer"
+LOG = Path("agent-guard.log")  # replaced by a per-test file in tmp_path
 
 
-LOG = Path(tempfile.gettempdir()) / "agent-guard-test.log"
+@pytest.fixture(autouse=True)
+def guard_log(tmp_path, monkeypatch):
+    """Each test logs to its own file, never to a shared one."""
+    path = tmp_path / "agent-guard.log"
+    monkeypatch.setattr(sys.modules[__name__], "LOG", path)
+    return path
 
 
 def run_guard(event: dict | str) -> int:
@@ -44,8 +49,9 @@ def bash(command: str, agent: str | None = REVIEWER) -> dict:
     return event
 
 
-def write(path: str, agent: str | None = REVIEWER) -> dict:
-    event = {"tool_name": "Write", "tool_input": {"file_path": path}, "cwd": str(REPO)}
+def write(path: str, agent: str | None = REVIEWER, tool: str = "Write") -> dict:
+    key = "notebook_path" if tool == "NotebookEdit" else "file_path"
+    event = {"tool_name": tool, "tool_input": {key: path}, "cwd": str(REPO)}
     if agent:
         event["agent_type"] = agent
     return event
@@ -84,7 +90,7 @@ def test_blocks_cluster_commands_for_reviewers(command):
         "shellcheck -x scripts/cluster/submit.sh scripts/cluster/pull.sh",
         "bash -n scripts/cluster/job.sbatch",
         "scripts/check.sh",
-        "uv run --frozen ruff check .",
+        "uv run --locked ruff check .",
         "git log --oneline -5 -- scripts/cluster/",
     ],
 )
@@ -135,10 +141,31 @@ def test_fixer_writes_inside_the_repository(path):
         "uv.lock",
         ".git/config",
         "outputs/runs/x/run.json",
+        # The guardrails themselves.
+        ".claude/settings.json",
+        ".claude/settings.local.json",
+        ".claude/hooks/agent_guard.py",
+        ".claude/agents/expert-review-fixer.md",
+        ".githooks/pre-commit",
+        ".githooks/commit-msg",
+        "scripts/check.sh",
     ],
 )
-def test_fixer_never_writes_protected_files(path):
-    assert run_guard(write(str(REPO / path), agent=FIXER)) == 2
+@pytest.mark.parametrize("tool", ["Write", "Edit", "MultiEdit", "NotebookEdit"])
+def test_fixer_never_writes_protected_files(path, tool):
+    assert run_guard(write(str(REPO / path), agent=FIXER, tool=tool)) == 2
+
+
+@pytest.mark.parametrize("tool", ["Write", "Edit", "MultiEdit", "NotebookEdit"])
+def test_every_write_tool_is_checked(tool):
+    allowed = REPO / "outputs/expert-reviews/x/roles/a.md"
+    assert run_guard(write(str(allowed), tool=tool)) == 0
+    assert run_guard(write(str(REPO / "tsmerge/hello.py"), tool=tool)) == 2
+
+
+def test_fixer_may_still_write_other_skill_and_script_files():
+    for path in [".claude/skills/expert-review/SKILL.md", "scripts/run_local.sh"]:
+        assert run_guard(write(str(REPO / path), agent=FIXER)) == 0, path
 
 
 def test_fixer_stays_in_the_repository_and_off_the_cluster():
@@ -179,6 +206,9 @@ def test_consolidator_writes_the_docs(path):
         "tsmerge/hello.py",
         "scripts/check.sh",
         ".claude/skills/expert-review/SKILL.md",
+        # .claude/ is tooling, owned by the user: its READMEs too.
+        ".claude/README.md",
+        ".claude/assets/README.md",
         "outputs/expert-reviews/x/report.md",
         ".env",
     ],
@@ -198,11 +228,10 @@ def test_fails_closed_on_unreadable_input():
     assert run_guard("not json") == 2
 
 
-def test_logs_every_checked_call():
-    LOG.unlink(missing_ok=True)
+def test_logs_every_checked_call(guard_log):
     run_guard(bash("grep -c ssh docs/engineering/cluster.md"))
     run_guard(bash("ssh ailb hostname"))
     run_guard(bash("ssh ailb hostname", agent=None))  # not a review agent: not logged
-    lines = LOG.read_text().splitlines()
+    lines = guard_log.read_text().splitlines()
     assert len(lines) == 2
     assert "\tallowed\t" in lines[0] and "\tblocked\t" in lines[1]

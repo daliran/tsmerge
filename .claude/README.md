@@ -26,15 +26,15 @@ Invoked with `/<name>`.
 
 | Hook | Runs | What it does |
 |---|---|---|
-| [agent_guard.py](hooks/agent_guard.py) | before every shell command and Write/Edit call, registered in [settings.json](settings.json); it acts only when the caller is one of the skills' subagents above | blocks running a cluster or network program (`ssh`, `rsync`, Slurm) or a cluster script, `run_local.sh` or `render_diagrams.sh` (they write files) under any path; blocks Write/Edit outside what each agent may write (`WRITE_RULES`): the reviewers and the aggregator only `outputs/expert-reviews/`; the fixer the repository except decisions; the consolidation's agents `docs/`, READMEs, `CONTRIBUTING.md` and their run folder; never `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock` or git's files. Reading or checking the scripts stays allowed |
+| [agent_guard.py](hooks/agent_guard.py) | before every shell command and Write/Edit call, registered in [settings.json](settings.json); it acts only when the caller is one of the skills' subagents above | blocks running a cluster or network program (`ssh`, `rsync`, Slurm) or a cluster script, `run_local.sh` or `render_diagrams.sh` (they write files) under any path; blocks Write/Edit outside what each agent may write (`WRITE_RULES`): the reviewers and the aggregator only `outputs/expert-reviews/`; the fixer the repository except decisions; the consolidation's agents `docs/`, READMEs outside `.claude/`, `CONTRIBUTING.md` and their run folder; never `CLAUDE.md`, `CLAUDE.local.md`, `.env`, `uv.lock`, git's files, or the guardrails (`.claude/settings*.json`, `.claude/hooks/`, `.claude/agents/`, `.githooks/`, `scripts/check.sh`). Reading or checking the scripts stays allowed |
 
-**Why in `settings.json`:** a hook declared inside a subagent's own definition silently didn't run in the first review (2026-11-01).
+**Why in `settings.json`:** a hook declared inside a subagent's own definition doesn't run ([ED-0011](../docs/engineering/decisions/ED-0011-expert-review-guard.md)).
 
 A project hook always runs, and the hook input names the calling agent (`agent_type`), so the guard applies only to the skills' agents and leaves your main session alone.
 
 **Audit log:** every call the guard checks for those subagents is logged, allowed or blocked, one line each, in `outputs/agent-guard.log` (git-ignored).
 
-It shows what the skills' agents did, and proves the guard runs: verified live on 2026-11-01 without restarting Claude Code.
+It shows what the skills' agents did, and proves the guard runs.
 
 The guard inspects command text: it catches mistakes, but it is not a security boundary. The agents' instructions forbid the same things. Its behavior is tested in `tests/test_agent_guard.py`.
 
@@ -80,7 +80,7 @@ Mechanical steps of the skill, run by the orchestrating session, never by the re
 *Source: [assets/docs-consolidate.mmd](assets/docs-consolidate.mmd)*
 
 ```
-/docs-consolidate [--plan-only] [--resume <run folder>]
+/docs-consolidate [--plan-only]
 ```
 
 1. A lead reads the docs and plans the work as tasks; you approve the plan, change it, or stop.
@@ -90,7 +90,7 @@ Mechanical steps of the skill, run by the orchestrating session, never by the re
 5. A new checker verifies the result against a fixed checklist; one repair pass follows.
 
 - **Takes the docs as true:** it changes how they say things, never what they say; gaps and improvements are the expert review's job.
-- **Writes only `docs/`,** and in other READMEs and `CONTRIBUTING.md` only references and stale facts. Literature notes: links and formatting only.
+- **Writes only `docs/`,** and in other READMEs (never in `.claude/`) and `CONTRIBUTING.md` only references and stale facts. Literature notes: links and formatting only.
 - **Asks you during the run** when an agent can't go on without a choice, one question at a time, with options and a recommendation.
 - **Always from scratch:** every run reads all the docs as they are now; nothing is carried over from earlier runs.
 - **Output:** `outputs/docs-consolidations/<date>/` (git-ignored): `plan.md`, `changes.md`, `check.md`, the questions and answers. Nothing is committed.

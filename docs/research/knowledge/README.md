@@ -34,6 +34,7 @@ One step back: the [masked autoencoder](models/masked-autoencoder.md) in 7 build
 ## How the docs are written
 
 - **Simple first:** each idea in plain words before any formula; formulas only where they save words.
+- **Enough to implement, not to prove:** a doc gives the overview of a concept and the few formulas needed to compute it in code (what goes in, what comes out, a worked example). Derivations, proofs and theory beyond that stay out: the full math is in the [literature notes](../literature/README.md), which a doc links to.
 - **Every fact has a source:** general concepts come from reference pages and textbooks, listed at the end of each doc with the date they were read; numbers from published papers come from the verified [literature notes](../literature/README.md).
 - **Theory only:** no code, and models are described as ideas, not implementations.
 

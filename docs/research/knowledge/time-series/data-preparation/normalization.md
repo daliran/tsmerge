@@ -3,7 +3,7 @@
 **In one sentence:** a multivariate series is normalized channel by channel, either once with statistics from the training data or again for every window, and binary or constant channels need care, especially in anomaly detection.
 
 - **Builds on:** [Normalization](../../data-preparation/normalization.md), [Time series](../time-series.md), [Stationarity](../structure/stationarity.md), [Splitting](splitting.md), [Kinds of anomalies](../../anomaly-detection/kinds-of-anomalies.md).
-- **Used by:** [Forecast evaluation](../evaluation/forecast-evaluation.md), [Forecasting models](../models/forecasting-models.md), [Responding to drift](../../drift/responding-to-drift.md).
+- **Used by:** [Forecast evaluation](../evaluation/forecast-evaluation.md), [Forecasting models](../models/forecasting-models.md), [Responding to drift](../../drift/responding-to-drift.md), [Drift in time series](../drift/drift-in-time-series.md).
 
 The methods themselves (standard, min-max and robust scaling) and their effects are explained in [normalization](../../data-preparation/normalization.md). This doc covers what is specific to time series.
 

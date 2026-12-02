@@ -9,7 +9,7 @@
   - [Tasks](../tasks/tasks.md)
   - [Forecasting](../tasks/forecasting.md)
   - [Anomaly detection in time series](../tasks/anomaly-detection.md)
-- **Used by:** [Splitting](splitting.md).
+- **Used by:** [Splitting](splitting.md), [Forecast evaluation](../evaluation/forecast-evaluation.md), [Tokens and patching](../models/tokens-and-patching.md).
 
 ## Why cut a series into windows
 

@@ -9,7 +9,7 @@
   - [Windows](windows.md)
   - [Responding to drift](../../drift/responding-to-drift.md)
   - [Transfer matrix](../../learning/continual-learning/transfer-matrix.md)
-- **Used by:** [Normalization in time series](normalization.md).
+- **Used by:** [Normalization in time series](normalization.md), [Forecast evaluation](../evaluation/forecast-evaluation.md).
 
 ## The rule not to break
 
@@ -73,7 +73,7 @@ The mitigations don't remove the advantage of recent data: that advantage is rea
 
 ![Every period: after learning periods 1 to k, the model is tested on the held-out part of every period; earlier periods show whether it remembers them, later ones how ready it is for what comes next](assets/eval-every-period.png)
 
-- **Earlier periods (green):** does the model still work on them after learning newer ones? A drop is forgetting, summarized by backward transfer ([forward and backward transfer](../../learning/continual-learning/forward-and-backward-transfer.md)).
+- **Earlier periods (green):** does the model still work on them after learning newer ones? A drop is forgetting, summarized by backward transfer ([transfer matrix](../../learning/continual-learning/transfer-matrix.md)).
 - **Later periods (orange):** how well does it do on periods it hasn't seen yet?
 - The scores form the [transfer matrix](../../learning/continual-learning/transfer-matrix.md).
 - **Solves scope:** it measures what the other schemes can't, whether old regimes still work.

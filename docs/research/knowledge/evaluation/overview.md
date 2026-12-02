@@ -65,9 +65,9 @@ The measures above apply to time series too, with some additions for how series 
 
 | Topic | What it adds | Doc |
 |---|---|---|
-| **Forecast evaluation** | errors averaged over horizon steps and channels, on normalized data | [forecast evaluation](../time-series/evaluation/forecast-evaluation.md) (not written yet) |
-| **Point adjustment** | counting a whole anomalous stretch as found when one of its steps is flagged, and why it inflates scores | [point adjustment](../time-series/evaluation/point-adjustment.md) (not written yet) |
-| **VUS** (volume under the surface) | AUROC and AUPRC made tolerant to small misalignments around anomalous stretches | [VUS](../time-series/evaluation/vus.md) (not written yet) |
+| **Forecast evaluation** | errors averaged over horizon steps and channels, on normalized data | [forecast evaluation](../time-series/evaluation/forecast-evaluation.md) |
+| **Point adjustment** | counting a whole anomalous stretch as found when one of its steps is flagged, and why it inflates scores | [point adjustment](../time-series/evaluation/point-adjustment.md) |
+| **VUS** (volume under the surface) | AUROC and AUPRC made tolerant to small misalignments around anomalous stretches | [VUS](../time-series/evaluation/vus.md) |
 
 ## Comparing methods
 

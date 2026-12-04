@@ -17,8 +17,8 @@ New to the research? Read in this order; the [contents](#contents) below give ea
 
 | Folder | What it holds | Status |
 |---|---|---|
-| [literature/](literature/README.md) | What others published: one note per paper, the bibliography ([references.bib](literature/references.bib)), and code references | 17 papers verified, 1 code reference |
-| [knowledge/](knowledge/README.md) | General theory, one concept per doc, independent of this thesis: signals, time series, data preparation, evaluation, anomaly detection, drift, models, learning | 37 docs written, 27 placeholders |
+| [literature/](literature/README.md) | What others published: one note per paper, the bibliography ([references.bib](literature/references.bib)), and code references | 21 papers verified, 1 code reference |
+| [knowledge/](knowledge/README.md) | General theory, one concept per doc, independent of this thesis: signals, time series, data preparation, evaluation, anomaly detection, drift, models, learning | 65 docs written, 1 placeholder |
 | [method/](method/README.md) | Everything specific to this work: the protocol, experiments, findings | planned |
 | [decisions/](decisions/README.md) | Research decisions (`RD-`): why the research and its docs work the way they do | 1 accepted |
 | [questions/](questions/README.md) | Open research questions (`RQ-`) | 1 open |

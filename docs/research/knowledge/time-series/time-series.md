@@ -10,7 +10,6 @@
   - [Splitting](data-preparation/splitting.md)
   - [Normalization in time series](data-preparation/normalization.md)
   - [Tokens and patching](models/tokens-and-patching.md)
-  - [Datasets](datasets/README.md)
 
 ## What a time series is
 

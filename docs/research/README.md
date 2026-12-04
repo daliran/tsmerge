@@ -6,7 +6,7 @@ The area is built step by step, and every part is checked against its sources be
 
 ## Reading order
 
-New to the research? Read in this order; the [contents](#contents) below give each folder's status.
+New to the research? Read in this order; the [contents](#contents) below say what each folder holds.
 
 1. [knowledge/](knowledge/README.md): the general concepts, in their own reading order.
 2. [literature/](literature/README.md): the verified paper notes, and what each paper is about.
@@ -15,13 +15,13 @@ New to the research? Read in this order; the [contents](#contents) below give ea
 
 ## Contents
 
-| Folder | What it holds | Status |
-|---|---|---|
-| [literature/](literature/README.md) | What others published: one note per paper, the bibliography ([references.bib](literature/references.bib)), and code references | 21 papers verified, 1 code reference |
-| [knowledge/](knowledge/README.md) | General theory, one concept per doc, independent of this thesis: signals, time series, data preparation, evaluation, anomaly detection, drift, models, learning | 65 docs written, 1 placeholder |
-| [method/](method/README.md) | Everything specific to this work: the protocol, experiments, findings | planned |
-| [decisions/](decisions/README.md) | Research decisions (`RD-`): why the research and its docs work the way they do | 1 accepted |
-| [questions/](questions/README.md) | Open research questions (`RQ-`) | 1 open |
+| Folder | What it holds |
+|---|---|
+| [literature/](literature/README.md) | What others published: one note per paper, the bibliography ([references.bib](literature/references.bib)), and code references |
+| [knowledge/](knowledge/README.md) | General theory, one concept per doc, independent of this thesis: signals, time series, data preparation, evaluation, anomaly detection, drift, models, learning |
+| [method/](method/README.md) | Everything specific to this work: the protocol, the datasets, experiments, findings (planned) |
+| [decisions/](decisions/README.md) | Research decisions (`RD-`): why the research and its docs work the way they do |
+| [questions/](questions/README.md) | Open research questions (`RQ-`) |
 
 Each area answers a different question:
 

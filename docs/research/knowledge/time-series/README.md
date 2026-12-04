@@ -8,17 +8,16 @@ The generic concepts these build on are one level up, in [knowledge/](../README.
 
 Read top-down the first time; the numbers are a suggested path, not a requirement.
 
-| # | Folder | Docs | Status |
-|---|---|---|---|
-| 1 | this folder | [time series](time-series.md) | written |
-| 2 | [structure/](structure/) | [patterns](structure/patterns.md), [decomposition](structure/decomposition.md), [stationarity](structure/stationarity.md), [autocorrelation](structure/autocorrelation.md) | written |
-| 3 | [tasks/](tasks/) | [tasks](tasks/tasks.md), [forecasting](tasks/forecasting.md), [imputation](tasks/imputation.md), [anomaly detection](tasks/anomaly-detection.md), [classification](tasks/classification.md) | written |
-| 4 | [data-preparation/](data-preparation/) | [windows](data-preparation/windows.md), [splitting](data-preparation/splitting.md); [normalization](data-preparation/normalization.md) | written |
-| 5 | [evaluation/](evaluation/) | [forecast evaluation](evaluation/forecast-evaluation.md), [point adjustment](evaluation/point-adjustment.md), [VUS (volume under the surface)](evaluation/vus.md), [model selection in time series](evaluation/model-selection-in-time-series.md) | written |
-| 6 | [drift/](drift/) | [drift in time series](drift/drift-in-time-series.md) | written |
-| 7 | [models/](models/) | [tokens and patching](models/tokens-and-patching.md), [forecasting models](models/forecasting-models.md) | written |
-| 8 | [learning/](learning/) | [continual learning in time series](learning/continual-learning-in-time-series.md) | written |
-| — | [datasets/](datasets/README.md) | one file per dataset, added when datasets are chosen | placeholder |
+| # | Folder | Docs |
+|---|---|---|
+| 1 | this folder | [time series](time-series.md) |
+| 2 | [structure/](structure/) | [patterns](structure/patterns.md), [decomposition](structure/decomposition.md), [stationarity](structure/stationarity.md), [autocorrelation](structure/autocorrelation.md) |
+| 3 | [tasks/](tasks/) | [tasks](tasks/tasks.md), [forecasting](tasks/forecasting.md), [imputation](tasks/imputation.md), [anomaly detection](tasks/anomaly-detection.md), [classification](tasks/classification.md) |
+| 4 | [data-preparation/](data-preparation/) | [windows](data-preparation/windows.md), [splitting](data-preparation/splitting.md); [normalization](data-preparation/normalization.md) |
+| 5 | [evaluation/](evaluation/) | [forecast evaluation](evaluation/forecast-evaluation.md), [point adjustment](evaluation/point-adjustment.md), [VUS (volume under the surface)](evaluation/vus.md), [model selection in time series](evaluation/model-selection-in-time-series.md) |
+| 6 | [drift/](drift/) | [drift in time series](drift/drift-in-time-series.md) |
+| 7 | [models/](models/) | [tokens and patching](models/tokens-and-patching.md), [forecasting models](models/forecasting-models.md) |
+| 8 | [learning/](learning/) | [continual learning in time series](learning/continual-learning-in-time-series.md) |
 
 - **Before 3:** the task docs build on the generic [evaluation](../evaluation/overview.md) docs: [forecasting](tasks/forecasting.md) and [imputation](tasks/imputation.md) on [regression errors](../evaluation/regression-errors.md), [classification](tasks/classification.md) on [precision, recall and F1](../evaluation/precision-recall-f1.md), and [anomaly detection](tasks/anomaly-detection.md) on precision, recall and F1, [AUROC (area under the receiver operating characteristic curve)](../evaluation/auroc.md) and [AUPRC (area under the precision-recall curve)](../evaluation/auprc.md).
 - **Before the anomaly-detection task in 3:** read the generic [anomaly detection](../anomaly-detection/) docs (what it is, kinds of anomalies, methods).

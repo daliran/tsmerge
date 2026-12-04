@@ -95,10 +95,4 @@ What the paper assumes, what it doesn't show, and what it says itself about its 
 | [lu2018learning](lu2018learning.md) | concept drift: definition, sources, types, detection and adaptation (review) | verified |
 | [thuml2026time](thuml2026time.md) | code: the Time-Series-Library (TSLib), benchmark code of wang2026deep; a checklist of protocol details to check | reference |
 
-Planned, in this order (see [references.bib](references.bib) for the full list):
-
-1. ~~Model merging and continual learning~~: done (8 notes above).
-2. ~~Time series, anomaly detection, background~~: done (6 notes above).
-3. **Other time-series papers,** only if found relevant: the remaining 8 entries of `references.bib`, those without a note.
-
-Seven notes fall outside steps 1 and 2: [lu2018learning](lu2018learning.md), [anon2026when](anon2026when.md), [anon2026tackling](anon2026tackling.md), and the four papers the knowledge docs needed most, [lopezpaz2017gradient](lopezpaz2017gradient.md), [hess2026forgetting](hess2026forgetting.md), [kim2022towards](kim2022towards.md) and [paparrizos2022volume](paparrizos2022volume.md). With the code reference [thuml2026time](thuml2026time.md), 22 of the 30 entries have a note.
+The entries of [references.bib](references.bib) without a note are distilled only when a knowledge doc or the method needs them.

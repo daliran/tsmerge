@@ -9,7 +9,6 @@
   - [Anomaly detection in time series](anomaly-detection.md)
   - [Classification](classification.md)
   - [Windows](../data-preparation/windows.md)
-  - [Datasets](../datasets/README.md)
 
 ## The four tasks at a glance
 

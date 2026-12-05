@@ -93,6 +93,9 @@ What the paper assumes, what it doesn't show, and what it says itself about its 
 | [anon2026when](anon2026when.md) | anomaly detection: limits of foundation models, one-line baselines, VUS-PR (volume under the surface, precision-recall version), flawed labels; under review | verified |
 | [anon2026tackling](anon2026tackling.md) | distribution shift in forecasting: temporal shift vs concept drift; under review | verified |
 | [lu2018learning](lu2018learning.md) | concept drift: definition, sources, types, detection and adaptation (review) | verified |
+| [zhou2021informer](zhou2021informer.md) | dataset and forecasting: introduces ETT (Electricity Transformer Temperature); Informer, efficient attention for long horizons | verified |
+| [wu2021autoformer](wu2021autoformer.md) | dataset and forecasting: the long-horizon benchmark (ETT, Electricity, Traffic, Weather, Exchange, ILI (influenza-like illness)) and its Weather data; Autoformer | verified |
+| [lai2018modeling](lai2018modeling.md) | dataset and forecasting: releases Traffic, Exchange-Rate, Solar-Energy and Electricity; LSTNet (Long- and Short-term Time-series network) | verified |
 | [thuml2026time](thuml2026time.md) | code: the Time-Series-Library (TSLib), benchmark code of wang2026deep; a checklist of protocol details to check | reference |
 
 The entries of [references.bib](references.bib) without a note are distilled only when a knowledge doc or the method needs them.

@@ -10,7 +10,7 @@ New to the research? Read in this order; the [contents](#contents) below say wha
 
 1. [knowledge/](knowledge/README.md): the general concepts, in their own reading order.
 2. [literature/](literature/README.md): the verified paper notes, and what each paper is about.
-3. [method/](method/README.md): what this work does (planned).
+3. [method/](method/README.md): what this work does: the candidate datasets so far; the protocol, experiments and findings are planned.
 4. [decisions/](decisions/README.md) and [questions/](questions/README.md): the research decisions and open research questions.
 
 ## Contents
@@ -19,7 +19,7 @@ New to the research? Read in this order; the [contents](#contents) below say wha
 |---|---|
 | [literature/](literature/README.md) | What others published: one note per paper, the bibliography ([references.bib](literature/references.bib)), and code references |
 | [knowledge/](knowledge/README.md) | General theory, one concept per doc, independent of this thesis: signals, time series, data preparation, evaluation, anomaly detection, drift, models, learning |
-| [method/](method/README.md) | Everything specific to this work: the protocol, the datasets, experiments, findings (planned) |
+| [method/](method/README.md) | Everything specific to this work: the candidate datasets (written); the protocol, experiments and findings (planned) |
 | [decisions/](decisions/README.md) | Research decisions (`RD-`): why the research and its docs work the way they do |
 | [questions/](questions/README.md) | Open research questions (`RQ-`) |
 

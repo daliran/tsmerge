@@ -73,24 +73,20 @@ Early stopping picks the epoch with the lowest validation loss ([training neural
 - **short:** its loss is noisy, and the epoch with the lowest validation loss is, like any winner, optimistic on the data that picked it ([model selection](../../evaluation/model-selection.md#why-choosing-on-test-is-optimistic));
 - **exposed to drift:** if the rules change between the tail and the test period, the epoch, the hyperparameters and the threshold were all chosen for a regime that no longer holds ([drift in time series](../drift/drift-in-time-series.md)). Nothing measured on the tail can show it.
 
-**Check that the tail is held out.** In the TSLib (Time-Series-Library) anomaly-detection code, training stops on the validation loss ([exp_anomaly_detection.py, line 117][tslib-ad-117]), and the validation set is the last 20% of the training series ([data_loader.py, line 632][tslib-dl-val], for SMD (Server Machine Dataset); the same for the other benchmark loaders). The training windows are cut from the whole training series ([data_loader.py, lines 629 and 649–650][tslib-dl-train]), so the validation steps are also trained on.
+**Check that the tail is held out.** Benchmark code doesn't always hold it out: the Time-Series-Library, for one, stops training on a validation tail that is also trained on ([its problems](../../../method/time-series-library.md#problems-found)).
 
 ## Anomaly thresholds on time-series benchmarks
 
-### How TSLib sets the threshold
+### The pooled-percentile threshold
 
-The TSLib anomaly-detection code, at the pinned commit of [thuml2026time](../../../literature/thuml2026time.md):
+A common rule on time-series anomaly-detection benchmarks, used for example by the Time-Series-Library ([its problems](../../../method/time-series-library.md#problems-found)):
 
-1. **Scores:** each step's anomaly score is its squared reconstruction error averaged over the channels ([exp_anomaly_detection.py, lines 141–171][tslib-ad-scores]), computed on the training series and on the test series.
-2. **Pool:** the training and test scores are put together ([line 172][tslib-ad-thr]).
-3. **Threshold:** `threshold = np.percentile(combined_energy, 100 - self.args.anomaly_ratio)` ([line 173][tslib-ad-thr]): the top `anomaly_ratio` percent of the pooled scores lie above it.
-4. **Calls:** a test step is flagged if its score is above the threshold ([line 177][tslib-ad-pred]); then [point adjustment](point-adjustment.md) is applied ([line 186][tslib-ad-adj]).
+1. **Scores:** each step's anomaly score, computed on the training series and on the test series.
+2. **Pool:** the training and test scores are put together.
+3. **Threshold:** the $(100 - r)$th percentile of the pool, where $r$, the **anomaly ratio**, is the percentage of steps assumed to be anomalous.
+4. **Calls:** a test step is flagged if its score is above the threshold; point adjustment often follows ([point adjustment](point-adjustment.md)).
 
 This is the generic assumed-contamination rule ([model selection](../../evaluation/model-selection.md#thresholds-in-anomaly-detection)), with one time-series twist: the percentile is taken over the training and test scores pooled.
-
-**Steps or window positions:** the scores are computed per window, one per step inside it, and then concatenated. The SMD loader cuts windows with a step of 100 ([data_loader.py, line 603][tslib-dl-smd]), equal to the window length of 100 in its script ([SMD script, line 11][tslib-smd-seq]), so the windows don't overlap and each time step is scored once. The PSM (Pooled Server Metrics), MSL (Mars Science Laboratory), SMAP (Soil Moisture Active Passive) and SWaT (Secure Water Treatment) loaders default to a step of 1 ([data_loader.py, lines 413, 475, 538 and 663][tslib-dl]), and the data factory passes no step ([data_factory.py, lines 33–38][tslib-df]): their windows overlap, so each time step appears up to window-length times in the pools, the calls and the labels.
-
-The anomaly ratio is a command-line argument, "prior anomaly ratio (%)", 0.25 by default ([run.py, line 47][tslib-run]); the TimesNet scripts set it per dataset, e.g. 0.5 for SMD and 1 for PSM ([SMD script][tslib-smd], [PSM script][tslib-psm], line 19). The code doesn't say how these values were chosen.
 
 **A worked example,** anomaly ratio 20%:
 
@@ -140,14 +136,14 @@ Validation data for anomaly detection often hold no labeled anomalies. Why the d
 - **Validation comes before the test period;** ordinary k-fold cross-validation trains on the future.
 - **Last block or rolling origins:** the last block tracks the latest regime but is noisy; several origins are steadier but may average over a regime that has changed. In the toy example, each won in one of the two scenarios.
 - **A validation tail close to the test period** suits early stopping, unless the series drifts in between; check that the tail isn't also trained on.
-- **TSLib's threshold** is the $(100 - r)$th percentile of training and test scores pooled, with $r$ an assumed anomaly ratio set per dataset; the pool uses the test scores, and a ratio taken from or tuned on the test labels is a choice made on test.
+- **The pooled-percentile threshold** is the $(100 - r)$th percentile of training and test scores pooled, with $r$ an assumed anomaly ratio; the pool uses the test scores, and a ratio taken from or tuned on the test labels is a choice made on test.
 - **Point adjustment plus a test-chosen threshold** is doubly optimistic: random scores reached 0.82 in the example; report point-wise F1 with a validated threshold, or VUS.
 - **Label-free selection by reconstruction or forecast error** works on some datasets and fails on others: low error doesn't guarantee good detection.
 
 ## Sources
 
 - [kim2022towards](../../../literature/kim2022towards.md): point adjustment only increases F1 (p. 3), thresholds chosen as the best score on test (pp. 6–7), random scores on five benchmarks (Table 2, p. 6), the difficulty of thresholds without the test set (p. 7).
-- Time-Series-Library (TSLib), public code at commit `4e938a17` (see [thuml2026time](../../../literature/thuml2026time.md)), read on 2026-12-02: [exp/exp_anomaly_detection.py][tslib-ad] (early stopping, line 117; scores, lines 141–171; threshold, lines 172–173; calls, line 177; adjustment, line 186), [data_provider/data_loader.py][tslib-dl] (training and validation sets, lines 629–632 and 649–652; window steps, lines 413, 475, 538, 603 and 663), [data_provider/data_factory.py][tslib-df] (no step passed, lines 33–38), [run.py][tslib-run] (the anomaly ratio, line 47), the TimesNet scripts for [SMD][tslib-smd] and [PSM][tslib-psm] (the anomaly ratio, line 19; the SMD window length, line 11).
+- [time-series-library.md](../../../method/time-series-library.md): how the Time-Series-Library applies these rules, and its problems.
 - Hyndman, R. J., & Athanasopoulos, G., *Forecasting: Principles and Practice*, 3rd edition, OTexts: [Section 5.10, Time series cross-validation][fpp-tscv] (choosing a model by its cross-validated error) and [Section 8.1, Simple exponential smoothing][fpp-ses] (the formula). Read on 2026-12-02.
 - Cerqueira, V., Torgo, L., & Mozetič, I. (2019), [Evaluating time series forecasting models: An empirical study on performance estimation methods][cerqueira], arXiv:1905.11744 (v1): holdout and repeated holdout (Section 2.1), results on stationary and real-world series (abstract, Section 5.1). Read on 2026-12-02.
 - Goswami, M., Challu, C., Callot, L., Minorics, L., & Kan, A. (2023), [Unsupervised Model Selection for Time-series Anomaly Detection][goswami], ICLR 2023, arXiv:2210.01078 (v3): prediction error as a selection signal and its flaw (Section 3, pp. 3–4), results (Section 5.4, p. 8). Read on 2026-12-02.
@@ -161,18 +157,3 @@ Validation data for anomaly detection often hold no labeled anomalies. Why the d
 [fpp-ses]: https://otexts.com/fpp3/ses.html
 [cerqueira]: https://arxiv.org/abs/1905.11744
 [goswami]: https://arxiv.org/abs/2210.01078
-[tslib-ad]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/exp/exp_anomaly_detection.py
-[tslib-ad-117]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/exp/exp_anomaly_detection.py#L117
-[tslib-ad-scores]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/exp/exp_anomaly_detection.py#L141-L171
-[tslib-ad-thr]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/exp/exp_anomaly_detection.py#L172-L173
-[tslib-ad-pred]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/exp/exp_anomaly_detection.py#L177
-[tslib-ad-adj]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/exp/exp_anomaly_detection.py#L186
-[tslib-dl]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/data_provider/data_loader.py
-[tslib-dl-val]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/data_provider/data_loader.py#L632
-[tslib-dl-train]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/data_provider/data_loader.py#L629-L652
-[tslib-dl-smd]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/data_provider/data_loader.py#L603
-[tslib-df]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/data_provider/data_factory.py#L33-L38
-[tslib-run]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/run.py#L47
-[tslib-smd]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/scripts/anomaly_detection/SMD/TimesNet.sh#L19
-[tslib-psm]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/scripts/anomaly_detection/PSM/TimesNet.sh#L19
-[tslib-smd-seq]: https://github.com/thuml/Time-Series-Library/blob/4e938a17/scripts/anomaly_detection/SMD/TimesNet.sh#L11

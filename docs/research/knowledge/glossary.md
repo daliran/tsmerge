@@ -72,7 +72,7 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 ## Evaluation
 
 - **Accuracy:** the share of all calls, positive and negative, that were right: $(tp+tn)/(tp+tn+fp+fn)$ ([precision, recall and F1](evaluation/precision-recall-f1.md#accuracy)).
-- **Anomaly ratio:** the assumed contamination as used on time-series benchmarks, with the percentile taken over training and test scores pooled ([model selection in time series](time-series/evaluation/model-selection-in-time-series.md#how-tslib-sets-the-threshold)).
+- **Anomaly ratio:** the assumed contamination as used on time-series benchmarks, with the percentile taken over training and test scores pooled ([model selection in time series](time-series/evaluation/model-selection-in-time-series.md#the-pooled-percentile-threshold)).
 - **AUPRC (area under the precision-recall curve):** the area under the precision-recall curve; random guessing scores the share of positives ([AUPRC](evaluation/auprc.md)).
 - **AUROC (area under the receiver operating characteristic curve):** the chance that a random positive scores above a random negative; 0.5 is random guessing ([AUROC](evaluation/auroc.md)).
 - **Average precision (AP):** the usual way to compute AUPRC: each precision weighted by the recall it adds ([AUPRC](evaluation/auprc.md#a-small-example)).
@@ -123,6 +123,7 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Anomaly score:** a number per item, higher for more anomalous items; a threshold turns it into a decision ([anomaly detection](anomaly-detection/anomaly-detection.md#how-it-works-in-general)).
 - **Collective anomaly:** a group of items abnormal as a whole, though each looks normal alone ([kinds of anomalies](anomaly-detection/kinds-of-anomalies.md)).
 - **Contextual anomaly:** an item normal in general, but not in its context, such as the time or the place ([kinds of anomalies](anomaly-detection/kinds-of-anomalies.md)).
+- **Injected anomaly (injected fault):** an anomaly or sensor fault added on purpose to clean data, so its place, kind and strength are known exactly ([injected anomalies and faults](time-series/evaluation/injected-anomalies.md)).
 - **Point anomaly:** a single item far from all the others ([kinds of anomalies](anomaly-detection/kinds-of-anomalies.md)).
 
 ## Drift
@@ -218,6 +219,7 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Incremental joint training:** continuing to train, at each step, on all the chunks seen so far ([co-observation](learning/continual-learning/co-observation.md#how-its-isolated)).
 - **Interference:** the effect an update for one task has on another task sharing the weights: constructive if it helps, destructive if it harms ([interference](learning/continual-learning/interference.md#the-idea)).
 - **Intransigence measure (IM):** a reference model's score on a task minus the continual model's score just after learning it ([plasticity](learning/continual-learning/plasticity.md#measuring-plasticity-what-was-never-learned)).
+- **L2-SP:** a penalty on the distance from the model fine-tuning started from, the same strength for every weight ([regularization](learning/continual-learning/regularization.md#variants-and-relatives)).
 - **Learning without forgetting (LwF):** distillation that keeps the old model's outputs on the new inputs ([regularization](learning/continual-learning/regularization.md#learning-without-forgetting-lwf)).
 - **Linear mode connectivity:** no loss barrier along the straight line between two models ([loss landscape](learning/continual-learning/model-merging/loss-landscape.md#measuring-a-barrier-along-the-line)).
 - **Loss landscape:** the loss as a function of the weights, with basins and barriers ([loss landscape](learning/continual-learning/model-merging/loss-landscape.md#the-idea)).

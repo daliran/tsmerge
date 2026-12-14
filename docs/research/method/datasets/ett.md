@@ -41,7 +41,7 @@ An electricity transformer steps the voltage of the grid up or down. It is coole
 
 ## What the data look like
 
-How to read the figures: [README](README.md#how-to-read-the-figures). Both use the hourly files; the 15-minute ones show the same.
+How to read the figures: [how we measured](how-we-measured.md#the-figures). Both use the hourly files; the 15-minute ones show the same.
 
 ![The oil temperature of both transformers over two years, hourly with its daily mean, TSLib's train, validation and test parts shaded, the last four months unused, and the 5 blocks marked](assets/ett-target.png)
 
@@ -61,7 +61,7 @@ How to read the figures: [README](README.md#how-to-read-the-figures). Both use t
 
 ## What we found
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made). The full tables are under [Measurements](#measurements).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements). The full tables are under [Measurements](#measurements).
 
 1. **The hourly files are the 15-minute files, sampled at the start of each hour.**
    - Each hourly row equals the 15-minute row at the start of the hour, in every channel (ETTh1 against ETTm1, ETTh2 against ETTm2). ETTm1 and ETTm2 also have almost the same statistics as ETTh1 and ETTh2.
@@ -121,7 +121,7 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 
 **Autoformer:** a 6:2:2 split for ETT (wu2021autoformer, p. 7).
 
-**TSLib** (commit `4e938a17`): fixed borders of 12, 4 and 4 months of 30 days, [scaler fitted on train](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only) ([README](README.md#how-tslib-splits-and-scales-them)). Rows per part:
+**TSLib** (commit `4e938a17`): fixed borders of 12, 4 and 4 months of 30 days, [scaler fitted on train](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only) ([the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)). Rows per part:
 
 | | Train | Validation | Test | Unused |
 |---|---|---|---|---|
@@ -129,6 +129,8 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 | ETTm1, ETTm2 | 34,560 | 11,520 | 11,520 | 12,080 |
 
 ## For the protocol
+
+**Chosen so far:** this work's own split, not the library's 12/4/4 months ([segment sizes](../protocol/segment-sizes.md#forecasting)); the stuck channels are kept ([before dividing](../protocol/segment-sizes.md#before-dividing)).
 
 - **Which split:**
   - TSLib's 12/4/4 months: comparable with the literature, but it drops the last four months and puts a winter in test ([finding 2](#what-we-found));
@@ -147,7 +149,7 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 
 ### Measurements
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements).
 
 #### Structure and quality
 

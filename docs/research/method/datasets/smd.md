@@ -23,7 +23,7 @@ SMD is a collection of 28 server machines, each with the same 38 metrics recorde
 
 ## What the data look like
 
-How to read them: [README](README.md#how-to-read-the-figures). The figures use SMD's original per-machine files, since the copy can't be split back into machines (finding 2).
+How to read them: [how we measured](how-we-measured.md#the-figures). The figures use SMD's original per-machine files, since the copy can't be split back into machines (finding 2).
 
 ![SMD machine 1-1, all 38 channels, the training half then the test half: several channels constant, a group of channels with the same shape, anomalies as short red bursts late in the test half](assets/smd-features.png)
 
@@ -66,12 +66,14 @@ How to read them: [README](README.md#how-to-read-the-figures). The figures use S
 ## How others use it
 
 - **The source paper:** pending its note.
-- **TSLib** (commit `4e938a17`, [README](README.md#how-tslib-splits-and-scales-them)):
+- **TSLib** (commit `4e938a17`, [the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)):
   - train: the whole concatenated training array, 708,405 rows; validation: its last 20%, 141,681 rows (finding 3), also trained on; test: the concatenated test array;
   - [standardization fitted on the training array](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only);
   - training windows every 100 rows (finding 8).
 
 ## For the protocol
+
+**Chosen so far:** the original per-machine files, each machine divided on its own, with a validation tail at the end of each part ([segment sizes](../protocol/segment-sizes.md#anomaly-detection)). Still open: constant channels.
 
 - **Use the original per-machine files,** not the copy, so machines stay separate. **Recommended.**
 - **Per-machine or pooled:** train one model per machine, [one model over all](../../knowledge/learning/joint-training.md#the-idea), or a sequence of machines as continual tasks; report per-machine results and their spread either way.
@@ -89,7 +91,7 @@ How to read them: [README](README.md#how-to-read-the-figures). The figures use S
 
 ### Measurements
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements).
 
 **The copy** (28 machines concatenated): training array 708,405 × 38, test array 708,420 × 38, `float32`, values 0 to 1, no missing values, no rows identical to the previous row; channel 7 constant in both. The median longest flat run over channels is 164 rows in train, 204 in test.
 

@@ -4,7 +4,9 @@ The setting this thesis studies, the question it asks about it, and the sub-ques
 
 ## The setting
 
-An industrial plant is monitored by sensors. A model forecasts their values, or flags anomalies in them, and must keep working as the plant changes: sensors age, get recalibrated, operating conditions shift. Periodically, the newly collected data arrives as a data dump, and the model has to be updated with it.
+An industrial plant is monitored by sensors. A model forecasts their values, or flags anomalies in them, and must keep working as the plant changes: sensors age, get recalibrated, operating conditions shift. A first model, the original model, is trained on the data collected so far and put to work. Periodically, the newly collected data arrives as a data dump, and the model has to be updated with it.
+
+The plant is one example: the same setting applies to any system monitored by sensors whose behavior changes over time.
 
 A solution has to respect what the deployment allows (the constraints) and be good at what the plant needs (the goals).
 
@@ -34,7 +36,7 @@ What updates must guarantee:
 | Requirement | The question it asks |
 |---|---|
 | Reversible | Can the effect of one data dump be undone later? |
-| Stable | Can an update make the model worse? |
+| Stable | Is the model at least as good after every update as before it? |
 
 ## The main question
 
@@ -42,14 +44,18 @@ What updates must guarantee:
 
 ## The sub-questions
 
-A task vector is what a model learns from one data dump: its weights after fine-tuning on that data dump, minus its weights before.
+A task vector is what the original model learns from one data dump: the weights of the original model fine-tuned on that data dump, minus the weights of the original model.
 
 1. Are the task vectors of different data dumps similar to each other, and how does that compare with images?
 2. When several task vectors are added to the model, how strongly should each one be added?
 3. Do the merging methods developed for images work better than plain task arithmetic?
 4. How close does task arithmetic get to retraining on all the data?
-5. Under which constraints is task arithmetic the best way to update the model?
-6. Can choosing, weighting or removing task vectors help the model follow the changes in the plant?
-7. Can the results be trusted?
+5. Does it matter how often the model is updated, that is, how large each data dump is?
+6. When should a new original model be trained instead of adding more task vectors?
+7. Can choosing, weighting or removing task vectors help the model follow the changes in the plant?
+8. Is one merged model better than keeping one task vector per data dump and choosing among them for each input?
+9. Under which constraints is task arithmetic the best way to update the model? The deployments it is judged in are the [scenarios](scenarios.md).
+10. Do the answers depend on the model architecture?
+11. Can the results be trusted?
 
 For anomaly detection, two questions come first: is there room to improve on the original model at all, and can a merged model be tuned without labels?

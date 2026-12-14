@@ -1,6 +1,6 @@
 # Assets of the dataset docs
 
-The figures of the dataset docs in the folder above, all drawn from the data by [make_figures.py](make_figures.py). The same script prints the measurements the docs report (`--numbers`). How to read the figures: [datasets README](../README.md#how-to-read-the-figures).
+The figures of the dataset docs in the folder above, all drawn from the data by [make_figures.py](make_figures.py). The same script prints the measurements the docs report (`--numbers`). How to read the figures: [how we measured](../how-we-measured.md#the-figures).
 
 How to run it, from the repository root (matplotlib is in the project's dev dependencies):
 

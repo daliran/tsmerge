@@ -44,7 +44,7 @@ The channels, as named in the TSLib copy (full statistics in [Measurements](#cha
 
 ## What the data look like
 
-How to read the figures: [README](README.md#how-to-read-the-figures). The x axis is the row number, because the copy's dates are invented ([details](#the-tslib-copy-compared-with-the-original)).
+How to read the figures: [how we measured](how-we-measured.md#the-figures). The x axis is the row number, because the copy's dates are invented ([details](#the-tslib-copy-compared-with-the-original)).
 
 ![The target rate over all 7,588 rows with its 30-day mean and TSLib's split: a slow wandering level, highest in the validation and test parts](assets/exchange-rate-target.png)
 
@@ -91,7 +91,7 @@ How to read the figures: [README](README.md#how-to-read-the-figures). The x axis
 
 - **LSTNet:** chronological split 60/20/20; horizons 3, 6, 12, 24 days; RSE (root relative squared error) and CORR (empirical correlation coefficient) (lai2018modeling, pp. 5–6).
 - **Autoformer:** chronological 7:1:2; input 96, horizons 96, 192, 336, 720; [MSE (mean squared error) and MAE (mean absolute error)](../../knowledge/evaluation/regression-errors.md#errors-and-their-averages); described as without obvious periodicity, with rapid fluctuations ([wu2021autoformer](../../literature/wu2021autoformer.md), pp. 7, 16).
-- **TSLib** (commit `4e938a17`): 70/10/20, scaler fitted on train ([README](README.md#how-tslib-splits-and-scales-them)):
+- **TSLib** (commit `4e938a17`): 70/10/20, scaler fitted on train ([the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)):
 
 | Part | Rows |
 |---|---|
@@ -100,6 +100,8 @@ How to read the figures: [README](README.md#how-to-read-the-figures). The x axis
 | Test | 1,517 |
 
 ## For the protocol
+
+**Chosen so far:** nothing specific to Exchange rate; it is divided like the other forecasting datasets ([segment sizes](../protocol/segment-sizes.md#forecasting)). Still open: whether each split holds a full input window plus horizon, settled with the window size ([a limit to check](../protocol/segment-sizes.md#a-limit-to-check)).
 
 - **Periods from strong drift, with little data.** The clearest level shift among the forecasting candidates, but each period is short.
   - If the series is cut into several periods, check that every split still holds a full input window plus horizon.
@@ -117,7 +119,7 @@ How to read the figures: [README](README.md#how-to-read-the-figures). The x axis
 
 ### Measurements
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements).
 
 #### Structure and quality
 

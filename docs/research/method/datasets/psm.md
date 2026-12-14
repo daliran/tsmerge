@@ -24,7 +24,7 @@ PSM is a set of measurements of eBay's servers, recorded once a minute. Which me
 
 ## What the data look like
 
-How to read it: [README](README.md#how-to-read-the-figures). There is no forecasting target, so there is one figure: every channel, the training file and then the test file on one axis by minute, the labeled anomalies in red.
+How to read it: [how we measured](how-we-measured.md#the-figures). There is no forecasting target, so there is one figure: every channel, the training file and then the test file on one axis by minute, the labeled anomalies in red.
 
 ![All 25 PSM channels, the training file then the test file: several channels change level in TSLib's validation part, feature_23 is active only in the second half of training, feature_1 and feature_3 rise above their training range in test, anomalies come in long red stretches](assets/psm-features.png)
 
@@ -64,12 +64,14 @@ How to read it: [README](README.md#how-to-read-the-figures). There is no forecas
 ## How others use it
 
 - **The source paper:** pending its note.
-- **TSLib** (commit `4e938a17`, [README](README.md#how-tslib-splits-and-scales-them)):
+- **TSLib** (commit `4e938a17`, [the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)):
   - train: the whole training file, 132,481 minutes; validation: its last 20%, 26,497 minutes, also trained on; test: the test file;
   - missing values replaced by 0, then [standardization fitted on the training file](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only);
   - training [windows start at every minute](../../knowledge/time-series/data-preparation/windows.md#the-two-parameters-window-size-and-stride).
 
 ## For the protocol
+
+**Chosen so far:** the missing values are filled instead of set to zero ([before dividing](../protocol/segment-sizes.md#before-dividing)); validation tails are held out and not trained on ([segment sizes](../protocol/segment-sizes.md#anomaly-detection)).
 
 - **Missing values:** [fill them](../../knowledge/time-series/tasks/imputation.md#the-task) (for example, carry the last value forward or interpolate) instead of TSLib's zeros, and say so. **Recommended:** interpolate, and mark the five stretches.
 - **Validation:** hold out a part of the training file that is not trained on, and check whether it looks like the rest. TSLib's last 20% is unusual (finding 3).
@@ -86,7 +88,7 @@ How to read it: [README](README.md#how-to-read-the-figures). There is no forecas
 
 ### Measurements
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements).
 
 | | Training file | Test file |
 |---|---|---|

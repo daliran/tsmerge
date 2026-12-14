@@ -45,7 +45,7 @@ The channels fall into a few families:
 
 ## What the data look like
 
-How to read the figures: [README](README.md#how-to-read-the-figures).
+How to read the figures: [how we measured](how-we-measured.md#the-figures).
 
 ![CO2 concentration over 2020, every 10 minutes with its daily mean, and TSLib's split: training until mid-September, test from late October](assets/weather-target.png)
 
@@ -67,7 +67,7 @@ How to read the figures: [README](README.md#how-to-read-the-figures).
 
 ## What we found
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made). The full tables are in [Measurements](#measurements).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements). The full tables are in [Measurements](#measurements).
 
 1. **Missing values are coded as −9999, the target included, and TSLib's loader reads them as real values.**
    - 81 cells in 80 rows: `OT` (CO2) 50, `max. PAR` 30, `wv` 1. There are no empty cells, so nothing is read as NaN (not a number).
@@ -120,7 +120,7 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 - input 96 steps; [horizons](../../knowledge/time-series/evaluation/forecast-evaluation.md#look-back-and-horizons) 96, 192, 336, 720;
 - metrics: MSE (mean squared error) and MAE (mean absolute error).
 
-**TSLib** (commit `4e938a17`): the same 70/10/20 split, with the [scaler fitted on the training part](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only) ([README](README.md#how-tslib-splits-and-scales-them)):
+**TSLib** (commit `4e938a17`): the same 70/10/20 split, with the [scaler fitted on the training part](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only) ([the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)):
 
 | Part | Rows | Dates |
 |---|---|---|
@@ -129,6 +129,8 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 | Test | 10,539 | 2020-10-19 to the end of the year |
 
 ## For the protocol
+
+**Chosen so far:** the −9999 codes are replaced and the duplicate row dropped before anything else ([before dividing](../protocol/segment-sizes.md#before-dividing)). Still open: wind direction.
 
 - **The −9999 codes and the duplicate row** ([findings 1 and 8](#what-we-found)): replace the codes (for example, [interpolate](../../knowledge/time-series/tasks/imputation.md#the-task)) and drop the duplicate row before anything else, and say so. **Recommended**, since the benchmark's loader keeps both.
 - **Wind direction** is circular ([finding 5](#what-we-found)). Options:
@@ -148,7 +150,7 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 
 ### Measurements
 
-Computed as described in the [README](README.md#how-the-measurements-were-made).
+Computed as described in the [how we measured](how-we-measured.md#the-measurements).
 
 #### Structure and quality
 

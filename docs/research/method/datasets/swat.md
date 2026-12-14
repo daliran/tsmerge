@@ -68,7 +68,7 @@ Sensors (the first five rows) give continuous values; actuators (pumps, valves, 
 
 ## What the data look like
 
-How to read the figure: [README](README.md#how-to-read-the-figures).
+How to read the figure: [how we measured](how-we-measured.md#the-figures).
 
 SWaT has no forecasting target, so it has one figure: every channel, the training file (left of the black line) and then the test file (right, shaded orange) on one axis by row number (the copy has no timestamps), with the labeled anomalies in red.
 
@@ -84,7 +84,7 @@ What to see:
 
 ## What we found
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made). The full tables are in [Measurements](#measurements).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements). The full tables are in [Measurements](#measurements).
 
 1. **The training file starts with most of a day of plant start-up.**
    - Over the first 3,600 rows (the first hour), channels such as AIT501, P301, FIT501 and FIT401 sit about 8 standard deviations from their mean over the whole file; over the first 18,000 rows (5 hours), still up to 2.8.
@@ -118,13 +118,15 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 ## How others use it
 
 - **The source paper:** the testbed paper describes no released dataset (mathur2016swat, Data collection), so it gives no protocol.
-- **TSLib** (commit `4e938a17`, [README](README.md#how-tslib-splits-and-scales-them)):
+- **TSLib** (commit `4e938a17`, [the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)):
   - **Train:** the whole training file, start-up included.
   - **[Validation](../../knowledge/evaluation/model-selection.md#three-roles-of-data):** the last 20% of the training file (99,000 rows), also trained on.
   - **Test:** the whole test file.
   - **Scaling:** [standardization](../../knowledge/data-preparation/normalization.md#the-main-methods) [fitted on the training file](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only).
 
 ## For the protocol
+
+**Chosen so far:** the start-up, the first 77,457 rows, is dropped ([before dividing](../protocol/segment-sizes.md#before-dividing)). Still open: constant channels.
 
 - **Where this work's data comes from:** the TSLib copy, not iTrust's files: the author's choice, made knowing the terms ([finding 5](#what-we-found)). Any published result still credits iTrust, as the terms ask of every user.
 - **Drop the start-up before training.** Version 1 removes only the first 30 minutes; the plant settles much later ([finding 1](#what-we-found)). Options, from the measurements:
@@ -157,7 +159,7 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 
 ### Measurements
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements).
 
 #### Structure and quality
 

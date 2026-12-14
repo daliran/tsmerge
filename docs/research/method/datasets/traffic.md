@@ -40,7 +40,7 @@ Nothing says where each sensor is: location, direction and lane are unknown.
 
 ## What the data look like
 
-How to read the figures: [README](README.md#how-to-read-the-figures). The dates on the axes are the copy's, which are invented and shift weekdays by one ([finding 2](#what-we-found)).
+How to read the figures: [how we measured](how-we-measured.md#the-figures). The dates on the axes are the copy's, which are invented and shift weekdays by one ([finding 2](#what-we-found)).
 
 ![The target sensor's occupancy over the two years, hourly with its daily mean, and TSLib's split; a regular daily pattern with a slow rise](assets/traffic-target.png)
 
@@ -55,7 +55,7 @@ How to read the figures: [README](README.md#how-to-read-the-figures). The dates 
 
 ## What we found
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made). The full numbers are under [Measurements](#measurements).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements). The full numbers are under [Measurements](#measurements).
 
 1. **Traffic is almost [stationary](../../knowledge/time-series/structure/stationarity.md#the-idea): consecutive periods differ very little.**
    - Cut into 5 blocks of about 146 days, the typical sensor's block mean stays within 0.1 standard deviations of its two-year mean (median shift 0.05 to 0.08), and its spread barely changes (median spread ratio 0.95 to 1.04).
@@ -79,7 +79,7 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
    - **Sensor 840** in TSLib's test part: 4.45 training standard deviations above its training mean, with 17% of its test values above its training maximum (the jump from 2017-12-22 seen in the [features figure](#what-the-data-look-like)).
    - **Across the 5 blocks:** the largest shift of any sensor in a block is between 0.64 and 0.90 standard deviations.
    - **The target drifts slowly upward:** block shifts go from −0.18 to +0.28, and TSLib's test part is 0.43 training standard deviations higher on average.
-   - **Why it matters:** the [scaler is fitted on the training part only](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only) ([README](README.md#how-tslib-splits-and-scales-them)). For a sensor like 840, the test part [lies partly outside anything seen in training](../../knowledge/drift/distribution-shift.md#the-idea); the target is evaluated at a level higher than the one it was mostly trained on.
+   - **Why it matters:** the [scaler is fitted on the training part only](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only) ([the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)). For a sensor like 840, the test part [lies partly outside anything seen in training](../../knowledge/drift/distribution-shift.md#the-idea); the target is evaluated at a level higher than the one it was mostly trained on.
 
 5. **Some sensors get stuck for weeks.**
    - Sensor 181 stays at one value for 1,319 hours (about 55 days), sensor 743 for 589 hours; the median longest flat run over sensors is 21 hours.
@@ -103,7 +103,7 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 | LSTNet | 60/20/20 | – | 3, 6, 12, 24 hours, one step ahead | RSE (root relative squared error), CORR (empirical correlation coefficient) | lai2018modeling, pp. 5–6 |
 | Autoformer | 7:1:2 | 96 | 96, 192, 336, 720 | [MSE (mean squared error), MAE (mean absolute error)](../../knowledge/evaluation/regression-errors.md#errors-and-their-averages) | [wu2021autoformer](../../literature/wu2021autoformer.md), p. 7 |
 
-**TSLib** (commit `4e938a17`): 70/10/20, scaler fitted on train ([README](README.md#how-tslib-splits-and-scales-them)).
+**TSLib** (commit `4e938a17`): 70/10/20, scaler fitted on train ([the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)).
 
 | Part | Rows |
 |---|---|
@@ -112,6 +112,8 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 | Test | 3,508 |
 
 ## For the protocol
+
+**Chosen so far:** nothing specific to Traffic; it is divided like the other forecasting datasets ([segment sizes](../protocol/segment-sizes.md#forecasting)). Still open: calendar features.
 
 - **Calendar features:** don't use the copy's dates ([finding 2](#what-we-found)). Two options:
   - drop calendar features;
@@ -129,7 +131,7 @@ How each measure is defined: [README](README.md#how-the-measurements-were-made).
 
 ### Measurements
 
-How each measure is defined: [README](README.md#how-the-measurements-were-made).
+How each measure is defined: [how we measured](how-we-measured.md#the-measurements).
 
 #### Structure and quality
 

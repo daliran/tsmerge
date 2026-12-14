@@ -16,6 +16,7 @@
   - [Splitting](../data-preparation/splitting.md)
   - [Point adjustment](../evaluation/point-adjustment.md)
   - [VUS (volume under the surface)](../evaluation/vus.md)
+  - [Injected anomalies and faults](../evaluation/injected-anomalies.md)
   - [Drift in time series](../drift/drift-in-time-series.md)
 
 ## The task

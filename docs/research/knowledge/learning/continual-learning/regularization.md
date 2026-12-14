@@ -106,6 +106,7 @@ The four-task toy of [sequential fine-tuning](sequential-fine-tuning.md#a-comput
 | Method | Importance of a weight, or what is kept | Note |
 |---|---|---|
 | **EWC** | squared gradients of the loss, after each task | the first of the weight-space methods ([De Lange et al., 2021][delange], p. 4) |
+| **L2-SP** (L2 penalty toward the starting point) | the same importance for every weight, with the model fine-tuning started from as the anchor: $\Omega(w) = \frac{\alpha}{2} \lVert w - w^0 \rVert_2^2$ | proposed for transfer learning, where the authors "recommend using L2-SP as the standard baseline"; their Fisher-weighted version, L2-SP-Fisher, is EWC's penalty ([Li et al., 2018][l2sp], p. 1; Eq. 2, p. 3; p. 4) |
 | **SI** (Synaptic Intelligence) | estimated online, during training, from how much each weight's movement lowered the loss | no separate phase after the task ([De Lange et al., 2021][delange], p. 5) |
 | **MAS** (Memory Aware Synapses) | gradients of the size of the model's output, no labels needed | importance can be computed on unlabeled data ([De Lange et al., 2021][delange], p. 6) |
 | **LwF** | the old model's outputs on the new inputs | function space; weak under distribution shift |
@@ -146,6 +147,7 @@ On ten tasks from Tiny ImageNet, with the same network and with each method's st
 - Li, Z., and Hoiem, D. (2017), [Learning without Forgetting][lwf], arXiv:1606.09282 (v3): results similar to joint training (abstract, p. 1), the method, loss and temperature (Section 3, Eqs. 1–4, pp. 4–5), the loss balance (p. 5), dissimilar tasks (p. 7). Read on 2026-12-02.
 - De Lange, M., et al. (2021), [A continual learning survey: Defying forgetting in classification tasks][delange], arXiv:1909.08383 (v3): the regularization family, data-focused and prior-focused methods, domain shift (Section 3.2, p. 4), setting the strength (Section 4, p. 4), LwF's error build-up, EWC's empirical Fisher and its small values, SI (Section 5.2, p. 5), MAS (p. 6), results on Tiny ImageNet (pp. 8–9), storage (Section 6.7, p. 14). Read on 2026-12-02.
 - Shin, H., Lee, J. K., Kim, J., and Kim, J. (2017), [Continual Learning with Deep Generative Replay][dgr], NIPS 2017; arXiv:1705.08690 (v3): the trade-off and fixed structure of regularization (Section 5, p. 8). Read on 2026-12-02.
+- Li, X., Grandvalet, Y., and Davoine, F. (2018), [Explicit Inductive Bias for Transfer Learning with Convolutional Networks][l2sp], ICML 2018; arXiv:1802.01483 (v2): L2-SP recommended as the standard baseline (Section 1, p. 1), its penalty (Section 3, Eq. 2, p. 3), L2-SP-Fisher built on EWC (Section 3, p. 4). Read on 2026-12-14.
 - [porrello2026dataless](../../../literature/porrello2026dataless.md): a curvature penalty that makes task vectors addable without other tasks' data (pp. 1–5).
 - The worked examples and both figures are computed for this doc (a logistic regression and a small network on synthetic data, fixed seeds); they are illustrations, not published results.
 
@@ -153,3 +155,4 @@ On ten tasks from Tiny ImageNet, with the same network and with each method's st
 [lwf]: https://arxiv.org/abs/1606.09282
 [delange]: https://arxiv.org/abs/1909.08383
 [dgr]: https://arxiv.org/abs/1705.08690
+[l2sp]: https://arxiv.org/abs/1802.01483

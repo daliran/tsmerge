@@ -178,6 +178,7 @@ One line per term, grouped by the area it belongs to, with a link to the doc tha
 - **Fine-tuning:** continuing to train a pre-trained model on a specific task's data ([pretraining and fine-tuning](learning/pretraining-and-fine-tuning.md)).
 - **Foundation model:** a large model pre-trained once on broad data and used for many tasks, as it is or after adapting it ([foundation models](learning/foundation-models.md)).
 - **Frozen (weights):** kept as pre-trained, not changed during training ([parameter-efficient fine-tuning](learning/parameter-efficient-fine-tuning.md#the-problem)).
+- **Gradient clipping:** scaling the gradient down when its norm exceeds a threshold, so one spike can't throw the weights far ([training neural networks](learning/training-neural-networks.md#gradient-clipping)).
 - **Gradient descent:** repeatedly moving the weights a small step against the gradient of the loss ([training neural networks](learning/training-neural-networks.md#one-step)).
 - **Joint training:** training one model on all the data at once, every chunk shuffled together; the reference for learning one chunk at a time ([joint training](learning/joint-training.md)).
 - **Learning rate:** the size of each training step ([training neural networks](learning/training-neural-networks.md#the-learning-rate)).

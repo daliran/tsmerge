@@ -101,6 +101,17 @@ These use some data at merge time to choose the merged model, instead of a fixed
 - **The coefficient** weighs the new task's curvature against the accumulated curvature of all earlier tasks; the only extra storage is that accumulated diagonal Fisher, about the size of the model ([li2025became](../../../../literature/li2025became.md), p. 17).
 - The coefficients it found fall with the task index, close to $1/t$: 0.54, 0.33, 0.23 and 0.17 for tasks 2 to 5 in one experiment ([li2025became](../../../../literature/li2025became.md), Figure 13, p. 21).
 
+## Fine-tuning from the running merge: Best-in-TIME
+
+A study of merging models over time compares, for each new task, which model to fine-tune from and which model to deploy ([dziadzio2025how](../../../../literature/dziadzio2025how.md), pp. 3–5):
+
+- **Start from the running merge:** each new task is fine-tuned from an exponential moving average (EMA) of the models trained so far, not from the original model.
+- **Deploy the running merge:** after each task, the new model is merged into the average, and the average is what is used.
+
+This combination, called Best-in-TIME, "stands out consistently" among the choices tested, and which merging rule is used then matters little ([dziadzio2025how](../../../../literature/dziadzio2025how.md), p. 7). It keeps only the running average and the latest model.
+
+**Our reading:** it is both a chain, since each task starts from what came before, and a merge, since the deployed model is an average; so its models don't all start from the same original model, as task arithmetic's task vectors do.
+
 ## How they compare
 
 | Method | Kept between tasks | Data at merge time | Main idea | Coefficient |
@@ -139,6 +150,7 @@ Published results, on streams of image tasks with a CLIP (Contrastive Language-I
 - **Continual merging** folds each new fine-tuned model into one merged model and then drops it, keeping only the merged and the pre-trained models: memory stays constant.
 - Its difficulties: the **order** of arrival matters, **early tasks fade**, the merged model **drifts**, and each merge sees only two models.
 - **Scaling** decides who counts: a plain sum drifts as $\sqrt{t}$, a running average weighs all tasks equally, a fixed share favors recent tasks.
+- **Best-in-TIME** fine-tunes each new task from the running merge and deploys the running merge; it stands out in a study of merging over time.
 - **OPCM** and **QOMM** project each new task vector away from the merged model's main directions and rescale by about $\sqrt{t}$; **TRM** and **ODE-M** use data to search or steer the merge; **BECAME** sets the coefficient from Fisher information.
 - On image streams, the best of them stay **below merging all models at once, and below joint training**.
 
@@ -148,5 +160,6 @@ Published results, on streams of image tasks with a CLIP (Contrastive Language-I
 - [anon2026quasi](../../../../literature/anon2026quasi.md): QOMM, the √i rescaling and attention-only fine-tuning (pp. 4–6), results (Tables 1 and 3, pp. 8–9).
 - [wang2026revitalizing](../../../../literature/wang2026revitalizing.md): the strict storage constraint and its cost (p. 1, Table 8, p. 11), TRM (pp. 4–5), results (Table 1, p. 6).
 - [lin2026unlocking](../../../../literature/lin2026unlocking.md): ODE-M (pp. 4–5, Eq. 18, Algorithm 1), the continual baselines (Eqs. 45–49, pp. 17–18), results and cost (Tables 1 and 5, pp. 6, 8).
+- [dziadzio2025how](../../../../literature/dziadzio2025how.md): initialization and deployment over time, Best-in-TIME (pp. 3–8).
 - [li2025became](../../../../literature/li2025became.md): BECAME, its lemma and coefficient (pp. 4–7), storage (p. 17), the coefficients found (Figure 13, p. 21).
 - The scaling figure is a computation made for this doc with random vectors, not a published result.

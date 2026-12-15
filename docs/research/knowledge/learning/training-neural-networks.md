@@ -99,6 +99,16 @@ $$\eta_t = \eta_T + \frac{\eta_0 - \eta_T}{2}\left(1 + \cos\frac{\pi t}{T}\right
 
 **Why warmup:** at the very first step of Adam ([below](#adam)), every weight moves by about the full learning rate, based on a single batch. On a small language model in D2L, a first step at a high peak rate changed the weights by about 67% of their size and the run stalled; a 20-step warmup (1% of training) rescued it ([D2L, 9.7][d2l-lr]).
 
+### Gradient clipping
+
+A single unusually large gradient can throw the weights far from where training was heading. **Gradient clipping** caps the size of the gradient before each step: if its norm, computed over all the weights together, exceeds a threshold $\theta$, the gradient is scaled down to length $\theta$; a shorter one is left alone ([D2L, 8.4.3][d2l-clip], Eq. 8.4.4):
+
+$$\mathbf{g} \leftarrow \min\left(1, \frac{\theta}{\lVert \mathbf{g} \rVert}\right) \mathbf{g}$$
+
+- **Inputs:** the gradient $\mathbf{g}$ of all the weights, and the threshold $\theta$.
+- **Output:** a gradient pointing the same way, never longer than $\theta$.
+- **Why:** a spike would move the weights by "Euclidean distance $\eta\|\mathbf{g}\|$", overshooting the region where the gradient is a good guide, and "undoing dozens of updates in a single step"; clipping avoids it without lowering the learning rate for every step ([D2L, 8.4.3][d2l-clip]).
+
 ## Optimizers
 
 The **optimizer** is the rule that turns gradients into weight changes. The plain rule is the one above; the others keep a memory of past gradients, which is why they have a **state** of their own.
@@ -282,6 +292,7 @@ The other side of the coin: since each seed gives a different model, one run tel
   - [Section 4.4, Numerical Stability and Initialization][d2l-init]: why initial weights must be random. Read on 2026-12-02.
   - [Section 4.5, Generalization in Deep Learning][d2l-ugen]: early stopping with patience, tolerance and the best checkpoint (Section 4.5.4, Exercise 2). Read on 2026-12-02.
   - [Section 4.6, Dropout][d2l-dropout]: dropout during training and at test time, rescaling by $1 - p$ (Eq. 4.6.1). Read on 2026-12-02.
+  - [Section 8.4.3, Gradient Clipping][d2l-clip]: the global-norm cap (Eq. 8.4.4) and why spikes hurt. Read on 2026-12-15.
   - [Section 9.1, Landscapes and Gradient Descent][d2l-gd]: the narrow-valley toy problem and its stability limit. Read on 2026-12-02.
   - [Section 9.2, Stochastic and Minibatch Gradient Descent][d2l-sgd]: minibatches, the noise ball, shuffling per epoch, 450,000 updates for ImageNet. Read on 2026-12-02.
   - [Section 9.4, Momentum][d2l-mom]: velocity, effective step, default 0.9. Read on 2026-12-02.
@@ -301,6 +312,7 @@ The other side of the coin: since each seed gives a different model, one run tel
 - [Early stopping (Wikipedia)][wiki-es]: definition, validation-based stopping, fluctuating validation error. Read on 2026-12-02.
 
 [d2l-gen]: https://d2l.ai/chapter_linear-regression/generalization.html
+[d2l-clip]: https://d2l.ai/chapter_recurrent-neural-networks/rnn-scratch.html
 [d2l-wd]: https://d2l.ai/chapter_linear-regression/weight-decay.html
 [d2l-init]: https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html
 [d2l-ugen]: https://d2l.ai/chapter_multilayer-perceptrons/generalization-deep.html

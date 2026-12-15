@@ -1,6 +1,10 @@
 # Update methods
 
-The ways of updating the model that this work compares, and what each one needs. What a method needs decides which [scenarios](scenarios.md) allow it; how it works is explained in [knowledge/](../knowledge/README.md), which each name links to. Why these methods and forms, and not others: [RD-0003](../decisions/RD-0003-update-methods.md).
+The ways of updating the model that this work compares, and what each one needs.
+
+- **What a method needs** decides which [scenarios](scenarios.md) allow it.
+- **How it works** is in [knowledge/](../knowledge/README.md): each method's name links to its doc.
+- **Why these methods and forms, and not others,** is in [RD-0003](../decisions/RD-0003-update-methods.md).
 
 ## The methods
 
@@ -10,11 +14,12 @@ The ways of updating the model that this work compares, and what each one needs.
 | [Joint training](../knowledge/learning/joint-training.md) | Retrains from scratch on all the data seen so far | all | one model | a full training, on more data each time |
 | [Windowed fine-tuning](../knowledge/drift/responding-to-drift.md#update-the-model) | Fine-tunes the original model once on the last few data dumps, pooled together | the last few data dumps | the original model and one model | one fine-tuning run, on several data dumps |
 | [Sequential fine-tuning](../knowledge/learning/continual-learning/sequential-fine-tuning.md) | Fine-tunes the current model on each new data dump, one after another | none | one model | one fine-tuning run |
-| [Experience replay](../knowledge/learning/continual-learning/replay.md) | Sequential fine-tuning that mixes into each batch a few windows from earlier data dumps, kept in a buffer | a small buffer | one model | one fine-tuning run |
-| [Task arithmetic](../knowledge/learning/continual-learning/model-merging/task-arithmetic.md) | Fine-tunes the original model on each data dump separately, and adds the resulting task vectors to it, each with a weight tuned on held-out data | none; the weights are tuned on held-out data | the original model and one task vector per data dump | one fine-tuning run, then a sum |
+| [Running-average fine-tuning](../knowledge/learning/continual-learning/model-merging/continual-merging.md#fine-tuning-from-the-running-merge-best-in-time) | Fine-tunes each new data dump starting from a weighted running average of the models so far, then adds the new model to that average, which is the model used | none | the running average and the latest model | one fine-tuning run, then an average |
+| [Experience replay](../knowledge/learning/continual-learning/replay.md) | Sequential fine-tuning that mixes windows from earlier data dumps, kept in a buffer, into each batch: half of it | a small buffer | one model | one fine-tuning run |
+| [Task arithmetic](../knowledge/learning/continual-learning/model-merging/task-arithmetic.md) | Fine-tunes the original model on each data dump separately, and adds the resulting task vectors to it, each with a weight tuned on held-out data ([forms](#task-arithmetic)) | none; the weights are tuned on held-out data | the original model and one task vector per data dump | one fine-tuning run, then a sum |
 | [Specialists and router](../knowledge/learning/continual-learning/parameter-isolation.md#specialists) | Keeps one task vector per operating mode; for each input, a router picks the one to use | none | the original model and one task vector per mode | one fine-tuning run; several models ready at prediction time |
 
-Every task vector is measured from the same original model, never from another fine-tuned model: that is what makes task vectors comparable and addable.
+Every task vector is measured from the same original model, never from another fine-tuned model: that is what makes task vectors comparable and addable. The one exception is starting over, after which new task vectors are measured from the new original model.
 
 ## Forms of the methods
 
@@ -24,8 +29,8 @@ Two methods are tried in several forms, sub-methods that change one part of how 
 
 | Form | What changes | Why it is here |
 |---|---|---|
-| **Standard** | each task vector has its own weight, tuned on held-out data | the reference for the other forms |
-| Equal weights | every task vector gets the same weight | shows what tuning the weights is worth |
+| **Standard** | each task vector has its own weight, set by two numbers tuned on held-out data: a total strength, and a recency factor that weighs newer task vectors more ([training](protocol/training.md#each-methods-own-settings)) | the reference for the other forms |
+| Equal weights | every task vector gets the same weight: the recency factor fixed at 1 | shows what tuning the weights is worth |
 | Newest task vector alone | only the latest task vector is added, with weight 1: the original model fine-tuned on the latest data dump | a recency baseline, which needs no old data |
 | Running merge | only the sum of the task vectors is kept, not each one, so only the original model and the model in use are stored | for a plant with no room for task vectors ([continual merging](../knowledge/learning/continual-learning/model-merging/continual-merging.md)) |
 | Starting over | a new original model is trained once enough data has arrived, and new task vectors are measured from it | for a plant that starts with little history |

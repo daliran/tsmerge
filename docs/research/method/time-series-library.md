@@ -53,4 +53,4 @@ The evidence for each, with `file:line` references, is in the checklist of [thum
 - **Traffic:** the calendar is invented, with weekdays shifted by one day ([traffic](datasets/traffic.md#what-we-found)).
 - **SWaT:** the copy is redistributed although the license forbids it ([swat](datasets/swat.md#what-we-found)).
 
-What hasn't been read in the code yet (split ratios, forecasting strides, normalization) stays in the checklist; a problem found there is added here.
+What hasn't been read in the code yet, such as the denormalization formula, stays in the checklist; a problem found there is added here.

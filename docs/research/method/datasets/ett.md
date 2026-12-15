@@ -130,13 +130,13 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 
 ## For the protocol
 
-**Chosen so far:** this work's own split, not the library's 12/4/4 months ([segment sizes](../protocol/segment-sizes.md#forecasting)); the stuck channels are kept ([before dividing](../protocol/segment-sizes.md#before-dividing)).
+**Chosen so far:** this work's own split, not the library's 12/4/4 months ([segment sizes](../protocol/segment-sizes.md#forecasting)); the stuck channels are kept ([before dividing](../protocol/segment-sizes.md#before-dividing)); only the hourly files, ETTh1 and ETTh2, are used, since the 15-minute files hold the same data at a finer rate ([finding 1](#what-we-found)).
 
 - **Which split:**
-  - TSLib's 12/4/4 months: comparable with the literature, but it drops the last four months and puts a winter in test ([finding 2](#what-we-found));
+  - TSLib's 12/4/4 months (used only for the library's reference run): comparable with the literature, but it drops the last four months and puts a winter in test ([finding 2](#what-we-found));
   - or a split of our own over the whole series.
 - **Related tasks:** transformer 1 and transformer 2 are two related systems with the same channels; the 1-hour and 15-minute versions are the same data at two rates, so they are not independent tasks ([finding 1](#what-we-found)).
-- **Stuck channels:** keep them (they are part of the benchmark) or mask them; either way, say so ([finding 4](#what-we-found)).
+- **Stuck channels** (chosen: kept): keep them (they are part of the benchmark) or mask them; either way, say so ([finding 4](#what-we-found)).
 - **Seasons as tasks:** the seasonal level shift of `OT` gives a natural drift if the series is cut into consecutive periods ([finding 3](#what-we-found)).
 
 ## Reference

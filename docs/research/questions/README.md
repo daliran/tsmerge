@@ -14,10 +14,6 @@ The same rules and template as the [engineering questions](../../engineering/que
 
 ## Index
 
-By id.
-
-| Id | Question | Status | Opened |
-|---|---|---|---|
-| [RQ-0001](RQ-0001-normalization-and-drift.md) | Should the experiments normalize once, per window, or both? | open | 2026-11-10 |
+None open.
 
 **Highest id used:** RQ-0001.

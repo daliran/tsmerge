@@ -20,7 +20,7 @@ Repeating the run with other random seeds doesn't help: seeds change the trainin
 The same experiment is run three times, each time on a window of the series ending at a different point, the **cut**: at 100%, 90% and 80% of the series' length.
 
 - **Every window has the same length, 80% of the series.** It is cut into segments exactly as in the [segment sizes](segment-sizes.md): the same base segment, the same data dump size, the same number of data dumps.
-- **Only the position in time changes,** so the test block moves by half its length from one cut to the next.
+- **Only the position in time changes,** so the test block moves by 10% of the series from one cut to the next, about 60% of its own length.
 - **If the same method wins on all three,** the result doesn't hang on one test period. If the winner changes, that is reported: the comparison is too close to call.
 
 ### Why the windows have the same length
@@ -53,4 +53,4 @@ If step 1 used the whole series and step 2 the shorter windows, the forms would 
 
 ## Cost
 
-About three times the runs of the final forecasting comparisons, and nothing extra elsewhere. The number of cuts stays adjustable: it is checked against the compute budget once the time of one run is known.
+About three times the runs of the final forecasting comparisons, and nothing extra elsewhere. The number of cuts can be lowered if one run proves too slow; that rule is fixed now, and only its outcome waits for the first runs.

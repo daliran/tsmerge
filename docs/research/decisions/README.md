@@ -21,8 +21,9 @@ The same rules and template as the [engineering decisions](../../engineering/dec
 | Id | Decision | Status | Date |
 |---|---|---|---|
 | [RD-0001](RD-0001-literature.md) | Papers: bibkeys, PDFs kept local, verified distillation notes as the source of truth | accepted | 2026-11-02 |
-| [RD-0003](RD-0003-update-methods.md) | The update methods and their forms | proposed | 2026-12-14 |
-| [RD-0004](RD-0004-second-architecture.md) | A second architecture: TimesNet | proposed | 2026-12-14 |
-| [RD-0005](RD-0005-datasets.md) | No datasets beyond the seven candidates | proposed | 2026-12-14 |
+| [RD-0003](RD-0003-update-methods.md) | The update methods and their forms | accepted | 2026-12-14 |
+| [RD-0004](RD-0004-second-architecture.md) | A second architecture: TimesNet | accepted | 2026-12-14 |
+| [RD-0005](RD-0005-datasets.md) | No datasets beyond the seven | accepted | 2026-12-14 |
+| [RD-0006](RD-0006-per-window-normalization.md) | Per-window normalization on for both models, off as a variant | accepted | 2026-12-15 |
 
-**Highest id used:** RD-0005. The next decision takes the number after it, even if decisions with lower numbers have been deleted.
+**Highest id used:** RD-0006. The next decision takes the number after it, even if decisions with lower numbers have been deleted.

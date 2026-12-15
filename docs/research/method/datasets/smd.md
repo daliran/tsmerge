@@ -6,9 +6,9 @@
 |---|---|
 | Task | anomaly detection; the labels mark anomalous rows of each machine's test half |
 | What | 38 anonymized metrics per server machine, 28 machines in three groups (1-1 to 1-8, 2-1 to 2-9, 3-1 to 3-11) |
-| Where and when | the source paper's details are pending its note; the files carry no timestamps |
+| Where and when | "collected ... from a large Internet company", unnamed, over 5 weeks, one row a minute ([su2019robust](../../literature/su2019robust.md), p. 10); the files carry no timestamps |
 | Size | per machine 23,687 to 28,743 training rows and the same number of test rows × 38 [channels](../../knowledge/time-series/time-series.md#univariate-and-multivariate); 708,405 training and 708,420 test rows in all |
-| Source | released with the OmniAnomaly paper (Su et al., KDD (Knowledge Discovery and Data Mining) 2019) in the [OmniAnomaly repository](https://github.com/NetManAIOps/OmniAnomaly), folder `ServerMachineDataset`. The paper's own note is pending: its PDF is not available yet |
+| Source | released with the OmniAnomaly paper (Su et al., KDD (Knowledge Discovery and Data Mining) 2019) in the [OmniAnomaly repository](https://github.com/NetManAIOps/OmniAnomaly), folder `ServerMachineDataset` ([su2019robust](../../literature/su2019robust.md)) |
 | License | MIT, from `ServerMachineDataset/LICENSE` ("Copyright (c) 2021 NetManAIOps-SMD") |
 | In the TSLib copy | `SMD/SMD_train.npy`, `SMD_test.npy`, `SMD_test_label.npy`: the 28 machines concatenated, values unchanged, in an order that is neither alphabetical nor numeric |
 
@@ -16,7 +16,7 @@
 
 SMD is a collection of 28 server machines, each with the same 38 metrics recorded over time. Each machine is a small dataset of its own: a training half [without labels](../../knowledge/time-series/tasks/anomaly-detection.md#labels-usually-there-are-none) and a test half where anomalous rows are marked.
 
-- **The release says little in its files.** The repository's README calls the folder "SMD (Server Machine Dataset)"; the metrics have no names (here: channel 0 to channel 37). What the machines are, how long and how often they were recorded comes from the paper, whose note is pending.
+- **The release says little in its files.** The repository's README calls the folder "SMD (Server Machine Dataset)"; the metrics have no names (here: channel 0 to channel 37). The paper calls the machines "entities", recorded for 5 weeks at one row a minute, and names only some of the metrics: CPU load, network usage, memory usage, and eight more in one figure; the full list of 38 isn't given ([su2019robust](../../literature/su2019robust.md), pp. 1–2, 10).
 - **Per machine, four files:** `train/`, `test/`, `test_label/` (a 0 or 1 per test row) and `interpretation_label/`.
 - **Interpretation labels** say, for each anomaly, which channels are involved, e.g. `15849-16368:1,9,10,12,13,14,15` (rows 15,849 to 16,368, channels 1, 9, 10, 12, 13, 14, 15). They number channels from 1 to 38, so channel 1 there is channel 0 here (read that way, the listed channels move more during their anomalies than read from 0).
 - **The values are already [scaled](../../knowledge/data-preparation/normalization.md#the-main-methods)** between 0 and 1 (finding 5).
@@ -65,7 +65,7 @@ How to read them: [how we measured](how-we-measured.md#the-figures). The figures
 
 ## How others use it
 
-- **The source paper:** pending its note.
+- **The source paper** ([su2019robust](../../literature/su2019robust.md)): training on the first half of each machine and testing on the second, 30% of the training half held out for validation, windows of 100 steps, a threshold from POT (Peaks-Over-Threshold) on the training scores, and **point adjustment for every metric** (pp. 3, 5–6, 10). The labels, and which metrics each anomaly involves, were made "by domain experts based on incident reports" (p. 10).
 - **TSLib** (commit `4e938a17`, [the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)):
   - train: the whole concatenated training array, 708,405 rows; validation: its last 20%, 141,681 rows (finding 3), also trained on; test: the concatenated test array;
   - [standardization fitted on the training array](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only);
@@ -73,13 +73,13 @@ How to read them: [how we measured](how-we-measured.md#the-figures). The figures
 
 ## For the protocol
 
-**Chosen so far:** the original per-machine files, each machine divided on its own, with a validation tail at the end of each part ([segment sizes](../protocol/segment-sizes.md#anomaly-detection)). Still open: constant channels.
+**Chosen so far:** the five machines whose normal behavior moves furthest from training, 3-11, 3-4, 1-6, 3-9 and 3-1 ([finding 4](#what-we-found)), from the original per-machine files, each machine divided on its own, with a validation tail at the end of each part ([segment sizes](../protocol/segment-sizes.md#anomaly-detection)). Channels constant on a machine's training half are dropped.
 
 - **Use the original per-machine files,** not the copy, so machines stay separate. **Recommended.**
-- **Per-machine or pooled:** train one model per machine, [one model over all](../../knowledge/learning/joint-training.md#the-idea), or a sequence of machines as continual tasks; report per-machine results and their spread either way.
+- **Per-machine or pooled** (chosen: one model per machine): train one model per machine, [one model over all](../../knowledge/learning/joint-training.md#the-idea), or a sequence of machines as continual tasks; report per-machine results and their spread either way.
 - **Validation:** [hold out the end of each machine's training half](../../knowledge/time-series/evaluation/model-selection-in-time-series.md#two-ways-to-hold-out-validation-data), not whole machines.
 - **Constant channels:** drop the ones constant on a machine (channel 7 everywhere), or keep them knowing they carry nothing.
-- **Window step:** use every row, or say that the step follows TSLib's 100.
+- **Window step** (chosen: every row, [windows](../protocol/windows.md#which-windows-are-used-where)): use every row, or say that the step follows TSLib's 100.
 
 ## Reference
 
@@ -134,6 +134,6 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 ## Sources
 
 - [OmniAnomaly repository](https://github.com/NetManAIOps/OmniAnomaly), commit `7fb0e0ac`: the README (the dataset's name), `ServerMachineDataset/LICENSE`, and the per-machine `train`, `test`, `test_label` and `interpretation_label` files, compared and measured above (read 2026-12-04 and 2026-12-05).
-- Su et al., "Robust Anomaly Detection for Multivariate Time Series through Stochastic Recurrent Neural Network", KDD 2019, DOI 10.1145/3292500.3330672: the source paper; its literature note is pending.
+- Su et al., "Robust Anomaly Detection for Multivariate Time Series through Stochastic Recurrent Neural Network", KDD 2019, DOI 10.1145/3292500.3330672: the source paper ([su2019robust](../../literature/su2019robust.md)).
 - [thuml2026time](../../literature/thuml2026time.md): the TSLib code, for its split, scaling and window step.
 - TSLib copy on [Hugging Face](https://huggingface.co/datasets/thuml/Time-Series-Library/tree/2b66e59ee19dac8f6f19fb5d4997f289fdfea357), revision `2b66e59e`.

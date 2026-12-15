@@ -8,7 +8,7 @@
 | What | 25 anonymized server metrics (`feature_0` to `feature_24`) |
 | Where and when | eBay's servers (the data are eBay's: "Copyright (c) 2021, eBay Inc"); dates not given (time is counted in minutes from 0) |
 | Size | 132,481 training rows and 87,841 test rows × 25 [channels](../../knowledge/time-series/time-series.md#univariate-and-multivariate), one row a minute |
-| Source | released by eBay with the RANSynCoders paper (Abdulaal, Liu and Lancewicki, KDD (Knowledge Discovery and Data Mining) 2021), in the [RANSynCoders repository](https://github.com/eBay/RANSynCoders). The paper's own note is pending: its PDF is not available yet |
+| Source | released by eBay with the RANSynCoders paper (Abdulaal, Liu and Lancewicki, KDD (Knowledge Discovery and Data Mining) 2021), in the [RANSynCoders repository](https://github.com/eBay/RANSynCoders). The paper isn't openly available, so it has no literature note: what is known about PSM comes from the repository and from the measurements here |
 | License | CC BY 4.0 (Creative Commons Attribution 4.0), from the repository's `data/LICENSE` ("Copyright (c) 2021, eBay Inc") |
 | In the TSLib copy | `PSM/train.csv`, `test.csv`, `test_label.csv`: byte for byte the files of the original repository |
 
@@ -63,7 +63,7 @@ How to read it: [how we measured](how-we-measured.md#the-figures). There is no f
 
 ## How others use it
 
-- **The source paper:** pending its note.
+- **The source paper:** not openly available, so its protocol isn't known from the paper itself; the repository gives the data and its labels.
 - **TSLib** (commit `4e938a17`, [the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)):
   - train: the whole training file, 132,481 minutes; validation: its last 20%, 26,497 minutes, also trained on; test: the test file;
   - missing values replaced by 0, then [standardization fitted on the training file](../../knowledge/data-preparation/normalization.md#learn-the-scaling-on-the-training-data-only);
@@ -151,6 +151,6 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 ## Sources
 
 - [RANSynCoders repository](https://github.com/eBay/RANSynCoders): its README (the dataset's name, the paper to cite), `data/LICENSE`, the commit history of `data/`, and the three data files, compared above (read 2026-12-05).
-- Abdulaal, Liu, Lancewicki, "Practical Approach to Asynchronous Multivariate Time Series Anomaly Detection and Localization", KDD 2021, DOI 10.1145/3447548.3467174: the source paper; its literature note is pending.
+- Abdulaal, Liu, Lancewicki, "Practical Approach to Asynchronous Multivariate Time Series Anomaly Detection and Localization", KDD 2021, DOI 10.1145/3447548.3467174: the source paper; not openly available, so it has no literature note.
 - [thuml2026time](../../literature/thuml2026time.md): the TSLib code, for its split, missing-value handling and scaling.
 - TSLib copy on [Hugging Face](https://huggingface.co/datasets/thuml/Time-Series-Library/tree/2b66e59ee19dac8f6f19fb5d4997f289fdfea357), revision `2b66e59e`, and its dataset card (the other name).

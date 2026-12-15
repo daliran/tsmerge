@@ -101,9 +101,9 @@ How to read the figures: [how we measured](how-we-measured.md#the-figures). The 
 
 ## For the protocol
 
-**Chosen so far:** nothing specific to Exchange rate; it is divided like the other forecasting datasets ([segment sizes](../protocol/segment-sizes.md#forecasting)). Still open: whether each split holds a full input window plus horizon, settled with the window size ([a limit to check](../protocol/segment-sizes.md#a-limit-to-check)).
+**Chosen so far:** nothing specific to Exchange rate; it is divided like the other forecasting datasets ([segment sizes](../protocol/segment-sizes.md#forecasting)). The short tails are handled by letting an evaluation window take its input from before the tail: a 36-row tail gives 13 windows ([windows](../protocol/windows.md#which-windows-are-used-where)).
 
-- **Periods from strong drift, with little data.** The clearest level shift among the forecasting candidates, but each period is short.
+- **Periods from strong drift, with little data.** The clearest level shift among the forecasting datasets, but each period is short.
   - If the series is cut into several periods, check that every split still holds a full input window plus horizon.
 - **A last-value baseline.** Always report it next to any model on this dataset (finding 3).
 - **The dates.** Ignore them (finding 4).

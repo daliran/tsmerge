@@ -8,7 +8,7 @@
 ## Why these durations
 
 - **The base segment** is long enough to cover the series' main cycle more than once, so the original model learns it: months for the hourly and 10-minute data, years for the daily exchange rates, days or weeks for the per-minute and per-second server and plant data.
-- **One data dump** is the natural update period for the sampling: a month of hourly or 10-minute data, a year of daily data, a week of per-minute data.
+- **One data dump** is the natural update period for the sampling: a month of hourly or 10-minute data, a year of daily data, a week of PSM's per-minute data, 2 days of SMD's shorter per-minute files, 12 hours of SWaT's per-second data.
 - **At least 5 data dumps** in every configuration, so that there are always several task vectors to combine.
 - **These are defaults,** chosen before any experiment; the size of a data dump is also varied ([below](#the-size-of-a-data-dump)).
 
@@ -20,14 +20,15 @@ Some datasets need cleaning before they are divided, as their dataset docs recom
 
 | Dataset | Step | Rows removed | In the counts |
 |---|---|---|---|
-| [SWaT](../datasets/swat.md#for-the-protocol) | drop the plant's start-up, the first 21.5 hours | 77,457 | yes: 417,543 training rows are left |
-| [Weather](../datasets/weather.md#for-the-protocol) | replace the −9999 missing-value codes, e.g. by interpolation; drop the one duplicate row | 1 | yes: one row changes no count |
+| [SWaT](../datasets/swat.md#for-the-protocol) | drop the plant's start-up, the first 21.5 hours, and the channels constant in the training file | 77,457 | yes: 417,543 training rows are left |
+| [Weather](../datasets/weather.md#for-the-protocol) | replace the −9999 missing-value codes, e.g. by interpolation; drop the one duplicate row; keep wind direction as is | 1 | yes: one row changes no count |
 | [PSM](../datasets/psm.md#for-the-protocol) | fill the missing values, e.g. by interpolation, instead of the library's zeros; drop the minute shared by both files from the test file | none from the training file | yes |
-| [SMD](../datasets/smd.md#for-the-protocol) | use the original per-machine files, so the machines stay separate | none | yes: the counts are per machine |
+| [SMD](../datasets/smd.md#for-the-protocol) | use the original per-machine files, so the machines stay separate; drop the channels constant on a machine's training half | none | yes: the counts are per machine |
 | [ETTh1, ETTh2](../datasets/ett.md#for-the-protocol) | none; the stuck channels of ETTh2 are kept, since they are the real fault of the [faulty data dump](../scenarios.md#a-faulty-data-dump) scenario | none | yes |
-| Exchange rate, Traffic | none | none | yes |
+| Traffic | no calendar features, since the copy's dates are invented | none | yes |
+| Exchange rate | none | none | yes |
 
-Separately, a forecasting window needs an input stretch before the steps it predicts, so the first steps of every part can only be used as input, never predicted. This removes no rows, but a part yields fewer windows than it has rows ([windows](../../knowledge/time-series/data-preparation/windows.md#windows-for-forecasting)); how many depends on the window size, still to be set.
+Separately, a forecasting window needs an input stretch before the steps it predicts, so the first steps of every part can only be used as input, never predicted. This removes no rows, but a part of $n$ rows yields $n - 119$ training windows ([windows](windows.md#which-windows-are-used-where)).
 
 ## Forecasting
 
@@ -83,7 +84,7 @@ Every forecasting run uses 80% of the series, so 20% is left out of each run ([w
 
 ### A limit to check
 
-The tails of a data dump are short: 72 rows for one month of ETTh1, ETTh2 or Traffic, 36 rows for one year of Exchange rate. A forecasting window needs an input stretch plus the steps to predict ([window size](../../knowledge/time-series/data-preparation/windows.md#window-size-w)), often longer than that. Either the windows that end in a tail take their input from the data just before it, or the tails, or the data dumps, must be longer. This is settled with the window size.
+The tails of a data dump are short: 72 rows for one month of ETTh1, ETTh2 or Traffic, 36 rows for one year of Exchange rate. A forecasting window needs an input stretch plus the steps to predict ([window size](../../knowledge/time-series/data-preparation/windows.md#window-size-w)), often longer than that. Either the windows that end in a tail take their input from the data just before it, or the tails, or the data dumps, must be longer. This is settled in [windows](windows.md#which-windows-are-used-where): an evaluation window counts if its predicted steps lie in the tail, and its input may come from just before.
 
 ## Anomaly detection
 
@@ -107,7 +108,7 @@ There is no window and no rolling origin: the test file is given.
 | [SMD](../datasets/smd.md) | 23,687 to 28,743 per machine, one a minute | 4 days: 5,760 | 2 days: 2,880 | 6 or 7 per machine | 647 to 2,823 |
 | [SWaT](../datasets/swat.md) | 417,543 after the start-up, one a second | 2 days: 172,800 | 12 hours: 43,200 | 5 | 28,743 |
 
-- **SMD:** a few machines whose behavior drifts, each divided on its own, not along the copy's concatenation.
+- **SMD:** one original model per machine, for the five machines whose normal behavior moves furthest from training (3-11, 3-4, 1-6, 3-9 and 3-1, from 94.92% to 66.33% of normal test rows outside the training range, [SMD](../datasets/smd.md#what-we-found)), each divided on its own, not along the copy's concatenation.
 - **SWaT:** the start-up, the first 77,457 of its 495,000 training rows, is dropped first ([SWaT](../datasets/swat.md#for-the-protocol)).
 
 ### Inside one segment

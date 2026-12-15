@@ -4,7 +4,7 @@
 
 - **Status:** chosen for the protocol: option B below.
 - **Builds on:** [normalization](../../knowledge/data-preparation/normalization.md), [normalization in time series](../../knowledge/time-series/data-preparation/normalization.md#per-channel), the [segmented split](segmented-split.md).
-- **Related:** whether each input window is also normalized on its own is an open question, [RQ-0001](../../questions/RQ-0001-normalization-and-drift.md).
+- **Related:** each input window is also normalized on its own, inside the model ([RD-0006](../../decisions/RD-0006-per-window-normalization.md)).
 
 ## Why it is a choice
 
@@ -48,4 +48,4 @@ The figure shows one channel whose level rises at every data dump (top), scaled 
 
 - The scaler is learned on the base segment's training part, never on its validation or test tails.
 - The same scaler serves every method, every data dump and the test block.
-- Normalizing each input window on its own, on top of this, is the separate question [RQ-0001](../../questions/RQ-0001-normalization-and-drift.md).
+- On top of this scaler, each input window is normalized on its own inside the model ([RD-0006](../../decisions/RD-0006-per-window-normalization.md)).

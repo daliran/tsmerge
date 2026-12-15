@@ -262,7 +262,160 @@ def rolling_origin() -> None:
     save(fig, "rolling-origin")
 
 
+def comparing() -> None:
+    """Two comparisons of methods A and B on five paired seeds, error per seed (lower is
+    better): one where A wins every pair, one where A wins three of five, which the sign
+    test can't tell from luck although A's mean is lower."""
+    seeds = np.arange(1, 6)
+    cases = [
+        (
+            "A beats B in 5 of 5 pairs: A is better",
+            [0.80, 0.86, 0.78, 0.91, 0.84],
+            [0.83, 0.90, 0.80, 0.95, 0.86],
+        ),
+        (
+            "A beats B in 3 of 5 pairs: no clear difference",
+            [0.78, 0.88, 0.79, 0.93, 0.83],
+            [0.84, 0.86, 0.82, 0.92, 0.85],
+        ),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)
+    for ax, (title, a, b) in zip(axes, cases, strict=True):
+        for s_, ya, yb in zip(seeds, a, b, strict=True):
+            win = ya < yb
+            ax.plot([s_, s_], [ya, yb], color=GREEN if win else "#d62728", lw=2.5)
+        ax.plot(seeds, a, "o", color=BLUE, ms=8, label="method A", zorder=3)
+        ax.plot(seeds, b, "s", color=ORANGE, ms=8, label="method B", zorder=3)
+        ax.axhline(np.mean(a), color=BLUE, lw=1, ls="--")
+        ax.axhline(np.mean(b), color=ORANGE, lw=1, ls="--")
+        ax.set_title(title, loc="left", fontsize=10, fontweight="bold")
+        ax.set_xticks(seeds, [f"seed {k}" for k in seeds])
+        ax.set_ylim(0.74, 0.98)
+    axes[0].set_ylabel("error on the deciding metric (lower is better)")
+    axes[0].legend(
+        handles=[
+            plt.Line2D([], [], marker="o", color=BLUE, ls="", label="method A"),
+            plt.Line2D([], [], marker="s", color=ORANGE, ls="", label="method B"),
+            plt.Line2D([], [], color=GREEN, lw=2.5, label="pair A wins"),
+            plt.Line2D([], [], color="#d62728", lw=2.5, label="pair B wins"),
+            plt.Line2D([], [], color=GRAY, lw=1, ls="--", label="mean over seeds"),
+        ],
+        loc="upper left",
+        fontsize=8,
+        frameon=False,
+    )
+    fig.tight_layout()
+    save(fig, "comparing")
+
+
+def windows() -> None:
+    """One data dump of a forecasting dataset (training part, validation tail, test
+    tail) and three windows: a training window inside the training part, and an
+    evaluation window whose predicted steps lie in the test tail while its input reaches
+    back into the data before it."""
+    fig, ax = plt.subplots(figsize=(11, 3.6))
+    parts = [
+        (0, 80, "train", "training part (80%)"),
+        (80, 10, "val", "validation tail"),
+        (90, 10, "test", "test tail"),
+    ]
+    for x, length, kind, label in parts:
+        color, alpha = COLORS[kind]
+        ax.add_patch(
+            Rectangle(
+                (x, 0),
+                length,
+                0.6,
+                facecolor=color,
+                alpha=alpha,
+                edgecolor="white",
+                lw=1.5,
+            )
+        )
+        ax.text(x + length / 2, 0.3, label, ha="center", va="center", fontsize=8)
+
+    def window(y, start, n_in, n_out, text, out_color, text_x=None):
+        ax.add_patch(
+            Rectangle((start, y), n_in, 0.4, facecolor=GRAY, alpha=0.35, edgecolor=GRAY)
+        )
+        ax.text(
+            start + n_in / 2,
+            y + 0.2,
+            "input, 96 steps",
+            ha="center",
+            va="center",
+            fontsize=8,
+        )
+        ax.add_patch(
+            Rectangle(
+                (start + n_in, y),
+                n_out,
+                0.4,
+                facecolor=out_color,
+                alpha=0.8,
+                edgecolor=out_color,
+            )
+        )
+        ax.text(
+            start + n_in + n_out / 2,
+            y + 0.2,
+            "24",
+            ha="center",
+            va="center",
+            fontsize=8,
+            color="white",
+            fontweight="bold",
+        )
+        ax.text(
+            start if text_x is None else text_x,
+            y + 0.55,
+            text,
+            fontsize=9,
+            fontweight="bold",
+        )
+
+    window(
+        1.0,
+        15,
+        16,
+        4,
+        "A training window: input and predicted steps inside the training part",
+        BLUE,
+    )
+    window(
+        2.0,
+        77,
+        16,
+        4,
+        "An evaluation window: predicted steps in the test tail, input from before",
+        ORANGE,
+        text_x=38,
+    )
+    ax.annotate(
+        "",
+        xy=(100, -0.3),
+        xytext=(0, -0.3),
+        arrowprops={"arrowstyle": "->", "color": GRAY},
+    )
+    ax.text(50, -0.55, "one data dump, in time order", ha="center", color=GRAY)
+    ax.set(xlim=(-1, 101), ylim=(-0.75, 2.75))
+    ax.axis("off")
+    ax.legend(
+        handles=[
+            Patch(color=GRAY, alpha=0.35, label="input: the 96 steps the model reads"),
+            Patch(color=BLUE, alpha=0.8, label="predicted steps, trained on"),
+            Patch(color=ORANGE, alpha=0.8, label="predicted steps, scored"),
+        ],
+        loc="upper left",
+        frameon=False,
+        fontsize=8,
+    )
+    save(fig, "windows")
+
+
 if __name__ == "__main__":
     segmented_split()
     scaling()
     rolling_origin()
+    comparing()
+    windows()

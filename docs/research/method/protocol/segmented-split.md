@@ -38,7 +38,7 @@ The figure shows three layouts:
 
 **Why not A for the experiments:** it has a single training period. There is no sequence of data dumps to update the model with, no task vectors to add, and no earlier period to measure forgetting on.
 
-**A consequence for anomaly detection:** a detector is scored only on the test file, after the last update, not after each one. This holds for every method, so the comparison stays fair.
+**A consequence for anomaly detection:** every goal is measured on the same test file, after each update. Nothing is chosen on it, so scoring it after every update leaks nothing; but "all the data seen so far" and "the data that arrives next" can't be told apart there. This holds for every method, so the comparison stays fair.
 
 ### Test tails belong to the experiment
 
@@ -60,6 +60,7 @@ Every [method](../update-methods.md) uses the same parts; only the order and the
 | Task arithmetic | each task segment separately, from the original model; the task vectors are then added | each task's tail for its fine-tuning; all the tails together for the weights |
 | Joint training | all segments at once | all the tails together |
 | Windowed fine-tuning | the last few task segments, pooled, from the original model | their validation tails |
+| Running-average fine-tuning | each task segment in turn, from the running average of the models so far | each task's validation tail; the averaging weight on all the tails it keeps |
 | Experience replay | each task segment in turn, from the previous model, mixed with windows from earlier segments kept in a buffer | each task's validation tail |
 | Specialists and router | like task arithmetic, keeping one task vector per operating mode | each task's validation tail |
 

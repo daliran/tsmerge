@@ -1,6 +1,6 @@
 # Datasets
 
-One doc per candidate dataset: what it records, where it comes from, what we found in it, and what to watch for when using it.
+One doc per dataset: what it records, where it comes from, what we found in it, and what to watch for when using it.
 
 - **Which datasets the experiments use** is in the [scenarios](../scenarios.md); **how they are split** in the [protocol](../protocol/README.md).
 - **How the figures and numbers were made** is in [how we measured](how-we-measured.md); **how the Time-Series-Library splits and scales them** in [the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data).

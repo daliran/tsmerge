@@ -113,13 +113,13 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 
 ## For the protocol
 
-**Chosen so far:** nothing specific to Traffic; it is divided like the other forecasting datasets ([segment sizes](../protocol/segment-sizes.md#forecasting)). Still open: calendar features.
+**Chosen so far:** no calendar features, since the copy's dates are invented; otherwise it is divided like the other forecasting datasets ([segment sizes](../protocol/segment-sizes.md#forecasting)).
 
 - **Calendar features:** don't use the copy's dates ([finding 2](#what-we-found)). Two options:
   - drop calendar features;
   - rebuild the dates from 2015-01-01 00:00, saying the start hour is an assumption.
-- **A low-drift control:** Traffic is the candidate where consecutive periods differ least ([finding 1](#what-we-found)); it can show what a method does when there is little to forget.
-- **Cost:** 862 channels; check the memory of channel-mixing models before choosing it ([finding 6](#what-we-found)).
+- **A low-drift control:** Traffic is the forecasting dataset where consecutive periods differ least ([finding 1](#what-we-found)); it can show what a method does when there is little to forget.
+- **Cost:** 862 channels; check the memory of models that mix channels before running them ([finding 6](#what-we-found)).
 
 ## Reference
 

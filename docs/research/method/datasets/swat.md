@@ -126,7 +126,7 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 
 ## For the protocol
 
-**Chosen so far:** the start-up, the first 77,457 rows, is dropped ([before dividing](../protocol/segment-sizes.md#before-dividing)). Still open: constant channels.
+**Chosen so far:** the start-up, the first 77,457 rows, is dropped ([before dividing](../protocol/segment-sizes.md#before-dividing)). Channels constant in the training file are dropped.
 
 - **Where this work's data comes from:** the TSLib copy, not iTrust's files: the author's choice, made knowing the terms ([finding 5](#what-we-found)). Any published result still credits iTrust, as the terms ask of every user.
 - **Drop the start-up before training.** Version 1 removes only the first 30 minutes; the plant settles much later ([finding 1](#what-we-found)). Options, from the measurements:
@@ -134,7 +134,7 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
   - 18,000 rows (5 hours): tanks full;
   - 77,457 rows (21.5 hours): until AIT401 starts reading, 15.6% of the training file.
   - **Recommended: 77,457**, the first point where every channel behaves as it does for the rest of the file.
-- **Decide what to do with channels constant in train** ([finding 3](#what-we-found)): drop them, or keep them knowing they will fire in test.
+- **Channels constant in train** ([finding 3](#what-we-found)), chosen: dropped. Kept, they would fire in test.
 - **Report how much of a score comes from the longest attack** ([finding 2](#what-we-found)).
 
 ## Reference

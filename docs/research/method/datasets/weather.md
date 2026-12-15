@@ -130,13 +130,13 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 
 ## For the protocol
 
-**Chosen so far:** the −9999 codes are replaced and the duplicate row dropped before anything else ([before dividing](../protocol/segment-sizes.md#before-dividing)). Still open: wind direction.
+**Chosen so far:** the −9999 codes are replaced and the duplicate row dropped before anything else ([before dividing](../protocol/segment-sizes.md#before-dividing)). Wind direction is kept as is, as the benchmark does, so results stay comparable with published numbers.
 
 - **The −9999 codes and the duplicate row** ([findings 1 and 8](#what-we-found)): replace the codes (for example, [interpolate](../../knowledge/time-series/tasks/imputation.md#the-task)) and drop the duplicate row before anything else, and say so. **Recommended**, since the benchmark's loader keeps both.
 - **Wind direction** is circular ([finding 5](#what-we-found)). Options:
   - leave it as is, as the benchmark does: comparable with published numbers;
   - encode it as sine and cosine: 0 and 360 degrees become the same point.
-- **The season structure** is the clearest real drift among the forecasting candidates ([finding 2](#what-we-found)): consecutive periods differ in level and spread for known reasons. It is a natural source of tasks, within one cycle.
+- **The season structure** is the clearest real drift among the forecasting datasets ([finding 2](#what-we-found)): consecutive periods differ in level and spread for known reasons. It is a natural source of tasks, within one cycle.
 - **More years, if one is not enough:** the institute publishes the station's data from November 2003 on (the download page), so more years of the same channels exist, and seasons would recur. Using them means leaving the benchmark copy.
 
 ## Reference

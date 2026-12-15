@@ -239,7 +239,7 @@ Three cases from Section 3 (p. 5):
 - **Window size** $\tau$ = 120 for Cases 2 and 3 (p. 6).
 - **Seeds:** Cases 1 and 3 repeated with five seeds, average reported (p. 6).
 - **Existing methods:** "the best numbers reported in the original papers and officially reproduced results (Choi et al. 2021)"; otherwise reproduced from the official code (p. 6). The F1 for MSL, SMAP and SMD were not provided in previous papers, so all are reproduced (p. 6).
-- **No preprocessing:** no removal of early time steps, no downsampling (p. 6), although USAD and GDN used downsampling in their papers, "because it potentially modifies the test dataset distribution"; OmniAnomaly reported that downsampling made no significant difference (p. 10).
+- **No preprocessing:** no removal of early time steps, no downsampling (p. 6), although USAD and GDN used downsampling in their papers, "because it potentially modifies the test dataset distribution"; OmniAnomaly reported that downsampling made no significant difference (p. 10). **Our reading:** the OmniAnomaly paper itself ([su2019robust](su2019robust.md)) says nothing about downsampling or sampling rates, so this attribution can't be traced to it.
 - **Hyperparameters:** searched "within the suggested range in the papers"; three window sizes "in a list incremented by 10 from 10 to 100" for all methods and datasets; dataset-dependent grids per method (p. 6; pp. 10–11):
   - USAD: context vector size [10, 50, 100];
   - DAGMM: compression-network hidden units [32, 64, 80], estimation-network hidden units [16, 32, 48];

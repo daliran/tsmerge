@@ -74,14 +74,22 @@ What the paper assumes, what it doesn't show, and what it says itself about its 
 |---|---|---|
 | [ilharco2023editing](ilharco2023editing.md) | model merging: task arithmetic, the founding paper | verified |
 | [ortizjimenez2023task](ortizjimenez2023task.md) | model merging: weight disentanglement, fine-tuning in the tangent space | verified |
+| [yadav2023ties](yadav2023ties.md) | model merging: TIES (TrIm, Elect Sign & merge), trimming and sign election against interference | verified |
+| [gargiulo2025task](gargiulo2025task.md) | model merging: TSV (Task Singular Vectors), per-layer SVD (singular value decomposition) of task matrices, low-rank compression (TSV-C) and orthogonalized merging (TSV-M) | verified |
 | [porrello2026dataless](porrello2026dataless.md) | model merging: curvature (KFAC, Kronecker-factored approximate curvature) regularization against interference, without other tasks' data | verified |
 | [tang2025merging](tang2025merging.md) | continual model merging: orthogonal projection (OPCM, Orthogonal Projection-based Continual Merging) | verified |
 | [lin2026unlocking](lin2026unlocking.md) | continual model merging: an ODE (ordinary differential equation) view (ODE-M) | verified |
 | [wang2026revitalizing](wang2026revitalizing.md) | continual model merging without storing past models (TRM, Trajectory Regularized Merging) | verified |
+| [yu2024language](yu2024language.md) | model merging: DARE (Drop And REscale), random dropping and rescaling of task vectors before merging, and when it fails (large deltas) | verified |
+| [liu2026ts](liu2026ts.md) | model merging for time-series forecasting: TS-Merging, a router that sets task-vector coefficients per batch of windows, across experts fine-tuned on different datasets | verified |
+| [dziadzio2025how](dziadzio2025how.md) | continual model merging: merging over time, the TIME (Temporal Integration of Model Expertise) framework of initialization, deployment and merging technique | verified |
+| [madaan2026temporal](madaan2026temporal.md) | temporal generalization: interpolating or extrapolating past checkpoints against the most recent model, judged on future data | verified |
 | [anon2026quasi](anon2026quasi.md) | continual model merging: quasi-orthogonal projection (QOMM, Quasi-Orthogonal Model Merging); under review | verified |
 | [li2025became](li2025became.md) | continual learning: BECAME (Bayesian continual learning with adaptive model merging) | verified |
 | [lopezpaz2017gradient](lopezpaz2017gradient.md) | continual learning: GEM (Gradient Episodic Memory), the transfer matrix and the ACC, BWT and FWT measures (average accuracy, backward and forward transfer) | verified |
 | [hess2026forgetting](hess2026forgetting.md) | continual learning: the gap to joint training split into forgetting, co-observation and plasticity | verified |
+| [karaouli2025foundation](karaouli2025foundation.md) | continual forecasting: forgetting in time-series foundation models against a small specialized model, with replay (DER, Dark Experience Replay), cumulative and offline baselines | verified |
+| [kirkpatrick2017overcoming](kirkpatrick2017overcoming.md) | continual learning: EWC (elastic weight consolidation), a quadratic penalty toward the old weights weighted by the diagonal Fisher information | verified |
 | [pang2021deep](pang2021deep.md) | anomaly detection: survey of deep methods (taxonomy, challenges, datasets) | verified |
 | [he2022masked](he2022masked.md) | self-supervised pre-training: masked autoencoders | verified |
 | [wang2026deep](wang2026deep.md) | time series: survey of deep models, and the TSLib (Time-Series-Library) benchmark | verified |
@@ -90,6 +98,7 @@ What the paper assumes, what it doesn't show, and what it says itself about its 
 | [kim2022towards](kim2022towards.md) | time-series anomaly detection: how point adjustment inflates F1, and a random-score baseline | verified |
 | [paparrizos2022volume](paparrizos2022volume.md) | time-series anomaly detection: range-AUC and VUS (volume under the surface) | verified |
 | [mathur2016swat](mathur2016swat.md) | dataset: the SWaT (Secure Water Treatment) testbed (no released-dataset details) | verified |
+| [su2019robust](su2019robust.md) | dataset and anomaly detection: introduces SMD (Server Machine Dataset); OmniAnomaly, a stochastic recurrent VAE (variational autoencoder) with POT (Peaks-Over-Threshold) thresholding | verified |
 | [anon2026when](anon2026when.md) | anomaly detection: limits of foundation models, one-line baselines, VUS-PR (volume under the surface, precision-recall version), flawed labels; under review | verified |
 | [anon2026tackling](anon2026tackling.md) | distribution shift in forecasting: temporal shift vs concept drift; under review | verified |
 | [lu2018learning](lu2018learning.md) | concept drift: definition, sources, types, detection and adaptation (review) | verified |

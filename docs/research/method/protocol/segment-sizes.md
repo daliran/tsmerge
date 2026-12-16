@@ -24,7 +24,7 @@ Some datasets need cleaning before they are divided, as their dataset docs recom
 | [Weather](../datasets/weather.md#for-the-protocol) | replace the −9999 missing-value codes by interpolation; drop the one duplicate row; keep wind direction as is | 1 | yes: one row changes no count |
 | [PSM](../datasets/psm.md#for-the-protocol) | fill the missing values by interpolation, instead of the library's zeros; drop the minute shared by both files from the test file | none from the training file | yes |
 | [SMD](../datasets/smd.md#for-the-protocol) | use the original per-machine files, so the machines stay separate; drop the channels constant on a machine's training half | none | yes: the counts are per machine |
-| [ETTh1, ETTh2](../datasets/ett.md#for-the-protocol) | none; the stuck channels of ETTh2 are kept, since they are the real fault of the [faulty data dump](../scenarios.md#a-faulty-data-dump) scenario | none | yes |
+| [ETTh1, ETTh2](../datasets/ett.md#for-the-protocol) | none; the stuck channels of ETTh2 are kept, since they are the real fault shown in the [faulty data dump](../scenarios.md#a-faulty-data-dump) scenario | none | yes |
 | Traffic | no calendar features, since the copy's dates are invented | none | yes |
 | Exchange rate | none | none | yes |
 

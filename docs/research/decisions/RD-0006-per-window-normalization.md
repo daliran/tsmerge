@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-12-15
 - **Decided by:** the author
+- **Changes:** 2026-12-17: the anomaly-detection check moved from the experiments' own datasets to five unused SMD machines, because their test labels would otherwise choose a setting they later judge.
 - **Answers:** question RQ-0001 (opened 2026-11-10), "Should the experiments normalize once, per window, or both?"
 
 ## Context
@@ -33,7 +34,7 @@ Whether to add the second, per-window normalization.
 
 - **Main runs: on for both models,** done the same way.
 - **Off as a variant,** for the main model only, on the final comparisons: it shows how much the differences between methods depend on it, at a fraction of the cost of D.
-- **Anomaly detection is checked first:** in [experiment 1](../method/experiment-plan.md#1-references-and-headroom), the original model is trained with and without per-window normalization; if it detects the labeled anomalies really better without it ([when a difference is real](../method/protocol/comparing.md)), anomaly detection runs without it, for both models. For TimesNet that means a version without its normalization steps, written in this work's own code.
+- **Anomaly detection is checked first:** in [experiment 1](../method/experiment-plan.md#1-references-and-headroom), the original model is trained with and without per-window normalization, on five SMD (Server Machine Dataset) machines that no experiment uses ([which, and why](../method/experiments/e0001-references-and-headroom.md#the-machines-used-only-for-choices)); if it detects the labeled anomalies really better without it on most of them ([when a difference is real](../method/protocol/comparing.md)), anomaly detection runs without it, for both models. For TimesNet that means a version without its normalization steps, written in this work's own code.
 
 ## Consequences
 

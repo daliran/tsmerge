@@ -136,6 +136,7 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
   - TSLib's 12/4/4 months (used only for the library's reference run): comparable with the literature, but it drops the last four months and puts a winter in test ([finding 2](#what-we-found));
   - or a split of our own over the whole series.
 - **Related tasks:** transformer 1 and transformer 2 are two related systems with the same channels; the 1-hour and 15-minute versions are the same data at two rates, so they are not independent tasks ([finding 1](#what-we-found)).
+- **The real fault as a test case** (chosen: an illustration only): `LULL` is already stuck in the base segment, so removing data dumps can't undo all of it ([a faulty data dump](../scenarios.md#a-faulty-data-dump)).
 - **Stuck channels** (chosen: kept): keep them (they are part of the benchmark) or mask them; either way, say so ([finding 4](#what-we-found)).
 - **Seasons as tasks:** the seasonal level shift of `OT` gives a natural drift if the series is cut into consecutive periods ([finding 3](#what-we-found)).
 

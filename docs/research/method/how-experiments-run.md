@@ -45,7 +45,9 @@ Every method of one dataset, cut and seed starts from the same original model, s
    In forecasting, the Tune runs use the cut at 80%, and serve every cut.
 2. **Each method's own setting,** such as the strength of a merge, is chosen on validation inside the runs ([training](protocol/training.md#each-methods-own-settings)).
 
-The test tails, the test block and the anomaly-detection test files never choose a setting. The one exception is the labeled slice in [labels for anomaly detection](scenarios.md#labels-for-anomaly-detection), which is then left out of the evaluation. Two early anomaly-detection choices still break this rule ([RQ-0003](../questions/RQ-0003-choices-made-on-the-test-labels.md)).
+The test tails, the test block and the anomaly-detection test files never choose a setting. The one exception is the labeled slice in [labels for anomaly detection](scenarios.md#labels-for-anomaly-detection), which is then left out of the evaluation.
+
+**Two early anomaly-detection choices need labels:** whether per-window normalization stays on, and the number of masking passes. They are made on five SMD machines that no experiment uses, so the rule holds ([e0001](experiments/e0001-references-and-headroom.md#the-machines-used-only-for-choices)).
 
 ## What is scored
 
@@ -70,7 +72,18 @@ Scenarios differ in which validation tails they may look at. A Merge run scores 
 | current tail | the current data dump only | no old data is kept |
 | labels | the labeled 10% of the test file | a few anomalies are labeled |
 
-Methods whose setting changes the training itself, running-average fine-tuning ($w$), L2-SP (L2 penalty toward the starting point) and EWC (elastic weight consolidation) ($\lambda$), need one Update run per value. The same rules then choose among those runs from the table.
+Methods whose setting changes the training itself, running-average fine-tuning ($w$), L2-SP (L2 penalty toward the starting point) and EWC (elastic weight consolidation) ($\lambda$), need one Update run per value, kept for the whole sequence of updates. The same rules then choose among those runs from the table, so one set of runs serves every scenario.
+
+### Choosing the best form
+
+The forms of a method are compared in experiment 4, and the best one goes into the final comparisons. It is chosen **on validation, never on test:**
+
+1. For each dataset, every form gets its validation score after the last data dump, averaged over the 5 seeds: MASE (mean absolute scaled error) on all the validation tails in forecasting, the reconstruction error there in anomaly detection.
+2. The form with the best average goes forward, next to the standard form.
+3. If the best is the standard form, it goes forward alone.
+
+- **Why not on test:** the final comparisons use partly the same test data. The best of about ten forms on that data would be partly lucky there, and so look better than it is against the other methods.
+- **The test scores of every form are still reported:** they answer whether the image methods beat plain task arithmetic (sub-question 3).
 
 ## Every scenario is covered
 
@@ -79,10 +92,10 @@ Methods whose setting changes the training itself, running-average fine-tuning (
 | [All data kept, retraining allowed](scenarios.md#all-data-kept-retraining-allowed) | everything | none |
 | [All data kept, no retraining](scenarios.md#all-data-kept-no-retraining) | everything; joint training as the reference | none |
 | [Only recent data kept](scenarios.md#only-recent-data-kept) | task arithmetic, with the "recent tails" rule | Update: windowed fine-tuning and experience replay, on the last 1, 3 and 6 data dumps |
-| [No old data kept](scenarios.md#no-old-data-kept) | task arithmetic and the running merge, with the "current tail" rule; the newest task vector alone | Update: experience replay with a buffer as large as the task vectors |
+| [No old data kept](scenarios.md#no-old-data-kept) | task arithmetic and the running merge, with the "current tail" rule; the newest task vector alone | Update: experience replay with a buffer of 10% of the old rows |
 | [Conditions that come back](scenarios.md#conditions-that-come-back) | every method, on the parts of each season | Merge: the router picks the task vectors of the input's season |
-| [A faulty data dump](scenarios.md#a-faulty-data-dump) | ETTh2's real fault, for task arithmetic and sequential fine-tuning | Update: injected faults, and joint training without the faulty data dump; Merge: the faulty task vector left out |
-| [Little history at the start](scenarios.md#little-history-at-the-start) | nothing: the original model is different | Base on a quarter of the base segment, then Update and Merge from it; starting over ([below](#starting-over)) |
+| [A faulty data dump](scenarios.md#a-faulty-data-dump) | ETTh2's real fault, as an illustration | Update: injected faults, and joint training without the faulty data dump; Merge: the faulty task vector left out |
+| [Little history at the start](scenarios.md#little-history-at-the-start) | nothing: the original model is different | Base on a quarter of the base segment (half for Exchange rate), then Update and Merge from it; starting over ([below](#starting-over)) |
 | [Labels for anomaly detection](scenarios.md#labels-for-anomaly-detection) | every method, with the "labels" rule | none |
 
 ### Starting over

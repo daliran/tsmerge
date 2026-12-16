@@ -70,13 +70,13 @@ Only the last few data dumps are kept, and only the current behavior of the plan
 
 ## No old data kept
 
-Each data dump is deleted after the update, because of storage limits or privacy rules. Only models remain.
+Each data dump is deleted after the update, because a rule or a contract forbids keeping it. Only models remain. Saving storage is not the reason: here the raw data usually take less space than the task vectors ([raw data against task vectors](data-against-task-vectors.md)).
 
 - **Judged on:** all the data seen so far.
 - **Methods:** keeping the original model, the newest task vector alone (a recency baseline), sequential fine-tuning, running-average fine-tuning, task arithmetic; joint training for reference only.
 - **Task arithmetic:** the task vectors are the only memory of the past. How strongly each is added can only be tuned on the held-out part of the current data dump.
 - **If not even the task vectors can be kept,** for example on a small device next to the machines, only the original model and the one in use remain, and task arithmetic becomes a [running merge](update-methods.md#task-arithmetic): its task vectors can no longer be reweighted or removed. Does it still offer anything over sequential fine-tuning?
-- **If a small sample of old data may be kept,** experience replay becomes possible. Its buffer takes as many bytes as the task vectors do, so the comparison asks which is worth more: storing data or storing task vectors.
+- **If a small sample of old data may be kept,** experience replay becomes possible. Its buffer holds 10% of the old rows ([the limits in numbers](#the-limits-in-numbers)). The comparison asks which is worth more: a small sample of the old data, or the task vectors.
 - **Datasets:** all forecasting datasets; all anomaly-detection datasets.
 
 ## Conditions that come back
@@ -96,11 +96,21 @@ A data dump turns out to be corrupted after the model was updated with it, and i
 - **Judged on:** all the data seen so far, as if the faulty data dump had never been used.
 - **Methods:** keeping the original model, joint training without the faulty data dump, task arithmetic with its task vector removed, and sequential fine-tuning, which can't undo a data dump and is there to show it.
 - **Task arithmetic:** undoing an update is removing one task vector, with no retraining.
-- **Datasets:**
-  - **Forecasting:** ETTh2's real stuck sensor, from April 19 to June 1, 2017, which falls in the first two data dumps at the default cut, so both of their task vectors are removed. ETTh1 and Weather get faults [injected on purpose](../knowledge/time-series/evaluation/injected-anomalies.md) into one data dump, on two input channels, one kind at a time: a value stuck at its last reading, an offset, or added noise, the last two at 0.5 and 2 standard deviations of the channel.
-  - **Anomaly detection,** a data dump used as normal data turns out to contain anomalies: PSM, with anomalies [injected](../knowledge/time-series/evaluation/injected-anomalies.md) into 5% of one data dump's steps, single-step spikes and 30-minute level shifts, so the truth is known exactly.
-  - The other datasets would add runs without a new kind of fault.
-  - ETTh2's fault starts before the data dumps, and the injected faults aren't fully defined ([RQ-0007](../questions/RQ-0007-faults-in-the-faulty-data-dump-scenario.md)).
+- **Datasets:** ETTh1 and Weather in forecasting, PSM in anomaly detection, all with injected faults; ETTh2, with its real fault, as an illustration. The other datasets would add runs without a new kind of fault.
+
+**The injected faults.** The conclusions rest on these, since where the fault starts and ends is known exactly ([injected anomalies](../knowledge/time-series/evaluation/injected-anomalies.md)):
+
+| | Forecasting: ETTh1, Weather | Anomaly detection: PSM |
+|---|---|---|
+| Which data dump | the middle one: the 6th of 11, the 3rd of 5 | the middle one: the 6th of 11 |
+| Where | the two channels that change the most from one step to the next, in the base segment, after scaling | the same rule |
+| What | one kind at a time: stuck at the last value before the data dump; an offset; added noise. Offset and noise at 0.5 and at 2 standard deviations | anomalies in 5% of the steps: single-step spikes and 30-minute level shifts. The detector learns them as normal data |
+| How long | the whole data dump, held-out tails included | spread over the whole data dump, validation tail included |
+
+- **When it is discovered:** after the last data dump. Until then the faulty validation tail is used like any other, as a plant would.
+- **Scoring** never uses the faulty data dump's tails.
+
+**ETTh2's real fault** is shown, but nothing is concluded from it. `MUFL` is stuck from April 19 to June 1, 2017, inside the first two data dumps at the default cut, so both their task vectors are removed. But `LULL` is stuck almost without a break from March 12 to May 15, and the base segment ends on April 6: the original model has already learned part of the fault, and removing task vectors can't undo that. It shows a limit of undoing an update: it reaches only as far back as the data dumps.
 
 ## Little history at the start
 
@@ -118,7 +128,19 @@ Anomaly detection only. The same plant is run twice: once with no labels, as in 
 - **Judged on:** the data that arrives next.
 - **Methods:** keeping the original model, sequential fine-tuning, running-average fine-tuning, task arithmetic; joint training for reference only. Each is tuned twice: without labels, on how well normal data is reconstructed; with labels, on how well the labeled anomalies are found. "How well" is the VUS-PR on the labeled part, the deciding metric ([metrics](protocol/metrics.md#anomaly-detection)). The tuning sets how strongly task vectors are added, or the method's own setting, and the detection threshold.
 - **Task arithmetic:** what do a few labels change?
-- **Datasets:** all anomaly-detection datasets. Forecasting doesn't apply: a forecaster's labels are the future values, which it always has.
+- **Datasets:** PSM, SMD's machine 1-6, and SWaT: the series whose labeled part holds at least 3 anomalous stretches.
+
+  | Series | Anomalous stretches in the labeled 10% | In the whole test file |
+  |---|---|---|
+  | PSM | 12 | 72 |
+  | SWaT | 8 | 35 |
+  | SMD 1-6 | 3 | 30 |
+  | SMD 3-9, 3-1 | 1 each | 4 each |
+  | SMD 3-4 | 0 | 8 |
+  | SMD 3-11 | 0 | 3 |
+
+  One anomaly, or none, is too little to tune on. Extending the labeled part until it holds 3 would use up almost the whole file of machine 3-11, whose first anomaly comes after 74% of it.
+- **Why not forecasting:** a forecaster's labels are the future values, which it always has.
 
 ## The limits in numbers
 
@@ -128,6 +150,10 @@ How each dataset is cut into the original model's data and the data dumps, and h
 - **Models stored:** the original model plus one task vector per data dump; when not even the task vectors can be kept, only the original model and the one in use.
 - **Models running at prediction time:** one, except in conditions that come back: one task vector per mode.
 - **Fine-tuning:** the same budget for every method: the same maximum number of epochs and the same early-stopping rule ([training](protocol/training.md#every-fine-tuning-run)).
-- **Experience replay:** half of each training batch comes from the buffer. The buffer is a random sample of windows from the data dumps the scenario keeps; in no old data kept, it takes as many bytes as the task vectors. Its size is open ([RQ-0006](../questions/RQ-0006-the-size-of-the-replay-buffer.md)).
-- **A few labels,** for anomaly detection: the first 10% of the test file, with its labels, then left out of the evaluation. Two series have no anomaly there ([RQ-0005](../questions/RQ-0005-the-labeled-part-of-the-test-file.md)).
+- **Experience replay:** half of each training batch comes from the buffer.
+  - **What it holds:** from the base segment and from every old data dump, one stretch of consecutive training rows, at a random position, with 10% of that part's rows. A stretch is never shorter than one window (120 rows in forecasting, 100 in anomaly detection), so on short data dumps the real share is larger; it is reported.
+  - **Why stretches of rows, not single windows:** windows overlap, so storing them one by one would store the same rows many times.
+  - **Why 10%:** a buffer as large as the task vectors would hold all the old data almost everywhere ([raw data against task vectors](data-against-task-vectors.md)).
+  - **In only recent data kept,** the buffer is the recent data dumps themselves, which the plant keeps anyway.
+- **A few labels,** for anomaly detection: the first 10% of the test file, with its labels, then left out of the evaluation.
 - **Little history at the start:** the original model is trained on a quarter of the usual base segment, for example 1 month instead of 4 for ETTh1 and ETTh2; the rows freed become extra data dumps, so the window stays the same. Exchange rate uses half, since a quarter gives less than one batch of windows. In forecasting it runs at the 100% cut only, with 5 seeds: the data the settings were tuned on lie before that window, so none of its data dumps was used for tuning.

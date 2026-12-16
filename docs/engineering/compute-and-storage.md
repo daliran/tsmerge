@@ -66,7 +66,7 @@ The second row is what it takes to know whether SWaT has room to improve. If it 
 ### What it leaves out
 
 - the time to prepare batches, the validation at every epoch and the metrics: a slow training loop could multiply the masked autoencoder's hours ([speed](experiment-code.md#speed));
-- the faulty data dump runs, starting over, TimesNet's scoring, the library's reference run, failed and repeated runs.
+- the five SMD machines used only for choices (about 1 GPU-hour), the faulty data dump runs, starting over, TimesNet's scoring, the library's reference run, failed and repeated runs.
 
 ### If it costs too much
 
@@ -79,11 +79,12 @@ In this order:
 
 | What | Size |
 |---|---|
-| The datasets | about 0.7 GB |
+| The datasets | about 0.75 GB |
 | One masked autoencoder | about 3 MB; 5.5 MB on Traffic |
 | One TimesNet | 2 to 19 MB; 1.2 GB on Traffic, where it isn't run |
 | All the masked autoencoders kept | about 12 GB |
 | All the TimesNets kept | about 7 GB |
 
+- **The raw data usually take less space than the task vectors** ([raw data against task vectors](../research/method/data-against-task-vectors.md)).
 - **The total, about 20 GB, fits the 100 GB of `/work`** ([storage](cluster.md#storage)), because only the models another run needs are kept ([what a run saves](experiment-code.md#what-a-run-saves)). Keeping every model of every method would take about 120 GB.
 - **A larger model chosen by tuning changes this:** width 256 instead of 128 means about four times the size.

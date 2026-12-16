@@ -81,7 +81,7 @@ Datasets live outside the code ([ED-0020](decisions/ED-0020-dataset-location.md)
 ### Download
 
 ```bash
-uv run python -m tsmerge.datasets              # every dataset, about 700 MB
+uv run python -m tsmerge.datasets              # every dataset, about 750 MB
 uv run python -m tsmerge.datasets etth1 psm    # only some
 ```
 

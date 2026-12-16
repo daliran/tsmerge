@@ -27,6 +27,9 @@ SMD = (
     "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4/ServerMachineDataset"
 )
 SMD_MACHINES = ("3-11", "3-4", "1-6", "3-9", "3-1")
+# Used only to make two early choices without touching a test file of the experiments
+# (docs/research/method/experiments/e0001-references-and-headroom.md).
+SMD_CHOICE_MACHINES = ("3-5", "2-9", "3-8", "2-3", "1-1")
 
 FORECASTING = {
     "etth1": "ETT-small/ETTh1.csv",
@@ -35,7 +38,11 @@ FORECASTING = {
     "exchange": "exchange_rate/exchange_rate.csv",
     "traffic": "traffic/traffic.csv",
 }
-ANOMALY = ("psm", *(f"smd-{machine}" for machine in SMD_MACHINES), "swat")
+ANOMALY = (
+    "psm",
+    *(f"smd-{machine}" for machine in (*SMD_MACHINES, *SMD_CHOICE_MACHINES)),
+    "swat",
+)
 NAMES = (*FORECASTING, *ANOMALY)
 
 

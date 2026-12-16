@@ -85,7 +85,7 @@ $$\theta = \theta_0 + \alpha \sum_{i=1}^{n} w_i \tau_i, \qquad w_i \propto \gamm
 | DARE | the share of changes dropped, on top of the standard form | 0.3, 0.5, 0.7 or 0.9; it needs small changes in the weights, so the size of our task vectors is measured first ([yu2024language](../../literature/yu2024language.md)). It is tried even if they are larger, and the result says so |
 | L2-SP and EWC | the strength $\lambda$ of the penalty | 0.001, 0.01, 0.1 or 1, each kept for the whole sequence of updates, then compared on the tails the scenario allows ([below](#the-penalty-and-the-importance-of-each-weight)) |
 | Running-average fine-tuning | the weight $w$ of the newest model in the average | 0.2, 0.5 or 0.8; the higher, the more the average follows the latest data dump |
-| Experience replay | none: half of each batch comes from the buffer | — ([scenarios](../scenarios.md#the-limits-in-numbers)) |
+| Experience replay | none: half of each batch comes from the buffer, 10% of the old rows | — ([scenarios](../scenarios.md#the-limits-in-numbers)) |
 
 ### Where the merging values come from
 
@@ -102,6 +102,7 @@ L2-SP and EWC add $\frac{\lambda}{2} \sum_j F_j (\theta_j - \theta_j^{\text{prev
 - **How the Fisher information is measured,** for EWC and BECAME: on up to 1,000 training windows of the data dump, drawn at random, the gradient of the error is taken one window at a time and squared, then averaged. BECAME uses it without rescaling.
 - **With several data dumps,** EWC adds up the importances measured on the base segment and on every data dump seen so far, so only one sum is stored, then rescales it.
 - **BECAME's formula** merges a model trained from the previous merge. Here the new model is the original one fine-tuned on the data dump, so each step moves the merge toward it: $\theta_t = (1 - \lambda_t)\,\theta_{t-1} + \lambda_t\,(\theta_0 + \tau_t)$, with $\lambda_t$ from the paper's Eq. 20, computed on the difference between the two ([li2025became](../../literature/li2025became.md)). This is an adaptation, reported as such.
+- **Why one $\lambda$ for the whole sequence:** chosen anew at each update, the choice would change the model the next update starts from, and every scenario, with its own validation tails, would need its own runs.
 - **The range of $\lambda$ has no source:** it is this work's starting guess. It is checked on ETTh1 first. If the best value is at one end of the range, one more value beyond that end is tried.
 
 In anomaly detection without labels, every choice is made on the reconstruction error of the validation tails; with a few labels, on how well those are found ([scenarios](../scenarios.md#labels-for-anomaly-detection)).

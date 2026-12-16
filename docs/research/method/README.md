@@ -13,6 +13,7 @@ Everything specific to this work: what we ask, what we decided, how we test it, 
 | [Scenarios](scenarios.md) | The deployments the results are judged in: what each plant can do, what it is judged on, the methods it allows and its datasets |
 | [Models](models.md) | The two architectures, the masked autoencoder and TimesNet, and how each forecasts and detects anomalies |
 | [Update methods](update-methods.md) | The ways of updating the model that are compared, their forms, and what each needs |
+| [Raw data against task vectors](data-against-task-vectors.md) | How much space each takes, and why saving storage isn't an argument for task arithmetic here |
 | [Experiment plan](experiment-plan.md) | Which experiment answers which sub-question, what each measures, the analyses of the task vectors, and the order the experiments run in |
 | [How experiments run](how-experiments-run.md) | The five kinds of run, what each reuses from the others, what is scored, and how every scenario and experiment is covered |
 | [Time-Series-Library](time-series-library.md) | What we take from the Time-Series-Library, the problems found in its evaluation and dataset handling, and how we work around them |

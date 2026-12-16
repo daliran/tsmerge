@@ -15,7 +15,7 @@ A solution has to respect what the deployment allows (the constraints) and be go
 | Constraint | The question it asks |
 |---|---|
 | Raw data kept | How much past data can be stored? |
-| Models stored | How many models can be stored? |
+| Models stored | How many models can be stored? Here a model is often larger than the data it learned from ([raw data against task vectors](data-against-task-vectors.md)) |
 | Models served | How many models can be running at prediction time? |
 | Compute per update | How much computation can each update use? |
 | Labels | Are anomalies labeled, and how many? |

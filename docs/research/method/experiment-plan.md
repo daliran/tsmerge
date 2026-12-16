@@ -54,7 +54,7 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
   - the two reference scores, for every later comparison;
   - in anomaly detection, the [headroom](../knowledge/learning/continual-learning/headroom.md): if joint training isn't really better than the original model ([when a difference is real](protocol/comparing.md)), no update method can be, and the dataset is reported as having no room to improve;
   - whether the library reproduces TimesNet's published numbers;
-  - in anomaly detection, the original model with and without per-window normalization: if it detects the labeled anomalies really better without it, anomaly detection runs without it ([RD-0006](../decisions/RD-0006-per-window-normalization.md)).
+  - in anomaly detection, the original model with and without per-window normalization, on five SMD machines no other experiment uses: if it detects the labeled anomalies really better without it, anomaly detection runs without it ([RD-0006](../decisions/RD-0006-per-window-normalization.md)).
 - **Passes on:** the references, the list of anomaly-detection datasets worth continuing with, and whether anomaly detection uses per-window normalization.
 
 ### 2. Task-vector geometry
@@ -80,7 +80,7 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
 - **Asks:** sub-question 3. Do the merging methods developed for images beat plain task arithmetic? And do L2-SP (L2 penalty toward the starting point) or EWC (elastic weight consolidation) help sequential fine-tuning?
 - **Runs:** every form against its standard method ([update methods](update-methods.md#forms-of-the-methods)), in the scenario where all data is kept and only fine-tuning is allowed, with one cut and 5 seeds. Two forms belong to a scenario of their own and are compared there: the running merge in [no old data kept](scenarios.md#no-old-data-kept), starting over in experiment 7.
 - **Looks at:** which forms beat their standard method by the [comparison rule](protocol/comparing.md), and the [analyses](#the-analyses) that explain why.
-- **Passes on:** the best form of each method, which goes into the final comparisons. How it is chosen is open ([RQ-0004](../questions/RQ-0004-choosing-the-best-form.md)).
+- **Passes on:** the best form of each method, which goes into the final comparisons. It is chosen on validation scores ([why and how](how-experiments-run.md#choosing-the-best-form)).
 
 ### 5. The scenarios
 

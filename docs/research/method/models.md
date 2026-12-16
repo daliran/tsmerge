@@ -56,7 +56,7 @@ The same network does both tasks; only what it hides changes.
 
 - Scoring windows start at every step, so most steps are in 100 windows, and each pass hides a step 80% of the time. Five passes already give about 400 errors per step.
 - Only the steps at the two ends of a file are in few windows. With 5 passes, the chance that a step in a single window is never hidden is 0.03%; such a step takes the score of its nearest neighbor.
-- The choice is checked once, on PSM: the same model is scored with 5 and with 30 passes. If VUS-PR (volume under the surface, precision-recall version) differs by more than it does between seeds, the number is raised for every dataset.
+- The choice is checked once against 30 passes, on SMD machines that no experiment uses ([e0001](experiments/e0001-references-and-headroom.md#the-machines-used-only-for-choices)).
 
 ## TimesNet
 

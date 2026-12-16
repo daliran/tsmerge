@@ -73,7 +73,7 @@ How to read them: [how we measured](how-we-measured.md#the-figures). The figures
 
 ## For the protocol
 
-**Chosen so far:** the five machines whose normal behavior moves furthest from training, 3-11, 3-4, 1-6, 3-9 and 3-1 ([finding 4](#what-we-found)), from the original per-machine files, each machine divided on its own, with a validation tail at the end of each part ([segment sizes](../protocol/segment-sizes.md#anomaly-detection)). Channels constant on a machine's training half are dropped.
+**Chosen so far:** the five machines whose normal behavior moves furthest from training, 3-11, 3-4, 1-6, 3-9 and 3-1 ([finding 4](#what-we-found)), from the original per-machine files, each machine divided on its own, with a validation tail at the end of each part ([segment sizes](../protocol/segment-sizes.md#anomaly-detection)). Channels constant on a machine's training half are dropped. Five more machines, 3-5, 2-9, 3-8, 2-3 and 1-1, serve only to make two early choices ([e0001](../experiments/e0001-references-and-headroom.md#the-machines-used-only-for-choices)).
 
 - **Use the original per-machine files,** not the copy, so machines stay separate. **Recommended.**
 - **Per-machine or pooled** (chosen: one model per machine): train one model per machine, [one model over all](../../knowledge/learning/joint-training.md#the-idea), or a sequence of machines as continual tasks; report per-machine results and their spread either way.

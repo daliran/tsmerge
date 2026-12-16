@@ -9,6 +9,7 @@ The package isn't installed, so each run imports exactly its own code ([ED-0030]
 | Module | What it is |
 |---|---|
 | [run.py](run.py) | What every experiment needs from its run: folders (`RUN_DIR`, `DATA_DIR`, `RUNS_ROOT`), device, seeds, numeric settings, and the records: `config.json`, `results/metrics.json`, `results/history.jsonl` |
+| [datasets.py](datasets.py) | Downloads the datasets into the datasets folder and checks every file against [datasets.sha256](datasets.sha256) ([running.md](../docs/engineering/running.md#datasets)) |
 | [hello.py](hello.py) | The smallest complete experiment: the template for new ones, and the smoke test for a new setup |
 
 ## Running a module

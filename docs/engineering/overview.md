@@ -44,6 +44,7 @@ Reference: [setup.md](setup.md#4-python-with-uv).
 
 - A recorded local run executes from a **frozen copy** of the code, deleted at the end, so you can keep editing while it runs.
 - A quick try (`uv run python -m tsmerge.<module>`) or a debugger session isn't recorded: its outputs go to `outputs/scratch/`.
+- **How the code of the experiments is organized:** [experiment-code.md](experiment-code.md).
 - **Before writing training, evaluation or merging code:** [pytorch.md](pytorch.md), the PyTorch pitfalls that can silently corrupt results, each with what to do in code.
 
 ![A recorded local run, step by step](assets/local-run.png)
@@ -94,7 +95,7 @@ Every run folder, local or cluster, holds the same files ([runs.md](runs.md)):
 
 *Source: [assets/run-statuses.mmd](assets/run-statuses.mmd)*
 
-Experiments are named `e<NNNN>-<slug>`, e.g. `e0001-joint-vs-merge` ([ED-0032](decisions/ED-0032-experiment-ids.md)).
+Experiments are named `e<NNNN>-<slug>`, e.g. `e0001-references-and-headroom` ([ED-0032](decisions/ED-0032-experiment-ids.md)).
 
 ## 6. Quality gates: what keeps the repository clean
 
@@ -186,6 +187,19 @@ Every file in the repository, with what it's for, unless it is Markdown (`.md`, 
 | `tsmerge/__init__.py` | marks the package; nothing else |
 | `tsmerge/run.py` | the run helper: folders, device, seeds, numerics, records |
 | `tsmerge/hello.py` | the template experiment and smoke test |
+| `tsmerge/datasets.py` | downloads the datasets and checks their files |
+| `tsmerge/datasets.sha256` | the checksum every dataset file must have |
+
+### `third_party/`: code copied from outside
+
+Kept as released, apart from our code ([ED-0039](decisions/ED-0039-timesnet-code.md)).
+
+| File | What it is |
+|---|---|
+| `third_party/time_series_library/LICENSE` | the Time-Series-Library's MIT (Massachusetts Institute of Technology) license |
+| `third_party/time_series_library/models/TimesNet.py` | the TimesNet model |
+| `third_party/time_series_library/layers/Embed.py` | its input embedding |
+| `third_party/time_series_library/layers/Conv_Blocks.py` | its two-dimensional convolution block |
 
 ### `scripts/`: running and checking
 
@@ -213,6 +227,8 @@ Every file in the repository, with what it's for, unless it is Markdown (`.md`, 
 
 | File | What it's for |
 |---|---|
+| `tests/test_timesnet_copy.py` | the copied TimesNet builds and runs for both tasks |
+| `tests/test_datasets.py` | changed files and broken downloads are refused |
 | `tests/test_run_helper.py` | the records `tsmerge/run.py` writes |
 | `tests/test_hello.py` | the template experiment's options, and a one-step run |
 | `tests/test_run_local.py` | recorded local runs: completed, failed, canceled, frozen code, provenance |

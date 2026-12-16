@@ -78,10 +78,25 @@ Datasets live outside the code ([ED-0020](decisions/ED-0020-dataset-location.md)
   - For a quick try in a terminal, add `--env-file .env`: `uv run --env-file .env python -m tsmerge.<module>`;
 - **on the cluster:** in the work area's `data/` folder; jobs find it as `DATA_DIR`.
 
-Upload a dataset once, preferably as a few large files:
+### Download
 
 ```bash
-rsync -az --partial data/<dataset>/ ailb:/work/<project account>/<username>/tsmerge/data/<dataset>/
+uv run python -m tsmerge.datasets              # every dataset, about 700 MB
+uv run python -m tsmerge.datasets etth1 psm    # only some
+```
+
+- The files come from fixed versions of their sources, so they never change.
+- Every file is checked against its checksum, a fingerprint of its content kept in [`tsmerge/datasets.sha256`](../../tsmerge/datasets.sha256). A file that differs by a single byte is refused.
+- Files already there are only checked, so the command can be repeated.
+
+### Upload to the cluster
+
+Upload the datasets once, then check them there:
+
+```bash
+rsync -az --partial data/ ailb:/work/<project account>/<username>/tsmerge/data/
+scp tsmerge/datasets.sha256 ailb:/work/<project account>/<username>/tsmerge/data/
+ssh ailb 'cd /work/<project account>/<username>/tsmerge/data && sha256sum -c datasets.sha256'
 ```
 
 `--partial` makes an interrupted upload resume instead of restarting. Large copies go through the login node: the cluster's data-transfer node isn't reachable from outside the Unimore network ([ED-0024](decisions/ED-0024-large-transfers.md)).

@@ -20,8 +20,7 @@ The code is where they're settled, but reading all of it now would be work witho
 So this file lists what to check, each with where the question came from; an item is checked when an experiment needs the answer.
 
 - **Pinned:** every answer refers to the commit above, with `file:line`. If we move to a newer commit, the checked items are checked again.
-- **Read-only:** a local clone, if needed, lives outside the repository or in a git-ignored folder; nothing from the library is copied in.
-  - Copying code would be a separate decision, and its MIT license would then require keeping its copyright notice.
+- **Read-only:** a local clone, if needed, lives outside the repository or in a git-ignored folder; only TimesNet's model code is copied into this repository, with its license ([ED-0039](../../engineering/decisions/ED-0039-timesnet-code.md)).
 
 ## Things to check
 

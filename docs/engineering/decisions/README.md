@@ -121,5 +121,7 @@ What we chose, and why. How it was verified, if it was.
 | [ED-0032](ED-0032-experiment-ids.md) | Experiments are named `e<NNNN>-<slug>`, and each has a short doc | accepted | 2026-11-02 |
 | [ED-0033](ED-0033-training-curves.md) | Training curves go in the run folder (`results/history.jsonl`); no wandb for now | accepted | 2026-11-02 |
 | [ED-0038](ED-0038-docs-consolidation.md) | The docs are consolidated by a skill that takes them as true | accepted | 2026-11-18 |
+| [ED-0039](ED-0039-timesnet-code.md) | TimesNet's code is copied into `third_party/`, apart from our own | accepted | 2026-12-16 |
+| [ED-0040](ED-0040-experiment-structure.md) | Shared functions, one program per kind of run, one file per experiment | accepted | 2026-12-16 |
 
-**Highest id used:** ED-0038. The next decision takes the number after it, even if decisions with lower numbers have been deleted.
+**Highest id used:** ED-0040. The next decision takes the number after it, even if decisions with lower numbers have been deleted.

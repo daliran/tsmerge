@@ -41,6 +41,10 @@ explicit = true
 testpaths = ["tests"]
 pythonpath = ["."]
 
+[tool.ruff]
+# Code copied from outside stays as released (ED-0039).
+extend-exclude = ["third_party"]
+
 [tool.ruff.lint]
 # An explicit rule set, so a ruff upgrade can't change what is checked (ED-0012):
 # E/W pycodestyle errors and warnings, F pyflakes, I import order, UP modern syntax,

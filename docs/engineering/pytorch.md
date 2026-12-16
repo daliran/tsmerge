@@ -163,6 +163,12 @@ Sources: [Autograd mechanics, In-place operations with autograd][autograd-notes]
 
 Source: [Tensor.backward][tensor-backward].
 
+## 9. TimesNet's output depends on the other windows of the batch
+
+The copied TimesNet ([third_party/](../../third_party/time_series_library/README.md)) picks the strongest periods from the average over the batch (`FFT_for_Period`, `models/TimesNet.py`). The same window can therefore get another output in another batch, even in `eval()` mode.
+
+**What to do:** evaluate every model with the same batch size and the windows in the same order, never shuffled.
+
 ## Sources
 
 Read on 2026-12-02. Documentation pages are the stable version (2.15 on that day); quotes were also checked against the docstrings of the installed torch 2.14.1.

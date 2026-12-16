@@ -26,6 +26,9 @@ New to the repository? Read in this order; the [contents](#contents) below say w
 | [cluster.md](cluster.md) | Reference facts about the Unimore AImageLab-HPC (high-performance computing) cluster: access, partitions, GPUs, accounts, storage, rules | when you need a fact |
 | [running.md](running.md) | Daily operation: running locally and on the cluster, debugging, getting results back | every working day |
 | [runs.md](runs.md) | What a run is: concepts, experiment names, run ids, folder layout, what each record holds (`run.json`, `config.json`, metrics, curves), statuses, provenance | when reading or analyzing runs |
+| [experiment-code.md](experiment-code.md) | How the experiment code is organized: shared functions, one program per kind of run, one file per experiment; what runs save; tests | before writing or changing experiment code |
+| [conventions.md](conventions.md) | How the Python code is written: style, names, settings, randomness, tests | before writing or changing code |
+| [compute-and-storage.md](compute-and-storage.md) | How much GPU time and disk space the experiments should need, and how it was estimated | before launching many runs |
 | [pytorch.md](pytorch.md) | PyTorch pitfalls that can silently corrupt training, evaluation or model merging, each verified, with what to do in code | before writing or reviewing training, evaluation or merging code |
 | [assets/](assets/README.md) | The diagrams shown in these docs (Mermaid sources and rendered images), and how Mermaid diagrams work everywhere in the repository | when changing a diagram |
 | [decisions/](decisions/README.md) | Engineering decisions (`ED-NNNN`): template, rules, index | before changing how things work |
@@ -37,5 +40,4 @@ How to change the repository (git, checks, commit messages) is in the root [CONT
 
 Written when first needed:
 
-- **conventions.md:** code style, naming, config files, tests and their markers.
 - **learning-log.md:** one entry per implementation step: concept, code, gotchas.

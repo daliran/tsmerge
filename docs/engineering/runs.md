@@ -5,7 +5,7 @@ What a run is, where it lives and what it records. How to launch and follow runs
 ## Concepts
 
 - **Experiment:** a named study that groups runs.
-  - Its name is `e<NNNN>-<slug>`, e.g. `e0001-joint-vs-merge`: the id never changes and is never reused, and a short doc in the research area ([method/](../research/method/README.md)) says which research questions it answers ([ED-0032](decisions/ED-0032-experiment-ids.md)).
+  - Its name is `e<NNNN>-<slug>`, e.g. `e0001-references-and-headroom`: the id never changes and is never reused, and a short doc in the research area ([method/](../research/method/README.md)) says which research questions it answers ([ED-0032](decisions/ED-0032-experiment-ids.md)).
   - Setup and smoke-test runs use plain names such as `hello`.
   - Every name: lowercase letters, digits, `-`, `_`.
 - **Run:** one execution of one configuration, one seed included.

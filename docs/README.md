@@ -14,7 +14,7 @@ Ids are unique per area and type: engineering questions (`EQ-`), engineering dec
 |---|---|
 | Question | `EQ-NNNN` (engineering), `RQ-NNNN` (research) |
 | Decision | `ED-NNNN` (engineering), `RD-NNNN` (research) |
-| Experiment | `eNNNN-<slug>`, e.g. `e0001-joint-vs-merge` ([ED-0032](engineering/decisions/ED-0032-experiment-ids.md)) |
+| Experiment | `eNNNN-<slug>`, e.g. `e0001-references-and-headroom` ([ED-0032](engineering/decisions/ED-0032-experiment-ids.md)) |
 | Claim | to be defined, with the method docs |
 | Paper | bibkey |
 

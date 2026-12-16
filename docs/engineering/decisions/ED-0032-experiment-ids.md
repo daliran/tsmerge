@@ -12,7 +12,7 @@
 
 ## Options
 
-- **A. The id is part of the name,** e.g. `e0001-joint-vs-merge`: grep-able in folders, `outputs/jobs.log` and `run.json`; runs sort by id. The id format is fixed now.
+- **A. The id is part of the name,** e.g. `e0001-references-and-headroom`: grep-able in folders, `outputs/jobs.log` and `run.json`; runs sort by id. The id format is fixed now.
 - **B. A separate `experiment_id` field** in `config.json`, with free names: shorter names, but the link exists only inside files.
 - **C. Decide with the research docs and the first real experiment:** fits a structure not known yet, but leaves the question open.
 
@@ -20,7 +20,7 @@
 
 Option A:
 
-- **an experiment's name is `e<NNNN>-<slug>`:** `NNNN` is four digits, never changed and never reused, like decision ids; the slug says what it studies in a few words (`e0001-joint-vs-merge`);
+- **an experiment's name is `e<NNNN>-<slug>`:** `NNNN` is four digits, never changed and never reused, like decision ids; the slug says what it studies in a few words (`e0001-references-and-headroom`);
 - **each experiment has a short doc,** written before its first run, in [docs/research/method/](../../research/method/README.md) (created with the first experiment):
   - what it tests,
   - which research questions it answers,

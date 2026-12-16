@@ -10,7 +10,7 @@ New to the research? Read in this order; the [contents](#contents) below say wha
 
 1. [knowledge/](knowledge/README.md): the general concepts, in their own reading order.
 2. [literature/](literature/README.md): the verified paper notes, and what each paper is about.
-3. [method/](method/README.md): what this work does: its research questions, scenarios, update methods, candidate datasets and the protocol's data handling; experiments and findings are planned.
+3. [method/](method/README.md): what this work does: its research questions, scenarios, models, update methods, datasets, protocol and experiment plan; findings are planned.
 4. [decisions/](decisions/README.md) and [questions/](questions/README.md): the research decisions and open research questions.
 
 ## Contents
@@ -19,7 +19,7 @@ New to the research? Read in this order; the [contents](#contents) below say wha
 |---|---|
 | [literature/](literature/README.md) | What others published: one note per paper, the bibliography ([references.bib](literature/references.bib)), and code references |
 | [knowledge/](knowledge/README.md) | General theory, one concept per doc, independent of this thesis: signals, time series, data preparation, evaluation, anomaly detection, drift, models, learning |
-| [method/](method/README.md) | Everything specific to this work: research questions, scenarios, update methods, candidate datasets and the protocol's data handling (written); metrics, experiments and findings (planned) |
+| [method/](method/README.md) | Everything specific to this work: research questions, scenarios, models, update methods, datasets, protocol and experiments; findings are planned |
 | [decisions/](decisions/README.md) | Research decisions (`RD-`): why the research and its docs work the way they do |
 | [questions/](questions/README.md) | Open research questions (`RQ-`) |
 
@@ -36,7 +36,7 @@ Each area answers a different question:
 | Paper or code reference | bibkey: first author's surname (or the organization) + year + first meaningful title word, lowercase ASCII | `ilharco2023editing` |
 | Research question | `RQ-NNNN` | — |
 | Research decision | `RD-NNNN` | — |
-| Experiment | `e<NNNN>-<slug>` ([ED-0032](../engineering/decisions/ED-0032-experiment-ids.md)) | `e0001-joint-vs-merge` |
+| Experiment | `e<NNNN>-<slug>` ([ED-0032](../engineering/decisions/ED-0032-experiment-ids.md)) | `e0001-references-and-headroom` |
 
 - **Anonymous submissions** get `anon<year><word>` (e.g. `anon2026quasi`), renamed once their authors are known.
 - A bibkey never changes otherwise, and is never reused.

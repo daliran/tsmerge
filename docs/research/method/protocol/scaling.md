@@ -47,5 +47,49 @@ The figure shows one channel whose level rises at every data dump (top), scaled 
 **B, the base segment only.** It is the only option that matches the setting: when the original model is trained, the plant has only the base segment. It keeps the drift for the methods to handle, and it gives every task vector the same inputs, which task arithmetic needs.
 
 - The scaler is learned on the base segment's training part, never on its validation or test tails.
+- **Channels that barely move in the base segment** get two rules of their own ([below](#channels-that-barely-move-in-the-base-segment)).
 - The same scaler serves every method, every data dump and the test block.
 - On top of this scaler, each input window is normalized on its own inside the model ([RD-0006](../../decisions/RD-0006-per-window-normalization.md)).
+
+## Channels that barely move in the base segment
+
+The scaler divides by the channel's standard deviation in the base segment. Some channels hardly move there and move a lot later, so dividing by it makes them enormous: up to 395 standard deviations in Exchange rate, and 4,007 in the test file of one SMD machine.
+
+### Channels that don't move at all: subtract, don't divide
+
+Their standard deviation is zero, so there is nothing to divide by. The mean is subtracted and the result is left as it is.
+
+- **Which ones:** channels 9 and 12 on SMD's machine 3-11, and SWaT's pump P301.
+- **Example:** P301 is always 1 in the base segment and later switches to 2. Scaled, it goes from 0 to 1: the change stays visible, at a normal size.
+- **Not the same as channels constant in the whole training file,** which are dropped ([before dividing](segment-sizes.md#before-dividing)).
+
+### Values beyond 10: compress them
+
+In both tasks, after the scaler, a value $x$ of up to 10 standard deviations stays as it is. A larger one is compressed with a logarithm, keeping its sign:
+
+$$x \;\to\; \mathrm{sign}(x) \cdot 10\,\bigl(1 + \ln(|x| / 10)\bigr) \qquad \text{if } |x| > 10$$
+
+| Scaled value | 5 | 10 | 30 | 100 | 4,000 |
+|---|---|---|---|---|---|
+| Compressed | 5 | 10 | 21 | 33 | 70 |
+
+- **Why:** otherwise one such channel decides the training error almost alone, and in anomaly detection the score of a step too.
+- **Why not cut at 10:** in forecasting, the values to predict would be lost. In anomaly detection, the share of normal test rows with a channel beyond 10 is 100%, 88% and 82% on three of the five SMD machines. Those channels would become flat lines, hiding any anomaly in them. Compressed, a larger value stays larger and changes stay visible.
+- **It leaks nothing:** the formula is fixed and the same for every channel.
+- **The order:** the scaler, then the compression, then the per-window normalization inside the model. The training error, and the anomaly score, are measured on the compressed series, after the per-window normalization is undone.
+- **Forecasts are converted back before they are scored.** The compression can be undone exactly: a compressed value $y$ beyond 10 becomes $\mathrm{sign}(y) \cdot 10\,e^{|y|/10 - 1}$. Metrics are then computed on the scaled series, as in the papers ([metrics](metrics.md#forecasting)).
+- **What it costs in forecasting:** beyond 10, a small error on the compressed series grows when converted back, in proportion to the value.
+
+#### Why not measure the error on the normalized window
+
+In forecasting, the training error could instead be measured on each normalized window, where every channel is divided by its own spread. It was compared with compression by how the error splits among the channels, for a simple forecast that repeats the mean of the input window, over the training parts of the data dumps (default sizes, default cut). The table gives the share of the largest channel; lower is better:
+
+| Dataset | Channels | Nothing done | Normalized window | Compression |
+|---|---|---|---|---|
+| ETTh1 | 7 | 25% | 17% | 25% |
+| ETTh2 | 7 | 60% | 100% | **38%** |
+| Weather | 21 | 23% | 93% | **12%** |
+| Exchange rate | 8 | 72% | 100% | **42%** |
+| Traffic | 862 | 4% | 2% | 2% |
+
+Many windows are almost flat, such as hours without rain, and dividing by almost nothing makes a later change enormous. A minimum size to divide by helps only when it is as large as 1 standard deviation, and then does no better than compression.

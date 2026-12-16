@@ -14,7 +14,7 @@ The fix is to compare them **run by run, on the same seed**: a seed that gives a
 ## How a comparison works, step by step
 
 1. **Run both methods on the same seeds,** and in the final forecasting comparisons on the same cuts ([rolling origin](rolling-origin.md)). Each seed, or each seed and cut, is one **pair**.
-2. **Score every run** on the deciding metric: MASE in forecasting, VUS-PR in anomaly detection ([metrics](metrics.md)).
+2. **Score every run** after the last data dump, on the deciding metric: MASE (mean absolute scaled error) in forecasting, VUS-PR (volume under the surface, precision-recall version) in anomaly detection ([metrics](metrics.md)).
 3. **In each pair, note which method did better.**
 4. **Count the pairs each method wins.**
 5. **Decide with the rule below:** a method is better only if it wins so many pairs that luck alone is unlikely to explain it.
@@ -34,6 +34,9 @@ The number of wins needed is set by the sign test: if the two methods were equal
 |---|---|---|
 | Forms of a method against each other, data dump size sweeps, anomaly detection | 5 seeds, one cut | 5 out of 5 |
 | Final forecasting comparisons: the standard and the best form against the other methods | 3 cuts × 3 seeds = 9 | 8 out of 9 |
+| The same, if the budget allows only 2 cuts | 2 cuts × 3 seeds = 6 | 6 out of 6 |
+
+**A limit of the 9 pairs:** the test assumes independent pairs, but the three windows overlap and the seeds of one cut share its data. So 8 out of 9 is weaker evidence than nine independent runs, and the wins are also reported cut by cut.
 
 Three seeds alone are never enough: even 3 wins out of 3 happen by luck 12.5% of the time.
 

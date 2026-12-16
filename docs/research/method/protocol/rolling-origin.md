@@ -34,7 +34,7 @@ The window is 80% of the series because that is what the earliest cut leaves.
 1. the forms of a method are ranked against each other, with one cut;
 2. the best form is compared with the other methods, with three cuts.
 
-If step 1 used the whole series and step 2 the shorter windows, the forms would be ranked with more data dumps (15 for ETTh1) than the comparison that follows (11). A form that is best after 15 updates isn't necessarily best after 11, so step 2 could test the wrong winner. With one window length everywhere, both steps see the same data. The price is that the first 20% of each series is never used.
+If step 1 used the whole series and step 2 the shorter windows, the forms would be ranked with more data dumps (15 for ETTh1) than the comparison that follows (11). A form that is best after 15 updates isn't necessarily best after 11, so step 2 could test the wrong winner. With one window length everywhere, both steps see the same data. The price is that the experiments with one cut never use the first 20% of each series.
 
 ## When it is used
 
@@ -53,4 +53,4 @@ If step 1 used the whole series and step 2 the shorter windows, the forms would 
 
 ## Cost
 
-About three times the runs of the final forecasting comparisons, and nothing extra elsewhere. The number of cuts can be lowered if one run proves too slow; that rule is fixed now, and only its outcome waits for the first runs.
+About three times the runs of the final forecasting comparisons, and nothing extra elsewhere. The number of cuts can be lowered to 2 if one run proves too slow ([the rule for 6 pairs](comparing.md#the-rule)); that rule is fixed now, and only its outcome waits for the first runs.

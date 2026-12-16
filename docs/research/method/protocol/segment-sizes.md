@@ -20,13 +20,15 @@ Some datasets need cleaning before they are divided, as their dataset docs recom
 
 | Dataset | Step | Rows removed | In the counts |
 |---|---|---|---|
-| [SWaT](../datasets/swat.md#for-the-protocol) | drop the plant's start-up, the first 21.5 hours, and the channels constant in the training file | 77,457 | yes: 417,543 training rows are left |
-| [Weather](../datasets/weather.md#for-the-protocol) | replace the −9999 missing-value codes, e.g. by interpolation; drop the one duplicate row; keep wind direction as is | 1 | yes: one row changes no count |
-| [PSM](../datasets/psm.md#for-the-protocol) | fill the missing values, e.g. by interpolation, instead of the library's zeros; drop the minute shared by both files from the test file | none from the training file | yes |
+| [SWaT](../datasets/swat.md#for-the-protocol) | drop the plant's start-up, the first 21.5 hours, then the 14 channels constant in the rest of the training file | 77,457 | yes: 417,543 training rows are left |
+| [Weather](../datasets/weather.md#for-the-protocol) | replace the −9999 missing-value codes by interpolation; drop the one duplicate row; keep wind direction as is | 1 | yes: one row changes no count |
+| [PSM](../datasets/psm.md#for-the-protocol) | fill the missing values by interpolation, instead of the library's zeros; drop the minute shared by both files from the test file | none from the training file | yes |
 | [SMD](../datasets/smd.md#for-the-protocol) | use the original per-machine files, so the machines stay separate; drop the channels constant on a machine's training half | none | yes: the counts are per machine |
 | [ETTh1, ETTh2](../datasets/ett.md#for-the-protocol) | none; the stuck channels of ETTh2 are kept, since they are the real fault of the [faulty data dump](../scenarios.md#a-faulty-data-dump) scenario | none | yes |
 | Traffic | no calendar features, since the copy's dates are invented | none | yes |
 | Exchange rate | none | none | yes |
+
+**Filling gaps leaks nothing between segments:** at the default sizes, no missing stretch of Weather or PSM crosses the border between two segments, so a filled value never uses data from a later one. With other sizes a stretch may cross one; the filled values there are kept.
 
 Separately, a forecasting window needs an input stretch before the steps it predicts, so the first steps of every part can only be used as input, never predicted. This removes no rows, but a part of $n$ rows yields $n - 119$ training windows ([windows](windows.md#which-windows-are-used-where)).
 
@@ -105,7 +107,7 @@ There is no window and no rolling origin: the test file is given.
 | Dataset | Training rows, sampling | Base segment | One data dump | Data dumps | Leftover dropped |
 |---|---|---|---|---|---|
 | [PSM](../datasets/psm.md) | 132,481, one a minute | 2 weeks: 20,160 | 1 week: 10,080 | 11 | 1,441 |
-| [SMD](../datasets/smd.md) | 23,687 to 28,743 per machine, one a minute | 4 days: 5,760 | 2 days: 2,880 | 6 or 7 per machine | 647 to 2,823 |
+| [SMD](../datasets/smd.md) | 23,687 to 28,713 per machine, one a minute | 4 days: 5,760 | 2 days: 2,880 | 6 or 7 per machine | 647 to 2,793 |
 | [SWaT](../datasets/swat.md) | 417,543 after the start-up, one a second | 2 days: 172,800 | 12 hours: 43,200 | 5 | 28,743 |
 
 - **SMD:** one original model per machine, for the five machines whose normal behavior moves furthest from training (3-11, 3-4, 1-6, 3-9 and 3-1, from 94.92% to 66.33% of normal test rows outside the training range, [SMD](../datasets/smd.md#what-we-found)), each divided on its own, not along the copy's concatenation.
@@ -124,14 +126,13 @@ There is no window and no rolling origin: the test file is given.
 
 ## Layout A: the library's reference run
 
-The run that reproduces published numbers uses the Time-Series-Library's own split ([segmented split](segmented-split.md#which-layout-is-used-where)), from its code at commit `4e938a17` (`data_provider/data_loader.py`, lines 63–64 and 272–276; [the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)). It has one training part, one validation part and one test part, and no data dumps.
+The run that reproduces published numbers uses the Time-Series-Library's own split ([segmented split](segmented-split.md#which-layout-is-used-where)), from its code at commit `4e938a17` (`data_provider/data_loader.py`, lines 63–64 and 272–276; [the library's doc](../time-series-library.md#how-it-splits-and-scales-the-data)). It has one training part, one validation part and one test part, and no data dumps. It covers the datasets TimesNet is run on, so not Traffic ([why](../models.md#why-not-on-traffic)).
 
 | Dataset | Training | Validation | Test | Not used |
 |---|---|---|---|---|
 | ETTh1, ETTh2 | 12 months: 8,640 | 4 months: 2,880 | 4 months: 2,880 | the last 3,020 rows |
 | Weather | 70%: 36,887 | 10%: 5,270 | 20%: 10,539 | none |
 | Exchange rate | 70%: 5,311 | 10%: 760 | 20%: 1,517 | none |
-| Traffic | 70%: 12,280 | 10%: 1,756 | 20%: 3,508 | none |
 | PSM | the training file: 132,481 | its last 20%: 26,497, also trained on | the test file | none |
 | SMD | the training file: 708,405, the 28 machines concatenated | its last 20%: 141,681, also trained on | the test file | none |
 | SWaT | the training file: 495,000, start-up included | its last 20%: 99,000, also trained on | the test file | none |
@@ -145,9 +146,12 @@ How large a data dump should be is a question of its own (sub-question 5 of the 
 
 | Dataset | Sizes tried | Data dumps |
 |---|---|---|
-| ETTh1, ETTh2, Traffic | half a month, 1 month, 2 months | about 22, 11, 5 |
-| Weather | 1 week, half a month, 1 month | about 24, 11, 5 |
-| Exchange rate | half a year, 1 year, 2 years | 20, 10, 5 |
-| PSM | 3 days, 1 week, 2 weeks | about 26, 11, 5 |
+| ETTh1, ETTh2, Traffic | half a month, 1 month, 2 months | 22, 11, 5 |
+| Weather | 1 week, half a month, 1 month | 21, 10, 5 |
+| Exchange rate | 1 year, 2 years | 10, 5 |
+| PSM | 3 days, 1 week, 2 weeks | 25, 11, 5 |
 
-When the size changes, the time covered stays the same, so the number of data dumps changes too. A second variant keeps the number fixed instead, so that size and number aren't confused.
+- **The base segment never moves:** it stays where the default size puts it, so every size starts from the same original model and scaler. The data dumps end where the test block, or the training file, does; the rows left over, fewer than one data dump, are dropped between the base segment and the first data dump.
+- **The time covered stays about the same,** so the number of data dumps changes with the size.
+- **A second variant keeps the number fixed:** the last 5 data dumps at every size, so that size and number aren't confused.
+- **Exchange rate isn't tried at half a year:** its tails would be 18 rows, shorter than the 24 steps to predict.

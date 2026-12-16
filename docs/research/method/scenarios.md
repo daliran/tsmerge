@@ -2,7 +2,7 @@
 
 The plant of [the setting](research-questions.md#the-setting) can be run in different ways: some plants keep all their data, others delete it; some can afford to retrain the model from scratch, others can't. Each of these situations is a scenario.
 
-Every update method is run once. Each scenario then looks at the same results and asks: among the methods this plant could use, which works best? The answers, side by side, tell under which constraints task arithmetic is the right choice (sub-question 9 of the [research questions](research-questions.md#the-sub-questions)). Why these datasets: [RD-0005](../decisions/RD-0005-datasets.md).
+Most scenarios look at the same runs, and a few need some of their own ([how experiments run](how-experiments-run.md#every-scenario-is-covered)). Each one asks: among the methods this plant could use, which works best? The answers, side by side, tell under which constraints task arithmetic is the right choice (sub-question 9 of the [research questions](research-questions.md#the-sub-questions)). Why these datasets: [RD-0005](../decisions/RD-0005-datasets.md).
 
 ## Ground rules
 
@@ -22,7 +22,7 @@ The methods, their forms and what each needs are in [update methods](update-meth
 Unless a scenario says otherwise, it uses every dataset of its task:
 
 - **Forecasting:** ETTh1, ETTh2, Weather, Exchange rate, Traffic.
-- **Anomaly detection:** PSM, SMD, SWaT.
+- **Anomaly detection:** PSM, SMD, SWaT. SWaT runs last ([the order of the datasets](experiment-plan.md#the-order-of-the-datasets)).
 
 For anomaly detection, whether there is room to improve on the original model is checked first, on each dataset ([research questions](research-questions.md#the-sub-questions)), with the [headroom](../knowledge/learning/continual-learning/headroom.md) check: joint training is compared with the original model on the test file, by the rule for [when a difference is real](protocol/comparing.md). If joint training isn't really better, no update method can be, and the dataset is reported as having no room to improve.
 
@@ -87,7 +87,7 @@ The plant switches between known operating modes, such as summer and winter, and
 - **Methods:** keeping the original model, joint training, sequential fine-tuning, running-average fine-tuning, task arithmetic, specialists and router.
 - **Task arithmetic:** is one merged model enough, or do specialists chosen by a router for each input work better?
 - **The modes:** the four seasons, from each data dump's month (winter is December to February, and so on). For each input, the router picks the task vectors of data dumps from the same season, averaged if there are several, and the original model if that season hasn't been seen yet ([specialists](../knowledge/learning/continual-learning/parameter-isolation.md#specialists)).
-- **Datasets:** ETTh1 and ETTh2, the only ones where a season comes back within the data. At the default cut, the base segment is the winter of 2016–17, the data dumps run from April 2017 to early March 2018, and the test block is spring 2018: winter comes back in the last data dumps, and spring in the test block. Which seasons come back shifts with the cut ([rolling origin](protocol/rolling-origin.md)). Not Weather (one year, so no season comes back), Exchange rate (no cycle) or Traffic (its periods barely differ). No anomaly-detection dataset has known modes that come back, so this scenario is forecasting only.
+- **Datasets:** ETTh1 and ETTh2, the only ones where a season comes back within the data. At the default cut, the base segment is the winter of 2016–17, the data dumps run from April 2017 to early March 2018, and the test block is March to June 2018, mostly spring: winter comes back in the last data dumps, and spring in the test block. Which seasons come back shifts with the cut ([rolling origin](protocol/rolling-origin.md)). Not Weather (one year, so no season comes back), Exchange rate (no cycle) or Traffic (its periods barely differ). No anomaly-detection dataset has known modes that come back, so this scenario is forecasting only.
 
 ## A faulty data dump
 
@@ -100,6 +100,7 @@ A data dump turns out to be corrupted after the model was updated with it, and i
   - **Forecasting:** ETTh2's real stuck sensor, from April 19 to June 1, 2017, which falls in the first two data dumps at the default cut, so both of their task vectors are removed. ETTh1 and Weather get faults [injected on purpose](../knowledge/time-series/evaluation/injected-anomalies.md) into one data dump, on two input channels, one kind at a time: a value stuck at its last reading, an offset, or added noise, the last two at 0.5 and 2 standard deviations of the channel.
   - **Anomaly detection,** a data dump used as normal data turns out to contain anomalies: PSM, with anomalies [injected](../knowledge/time-series/evaluation/injected-anomalies.md) into 5% of one data dump's steps, single-step spikes and 30-minute level shifts, so the truth is known exactly.
   - The other datasets would add runs without a new kind of fault.
+  - ETTh2's fault starts before the data dumps, and the injected faults aren't fully defined ([RQ-0007](../questions/RQ-0007-faults-in-the-faulty-data-dump-scenario.md)).
 
 ## Little history at the start
 
@@ -115,7 +116,7 @@ The plant is new: the original model was trained on little data, and most of wha
 Anomaly detection only. The same plant is run twice: once with no labels, as in every other scenario, and once with a few anomalies labeled, for example by the plant's operators. Everything is stored, but each update may only fine-tune.
 
 - **Judged on:** the data that arrives next.
-- **Methods:** keeping the original model, sequential fine-tuning, running-average fine-tuning, task arithmetic; joint training for reference only. Each is tuned twice: without labels, on how well normal data is reconstructed; with labels, on how well the labeled anomalies are found. The tuning sets how strongly task vectors are added and the detection threshold.
+- **Methods:** keeping the original model, sequential fine-tuning, running-average fine-tuning, task arithmetic; joint training for reference only. Each is tuned twice: without labels, on how well normal data is reconstructed; with labels, on how well the labeled anomalies are found. "How well" is the VUS-PR on the labeled part, the deciding metric ([metrics](protocol/metrics.md#anomaly-detection)). The tuning sets how strongly task vectors are added, or the method's own setting, and the detection threshold.
 - **Task arithmetic:** what do a few labels change?
 - **Datasets:** all anomaly-detection datasets. Forecasting doesn't apply: a forecaster's labels are the future values, which it always has.
 
@@ -123,10 +124,10 @@ Anomaly detection only. The same plant is run twice: once with no labels, as in 
 
 How each dataset is cut into the original model's data and the data dumps, and how large a data dump is, is set by the [segment sizes](protocol/segment-sizes.md). The limits each scenario adds:
 
-- **"The last few data dumps"** means 3. It is also varied: 1, 3 and 6.
+- **"The last few data dumps"** means 3. It is also varied: 1, 3 and 6; on Weather and SWaT, which have 5 data dumps, 6 means all of them.
 - **Models stored:** the original model plus one task vector per data dump; when not even the task vectors can be kept, only the original model and the one in use.
 - **Models running at prediction time:** one, except in conditions that come back: one task vector per mode.
 - **Fine-tuning:** the same budget for every method: the same maximum number of epochs and the same early-stopping rule ([training](protocol/training.md#every-fine-tuning-run)).
-- **Experience replay:** half of each training batch comes from the buffer. The buffer is a random sample of windows from the data dumps the scenario keeps; in no old data kept, it takes as many bytes as the task vectors.
-- **A few labels,** for anomaly detection: the first 10% of the test file, with its labels, then left out of the evaluation.
-- **Little history at the start:** the original model is trained on a quarter of the usual base segment, for example 1 month instead of 4 for ETTh1 and ETTh2; the rows freed become extra data dumps, so the window stays the same.
+- **Experience replay:** half of each training batch comes from the buffer. The buffer is a random sample of windows from the data dumps the scenario keeps; in no old data kept, it takes as many bytes as the task vectors. Its size is open ([RQ-0006](../questions/RQ-0006-the-size-of-the-replay-buffer.md)).
+- **A few labels,** for anomaly detection: the first 10% of the test file, with its labels, then left out of the evaluation. Two series have no anomaly there ([RQ-0005](../questions/RQ-0005-the-labeled-part-of-the-test-file.md)).
+- **Little history at the start:** the original model is trained on a quarter of the usual base segment, for example 1 month instead of 4 for ETTh1 and ETTh2; the rows freed become extra data dumps, so the window stays the same. Exchange rate uses half, since a quarter gives less than one batch of windows. In forecasting it runs at the 100% cut only, with 5 seeds: the data the settings were tuned on lie before that window, so none of its data dumps was used for tuning.

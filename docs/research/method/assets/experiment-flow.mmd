@@ -1,0 +1,27 @@
+%% The five kinds of run, what each passes to the next, and where the scenarios are read.
+%% Shown in docs/research/method/how-experiments-run.md and docs/engineering/experiment-code.md.
+flowchart LR
+  TUNE["<b>Tune</b><br/>try settings of the<br/>original model"]
+  BASE["<b>Base</b><br/>train the<br/>original model"]
+  UPDATE["<b>Update</b><br/>one method, over all<br/>data dumps in order"]
+  MERGE["<b>Merge</b><br/>combine task vectors,<br/>no training"]
+  ANALYZE["<b>Analyze</b><br/>size, angles and<br/>conflicts of task vectors"]
+  TABLE[("results table:<br/>every model, scored on<br/>every held-out part")]
+  SCEN["<b>Scenarios</b><br/>which methods are allowed,<br/>which scores count"]
+
+  TUNE -- "fixed settings" --> BASE
+  BASE -- "original model" --> UPDATE
+  UPDATE -- "task vectors" --> MERGE
+  UPDATE -- "task vectors" --> ANALYZE
+  UPDATE -. "starting over:<br/>a new original model" .-> UPDATE
+  BASE --> TABLE
+  UPDATE --> TABLE
+  MERGE --> TABLE
+  TABLE --> SCEN
+
+  classDef train fill:#e3f2fd,stroke:#1565c0
+  classDef notrain fill:#f3e5f5,stroke:#6a1b9a
+  classDef read fill:#fff3e0,stroke:#e65100
+  class TUNE,BASE,UPDATE train
+  class MERGE,ANALYZE notrain
+  class TABLE,SCEN read

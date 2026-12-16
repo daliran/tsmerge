@@ -1,6 +1,6 @@
 # Experiment plan
 
-Which experiments this work runs, which [sub-question](research-questions.md#the-sub-questions) each one answers, and in which order. How a run is done is in the [protocol](protocol/README.md); each experiment gets its own doc when it runs ([method](README.md)).
+Which experiments this work runs, which [sub-question](research-questions.md#the-sub-questions) each one answers, and in which order. The kinds of run, and what they reuse from each other, are in [how experiments run](how-experiments-run.md); the rules they follow are in the [protocol](protocol/README.md); each experiment gets its own doc when it runs ([method](README.md)).
 
 ## The plan at a glance
 
@@ -29,12 +29,23 @@ Eight experiments. Each one uses what the earlier ones found:
 - whether there is room to improve on the original model, answered by experiment 1;
 - whether a merged model can be tuned without labels, answered by the scenario [labels for anomaly detection](scenarios.md#labels-for-anomaly-detection), part of experiment 5.
 
+### The order of the datasets
+
+**SWaT runs last,** after every experiment is done on the other datasets. It is the most expensive one, about a third of all the GPU (graphics processing unit) hours ([compute](../../engineering/compute-and-storage.md#swat-runs-last)), and no other dataset waits for its results.
+
+1. Its first runs are experiment 1 only: the original model against joint training.
+2. If that shows no room to improve, SWaT stops there and is reported so, as for any anomaly-detection dataset ([references and headroom](#1-references-and-headroom)).
+3. If there is room, its other experiments run with the hours left.
+
 ## The experiments
+
+**Cuts and seeds:** one cut and 5 seeds, unless an experiment says otherwise; only the final forecasting comparisons of experiment 5 use 3 cuts × 3 seeds.
 
 Each experiment says what it asks, what runs, what is looked at, and what it passes on.
 
 ### 1. References and headroom
 
+- **Doc:** [e0001](experiments/e0001-references-and-headroom.md).
 - **Asks:** what does no update score, what does retraining on everything score, and is there anything between them to win?
 - **Runs:**
   - on every dataset, the original model and joint training, with the masked autoencoder;
@@ -53,7 +64,7 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
 - **Looks at:** the [analyses](#the-analyses) below, side by side with:
   - the image numbers in the literature, where task vectors of different tasks are close to orthogonal, with cosine similarity mostly between 0.01 and 0.06 ([ilharco2023editing](../literature/ilharco2023editing.md));
   - what two random directions of the same size would give.
-- **Passes on:** the task vectors themselves, reused by experiments 3 and 4, and the size check DARE needs.
+- **Passes on:** the task vectors themselves, reused by experiments 3 and 4, and the size check DARE (Drop And REscale) needs.
 
 ### 3. Strength and weights
 
@@ -66,10 +77,10 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
 
 ### 4. Forms of the methods
 
-- **Asks:** sub-question 3. Do the merging methods developed for images beat plain task arithmetic? And do L2-SP or EWC help sequential fine-tuning?
+- **Asks:** sub-question 3. Do the merging methods developed for images beat plain task arithmetic? And do L2-SP (L2 penalty toward the starting point) or EWC (elastic weight consolidation) help sequential fine-tuning?
 - **Runs:** every form against its standard method ([update methods](update-methods.md#forms-of-the-methods)), in the scenario where all data is kept and only fine-tuning is allowed, with one cut and 5 seeds. Two forms belong to a scenario of their own and are compared there: the running merge in [no old data kept](scenarios.md#no-old-data-kept), starting over in experiment 7.
 - **Looks at:** which forms beat their standard method by the [comparison rule](protocol/comparing.md), and the [analyses](#the-analyses) that explain why.
-- **Passes on:** the best form of each method, which goes into the final comparisons.
+- **Passes on:** the best form of each method, which goes into the final comparisons. How it is chosen is open ([RQ-0004](../questions/RQ-0004-choosing-the-best-form.md)).
 
 ### 5. The scenarios
 
@@ -94,7 +105,7 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
 ### 8. The second architecture
 
 - **Asks:** sub-question 10. Do the answers depend on the model?
-- **Runs:** experiments 2 and 3, and the scenarios where all data is kept, again with TimesNet ([models](models.md#timesnet)).
+- **Runs:** experiments 2 and 3, and the two scenarios named "all data kept", with and without retraining, again with TimesNet ([models](models.md#timesnet)), on every dataset except Traffic ([why](models.md#why-not-on-traffic)).
 - **Looks at:** whether the geometry, the best strength and the ranking of the methods are the same for both architectures.
 
 ## The analyses
@@ -117,7 +128,7 @@ A task vector $\tau_i$ is the weights fine-tuned on data dump $i$ minus the orig
 
 ### Sign conflicts: how often task vectors pull a weight in opposite directions
 
-One of the kinds of interference TIES removes ([interference reduction](../knowledge/learning/continual-learning/model-merging/interference-reduction.md)), measured as the TIES paper does ([yadav2023ties](../literature/yadav2023ties.md)):
+One of the kinds of interference TIES (TrIm, Elect Sign & merge) removes ([interference reduction](../knowledge/learning/continual-learning/model-merging/interference-reduction.md)), measured as the TIES paper does ([yadav2023ties](../literature/yadav2023ties.md)):
 
 1. keep in each task vector only its 20% of entries largest in size;
 2. among the weights kept in at least two task vectors, count the share whose kept values don't all have the same sign;
@@ -125,4 +136,4 @@ One of the kinds of interference TIES removes ([interference reduction](../knowl
 
 ### Interference cost: what the other task vectors cost each data dump
 
-For each data dump $i$: the error of the merged model on its test tail, minus the error there of the original model with its own task vector $\tau_i$ alone ([interference](../knowledge/learning/continual-learning/interference.md#the-merging-view-adding-a-finished-update)). Positive means the other task vectors hurt it.
+For each data dump $i$: the error of the merged model on its test tail, minus the error there of the original model with its own task vector $\tau_i$ alone ([interference](../knowledge/learning/continual-learning/interference.md#the-merging-view-adding-a-finished-update)). Positive means the other task vectors hurt it. It is measured in forecasting only: in anomaly detection, data dumps have no test tail.

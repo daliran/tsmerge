@@ -33,11 +33,11 @@ Whether to add the second, per-window normalization.
 
 - **Main runs: on for both models,** done the same way.
 - **Off as a variant,** for the main model only, on the final comparisons: it shows how much the differences between methods depend on it, at a fraction of the cost of D.
-- **Anomaly detection is checked first:** in [experiment 1](../method/experiment-plan.md#1-references-and-headroom), the original model is trained with and without per-window normalization; if it detects the labeled anomalies really better without it ([when a difference is real](../method/protocol/comparing.md)), anomaly detection runs without it, for both models. For TimesNet that means removing its normalization steps, the one change made to its code.
+- **Anomaly detection is checked first:** in [experiment 1](../method/experiment-plan.md#1-references-and-headroom), the original model is trained with and without per-window normalization; if it detects the labeled anomalies really better without it ([when a difference is real](../method/protocol/comparing.md)), anomaly detection runs without it, for both models. For TimesNet that means a version without its normalization steps, written in this work's own code.
 
 ## Consequences
 
 - The masked autoencoder gets a per-window normalization step equal to TimesNet's.
 - Every result states whether per-window normalization was on.
-- If anomaly detection runs without it, TimesNet's code is changed in that one place, and the results say so.
+- If anomaly detection runs without it, TimesNet runs without those steps too, and the results say so.
 - RQ-0001 is closed.

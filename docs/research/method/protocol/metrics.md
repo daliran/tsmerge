@@ -16,12 +16,33 @@
 
 | Metric | What it measures | Used for |
 |---|---|---|
-| **MASE** (mean absolute scaled error) | the average error, divided by the error of a simple forecast; below 1 means better than that simple forecast ([regression errors](../../knowledge/evaluation/regression-errors.md)) | **deciding**: it has no units, so datasets and data dumps can be compared |
+| **MASE** (mean absolute scaled error) | the average error, divided by the typical error of repeating the last value ([how it is divided](#how-mase-is-divided)); about 1 means no better than that ([regression errors](../../knowledge/evaluation/regression-errors.md)) | **deciding**: it has no units, so datasets and data dumps can be compared |
 | MSE (mean squared error) | the average of the squared errors, on the scaled data | comparison with papers |
 | MAE (mean absolute error) | the average of the absolute errors, on the scaled data | comparison with papers |
 | The last value repeated | a forecast that copies the last value it saw | baseline |
 
-The errors are taken on the predicted steps of the evaluation windows ([windows](windows.md)), and averaged over steps, channels and windows.
+The errors are taken on the scaled series, with the compression of large values undone ([scaling](scaling.md#values-beyond-10-compress-them)), on the predicted steps of the evaluation windows ([windows](windows.md)), and averaged over steps, channels and windows.
+
+### How MASE is divided
+
+Each channel's average absolute error is divided by that channel's **divisor**, then the results are averaged over the channels.
+
+**The divisor** is the average absolute error of repeating the last value over the next 24 steps, measured on the training parts of the base segment and of every data dump, every step counting the same.
+
+- **The same 24 steps the models predict,** so a MASE near 1 means "about as good as repeating the last value".
+- **All the training parts, not only the base segment's:** some channels barely move in the base segment, so a divisor taken there is tiny and one channel decides the score.
+- **One divisor per dataset and cut, the same for every method.** It always comes from the default [segment sizes](segment-sizes.md), also when the size of a data dump or of the base segment is varied, so those scores can be compared.
+- **It includes later data dumps,** but only to weigh the channels: no model sees it.
+
+It was chosen by scoring simple forecasts with three divisors, on every dataset and [cut](rolling-origin.md). On the test block, over the three cuts:
+
+| Divisor | MASE of repeating the last value, five datasets | Largest channel's share, Exchange rate at the default cut |
+|---|---|---|
+| Base segment, 1 step ahead | 2.31 to 9.41 | 53% |
+| Base segment, 24 steps | 0.60 to 3.03 | 71% |
+| **All training parts, 24 steps** | **0.56 to 1.26** | **33%** |
+
+Repeating the last value doesn't score exactly 1, since the test data differ from the training data. So its score is always reported next to the models', as the baseline to beat.
 
 ## Anomaly detection
 
@@ -32,9 +53,12 @@ The errors are taken on the predicted steps of the evaluation windows ([windows]
 | AUROC (area under the receiver operating characteristic curve) | the chance that an anomalous step scores above a normal one ([AUROC](../../knowledge/evaluation/auroc.md)) | extra |
 | F1 | the balance of precision and recall, step by step, at one threshold: the 99th percentile of the scores on the validation tails, which hold no labeled anomalies ([precision, recall and F1](../../knowledge/evaluation/precision-recall-f1.md)) | extra: what a deployed detector with a fixed threshold would score |
 | F1 with point adjustment | F1 after counting a whole anomalous stretch as found once one of its steps is flagged ([point adjustment](../../knowledge/time-series/evaluation/point-adjustment.md)) | comparison with papers, **labeled as inflated** |
+| F1 with a threshold set on labels | the same F1, with the threshold that gives the best F1 on the labeled part of the test file | extra, only in [labels for anomaly detection](../scenarios.md#labels-for-anomaly-detection) |
 | Random scores | a detector that gives every step a random score | baseline: the bar point adjustment can make look good |
 
-Each time step gets one score: the reconstruction errors of the windows that contain it, averaged ([windows](windows.md)).
+Each time step gets one score: the reconstruction errors of the windows that contain it, averaged ([windows](windows.md)); for the masked autoencoder, only the passes in which the step was hidden count ([models](../models.md#the-masked-autoencoder)).
+
+**The tolerance of VUS-PR** goes from 0 to 100 steps, so at most 50 steps on each side of an anomaly, for every dataset. 100 steps is the length of one detection window; the VUS paper suggests half the series' period, but these series have no single clear one ([paparrizos2022volume](../../literature/paparrizos2022volume.md)).
 
 ## What each goal is measured on
 
@@ -42,7 +66,7 @@ The goals of the [setting](../research-questions.md#the-goals), turned into numb
 
 | Goal | Forecasting | Anomaly detection |
 |---|---|---|
-| All the data seen so far | MASE averaged over the test tails of every data dump seen | the test file |
+| All the data seen so far | MASE averaged over the test tails of the base segment and of every data dump seen, each counting the same | the test file |
 | The most recent data | MASE on the latest data dump's test tail | the test file |
 | The data that arrives next | MASE on the test block | the test file |
 | Forgetting | how much a data dump's MASE rises between just after it was learned and the end, read off the [transfer matrix](../../knowledge/learning/continual-learning/transfer-matrix.md) | — |

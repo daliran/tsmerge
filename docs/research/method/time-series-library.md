@@ -33,6 +33,33 @@ From its code, file `data_provider/data_loader.py`. Each [dataset doc](datasets/
 - **Missing values in PSM:** replaced by 0 before scaling (lines 434, 439).
 - **[Window step](../knowledge/time-series/data-preparation/windows.md#the-two-parameters-window-size-and-stride):** training windows start at every point, except for SMD, where they start every 100 points (the default `step=100`, line 603; `data_provider/data_factory.py` passes no step).
 
+## How to run its reference test
+
+TimesNet is run with the library's own code, data handling and evaluation, to check that its published numbers can be reproduced. It is the only use of the library outside this work's protocol.
+
+**Once,** in a folder outside this repository:
+
+```bash
+git clone https://github.com/thuml/Time-Series-Library && cd Time-Series-Library
+git checkout 4e938a17
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
+uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+**The data:** copy the files of `data/` ([download](../../engineering/running.md#download)) into `dataset/`, with the same folder names: `ETT-small`, `weather`, `exchange_rate`, `PSM`, `SWaT`. SMD is the exception: the library reads its own joined copy, the three `.npy` files in `SMD/` of the [pinned revision](datasets/README.md#where-the-data-comes-from). A missing file is downloaded by the library itself, from the latest revision, not the pinned one.
+
+**Each script,** for example ETTh1:
+
+```bash
+grep -v CUDA_VISIBLE_DEVICES scripts/long_term_forecast/ETT_script/TimesNet_ETTh1.sh | PATH="$PWD/.venv/bin:$PATH" bash
+```
+
+- **Why `grep -v`:** every script chooses a fixed GPU (graphics processing unit) number of the authors' machine, such as 2 or 6. On a machine with one GPU that hides it. Skipping the line leaves the clone unmodified.
+- **The scripts:** `scripts/long_term_forecast/` for ETTh1, ETTh2, Weather and Exchange rate, four horizons each (96, 192, 336 and 720 steps); `scripts/anomaly_detection/` for PSM, SMD and SWaT. Of SWaT's eight runs, only the one this work uses is needed, with 2 layers and width 64 ([models](models.md#timesnet)).
+- **The results** are added to `result_long_term_forecast.txt` (MSE, mean squared error, and MAE, mean absolute error) and `result_anomaly_detection.txt` (point-adjusted F1) in the clone.
+- **Where they go:** into the results of [e0001](experiments/e0001-references-and-headroom.md), next to the paper's numbers ([wu2023timesnet](../literature/wu2023timesnet.md)). Nothing else enters this repository.
+
 ## Problems found
 
 The evidence for each, with `file:line` references, is in the checklist of [thuml2026time](../literature/thuml2026time.md#things-to-check).

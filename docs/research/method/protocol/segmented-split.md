@@ -56,7 +56,7 @@ Every [method](../update-methods.md) uses the same parts; only the order and the
 | Method | Trains on | Chooses settings on |
 |---|---|---|
 | Original model | the base segment | its validation tail |
-| Sequential fine-tuning | each task segment in turn, from the previous model | each task's validation tail |
+| Sequential fine-tuning | each task segment in turn, from the previous model | each task's validation tail for its fine-tuning; for the penalty of L2-SP and EWC, all the tails it keeps |
 | Task arithmetic | each task segment separately, from the original model; the task vectors are then added | each task's tail for its fine-tuning; all the tails together for the weights |
 | Joint training | all segments at once | all the tails together |
 | Windowed fine-tuning | the last few task segments, pooled, from the original model | their validation tails |

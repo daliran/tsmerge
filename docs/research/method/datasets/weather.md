@@ -75,7 +75,7 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
    - TSLib's loader doesn't handle the code (`Dataset_Custom`, lines 223–300 at commit `4e938a17`), so it ends up in the scaled data.
    - **Why it matters:** a value that extreme dominates a [squared-error loss](../../knowledge/evaluation/regression-errors.md#mae-or-rmse) and the [error metrics](../../knowledge/evaluation/regression-errors.md#errors-and-their-averages) wherever it falls, and a code inside the training part also [shifts the mean and standard deviation the scaler learns](../../knowledge/data-preparation/normalization.md#what-they-do-to-the-data). The codes must be replaced before anything else ([For the protocol](#for-the-protocol)).
 
-2. **The year is one full cycle of seasons: the clearest real [drift](../../knowledge/time-series/drift/drift-in-time-series.md#the-idea) among the forecasting candidates, but each season appears only once.**
+2. **The year is one full cycle of seasons: the clearest real [drift](../../knowledge/time-series/drift/drift-in-time-series.md#the-idea) among the forecasting datasets, but each season appears only once.**
    - Across the five blocks of about 73 days, air temperature shifts by −0.80, −0.19, +0.97, +0.68 and −0.66 standard deviations, relative humidity by +0.17, −0.62, −0.41, +0.14, +0.72.
    - The winter blocks are narrow (spread ratio 0.52 and 0.65): less variation inside a winter block than over the year.
    - CO2 rises in late autumn and winter (block 5, +0.51 standard deviations).
@@ -130,7 +130,7 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 
 ## For the protocol
 
-**Chosen so far:** the −9999 codes are replaced and the duplicate row dropped before anything else ([before dividing](../protocol/segment-sizes.md#before-dividing)). Wind direction is kept as is, as the benchmark does, so results stay comparable with published numbers.
+**Chosen so far:** the −9999 codes are replaced by interpolation and the duplicate row dropped before anything else ([before dividing](../protocol/segment-sizes.md#before-dividing)). Wind direction is kept as is, as the benchmark does, so results stay comparable with published numbers.
 
 - **The −9999 codes and the duplicate row** ([findings 1 and 8](#what-we-found)): replace the codes (for example, [interpolate](../../knowledge/time-series/tasks/imputation.md#the-task)) and drop the duplicate row before anything else, and say so. **Recommended**, since the benchmark's loader keeps both.
 - **Wind direction** is circular ([finding 5](#what-we-found)). Options:

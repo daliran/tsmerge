@@ -59,7 +59,7 @@ How to read the figures: [how we measured](how-we-measured.md#the-figures). The 
 
 ## What we found
 
-1. **The strongest level drift of the forecasting candidates.**
+1. **The strongest level drift of the forecasting datasets.**
    - The series cut into 5 blocks of about 1,518 days: the typical channel's block mean sits 0.4 to 1.0 standard deviations away from its overall mean, and each block covers only about half of the overall spread ([drift table](#drift-across-time)).
    - The target trends: `OT` goes from a full standard deviation below its mean (block 2) to almost one above (block 5).
    - **Why it matters:** [cut into periods](../../knowledge/time-series/learning/continual-learning-in-time-series.md#three-ways-a-series-becomes-a-continual-problem), this series gives tasks that really differ in level, which is what [drift between tasks](../../knowledge/time-series/learning/continual-learning-in-time-series.md#drift-between-periods-and-regimes-that-come-back) needs. But each period is short (finding 5).

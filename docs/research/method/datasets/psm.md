@@ -71,7 +71,7 @@ How to read it: [how we measured](how-we-measured.md#the-figures). There is no f
 
 ## For the protocol
 
-**Chosen so far:** the missing values are filled instead of set to zero ([before dividing](../protocol/segment-sizes.md#before-dividing)); validation tails are held out and not trained on ([segment sizes](../protocol/segment-sizes.md#anomaly-detection)).
+**Chosen so far:** the missing values are filled by interpolation instead of set to zero ([before dividing](../protocol/segment-sizes.md#before-dividing)); validation tails are held out and not trained on ([segment sizes](../protocol/segment-sizes.md#anomaly-detection)).
 
 - **Missing values:** [fill them](../../knowledge/time-series/tasks/imputation.md#the-task) (for example, carry the last value forward or interpolate) instead of TSLib's zeros, and say so. **Recommended:** interpolate, and mark the five stretches.
 - **Validation:** hold out a part of the training file that is not trained on, and check whether it looks like the rest. TSLib's last 20% is unusual (finding 3).

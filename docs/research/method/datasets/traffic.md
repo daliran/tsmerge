@@ -73,7 +73,7 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 3. **The weekly cycle is very strong, and the sensors share it.**
    - Target (`OT`) [autocorrelation](../../knowledge/time-series/structure/autocorrelation.md#what-the-acf-shows): 0.918 at 1 day (lag 24), **0.948 at 1 week** (lag 168); highest peaks at 168, 24 and 144 hours.
    - The median correlation between pairs of the first 50 sensors is 0.57: sensors move together, driven by the same daily rhythm.
-   - **Why it matters:** the weekly cycle is the strongest of all the forecasting candidates, so a model that sees a [full week of input](../../knowledge/time-series/data-preparation/windows.md#window-size-w) has an easy reference.
+   - **Why it matters:** the weekly cycle is the strongest of all the forecasting datasets, so a model that sees a [full week of input](../../knowledge/time-series/data-preparation/windows.md#window-size-w) has an easy reference.
 
 4. **A few sensors, and the target, do drift.**
    - **Sensor 840** in TSLib's test part: 4.45 training standard deviations above its training mean, with 17% of its test values above its training maximum (the jump from 2017-12-22 seen in the [features figure](#what-the-data-look-like)).
@@ -87,8 +87,8 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
    - **Our reading:** a stuck or offline sensor reported as a constant.
    - **Why it matters:** the data have no [missing values](../../knowledge/time-series/time-series.md#real-series-are-messy), so these stretches are not marked: a model trains on them as if they were real traffic, and errors measured on them say little about forecasting.
 
-6. **It is the heaviest candidate per step.**
-   - 862 channels, against 7 to 21 in the other forecasting candidates ([index](README.md#index)).
+6. **It is the heaviest forecasting dataset per step.**
+   - 862 channels, against 7 to 21 in the other forecasting datasets ([index](README.md#index)).
    - **Why it matters:** a [channel-mixing](../../knowledge/time-series/models/tokens-and-patching.md#channel-independence) model's input grows with the channels, so memory and time per step grow too.
 
 7. **Little is known about the sensors.**

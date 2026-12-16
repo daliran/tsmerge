@@ -126,7 +126,7 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
 
 ## For the protocol
 
-**Chosen so far:** the start-up, the first 77,457 rows, is dropped ([before dividing](../protocol/segment-sizes.md#before-dividing)). Channels constant in the training file are dropped.
+**Chosen so far:** the start-up, the first 77,457 rows, is dropped ([before dividing](../protocol/segment-sizes.md#before-dividing)). Then the 14 channels constant in the rest of the training file are dropped: the 11 pumps of [finding 3](#what-we-found), and P402, P501 and UV401, which move only during the start-up.
 
 - **Where this work's data comes from:** the TSLib copy, not iTrust's files: the author's choice, made knowing the terms ([finding 5](#what-we-found)). Any published result still credits iTrust, as the terms ask of every user.
 - **Drop the start-up before training.** Version 1 removes only the first 30 minutes; the plant settles much later ([finding 1](#what-we-found)). Options, from the measurements:

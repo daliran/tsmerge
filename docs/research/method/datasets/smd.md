@@ -79,7 +79,7 @@ How to read them: [how we measured](how-we-measured.md#the-figures). The figures
 - **Per-machine or pooled** (chosen: one model per machine): train one model per machine, [one model over all](../../knowledge/learning/joint-training.md#the-idea), or a sequence of machines as continual tasks; report per-machine results and their spread either way.
 - **Validation:** [hold out the end of each machine's training half](../../knowledge/time-series/evaluation/model-selection-in-time-series.md#two-ways-to-hold-out-validation-data), not whole machines.
 - **Constant channels:** drop the ones constant on a machine (channel 7 everywhere), or keep them knowing they carry nothing.
-- **Window step** (chosen: every row, [windows](../protocol/windows.md#which-windows-are-used-where)): use every row, or say that the step follows TSLib's 100.
+- **Window step** (chosen: every 10 rows in training and every row in scoring, [windows](../protocol/windows.md#why-stride-10-in-anomaly-detection)); TSLib uses 100.
 
 ## Reference
 

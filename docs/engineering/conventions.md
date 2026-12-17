@@ -31,7 +31,7 @@ Datasets are named `etth1`, `etth2`, `weather`, `exchange`, `traffic`, `psm`, `s
 - **Every setting is a field of the program's `Config` dataclass,** and so a command-line option and a line of `config.json`. `tsmerge/hello.py` shows how.
 - **No hidden settings:** a number that changes a result is never written in the middle of the code.
 - **Settings of the protocol** (window lengths, segment sizes, grids) are constants at the top of the module that uses them, with the same values as the [protocol](../research/method/protocol/README.md).
-- **Tuned settings** live in `tsmerge/settings/<dataset>.json`, one file per dataset, committed. Each file names the Tune runs its values come from. Later runs read it and copy the values into their `config.json`.
+- **Tuned settings** live in `tsmerge/settings/<dataset>.json`, one file per dataset, committed. It holds one set of values per variant, `window_norm_on` and `window_norm_off`, so tuning one never changes the other. Each set names the Tune runs its values come from. Later runs read it and copy the values into their `config.json`.
 
 ## Randomness
 

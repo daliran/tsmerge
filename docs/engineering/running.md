@@ -225,7 +225,7 @@ Most debugging happens locally. When it must happen on the cluster:
 
 ## Safety net
 
-- **Pull regularly:** at least at the end of each working day, `scripts/cluster/pull.sh`. Checkpoints only when needed: `pull.sh --checkpoints <experiment>`.
+- **Pull regularly:** at least at the end of each working day, `scripts/cluster/pull.sh`. Checkpoints only when needed: `pull.sh --checkpoints <experiment>`, always for the models later experiments read ([which](experiment-code.md#keeping-the-models-safe)).
 - **Mind the account's expiry:** check with `sexpiration` on the cluster; when it ends, the work folder is deleted at once ([cluster.md](cluster.md#storage)).
 - **Back up your results:** after pulling, copy `outputs/` (runs and review reports alike) to a second place (another drive, a cloud-synced folder). It's git-ignored and exists only on this machine:
 

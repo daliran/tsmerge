@@ -51,7 +51,7 @@ SWaT alone takes about a third of the total, so it is run after every other data
 | GPU-hours | If no run stops early | With early stopping (assumed) |
 |---|---|---|
 | Every other dataset | about 485 | about 305 |
-| SWaT: tuning, the original model and joint training only | about 15 | about 11 |
+| SWaT: experiment 1 only | about 16 | about 12 |
 | SWaT: everything | 252 | 193 |
 
 The second row is what it takes to know whether SWaT has room to improve. If it doesn't, the rest of its hours are never spent.
@@ -66,7 +66,7 @@ The second row is what it takes to know whether SWaT has room to improve. If it 
 ### What it leaves out
 
 - the time to prepare batches, the validation at every epoch and the metrics: a slow training loop could multiply the masked autoencoder's hours ([speed](experiment-code.md#speed));
-- the five SMD machines used only for choices (about 1 GPU-hour), the faulty data dump runs, starting over, TimesNet's scoring, the library's reference run, failed and repeated runs.
+- tuning the variant without per-window normalization (at most 5 GPU-hours), L2-SP and EWC at the other two cuts (under 2), the five SMD machines used only for choices (about 1), the faulty data dump runs, starting over, TimesNet's scoring, the library's reference run, failed and repeated runs.
 
 ### If it costs too much
 

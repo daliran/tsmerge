@@ -37,7 +37,8 @@ tsmerge/
 | `evaluation.py` | the metrics, and the scores of one model on every held-out part |
 | `geometry.py` | the measures on task vectors |
 | `results.py` | joins the records of many runs into one table ([ED-0026](decisions/ED-0026-results-format.md)) |
-| `run.py` | folders, seeds and records (exists) |
+| `run.py` | folders, seeds and records (exists); one random generator per draw ([seeds](../research/method/protocol/seeds.md#what-each-seed-controls)) |
+| `protocol_numbers.py` | recomputes the numbers that decided the protocol: the MASE divisors ([metrics](../research/method/protocol/metrics.md#how-mase-is-divided)), the compression ([scaling](../research/method/protocol/scaling.md)), raw data against task vectors, the exact rows of every split, the channels that get faults. If a segment size changes, it shows which docs are out of date |
 
 ### When something doesn't fit
 
@@ -69,6 +70,15 @@ python -m tsmerge.merge  --dataset etth1 --cut 100 --seed 0 --forms standard tie
 | Any other Update; Merge | none, only scores |
 | Analyze | none, only measures |
 
+In anomaly detection, the final comparisons also save the score of every step of the test file, in `results/`: they are needed to leave out one anomaly at a time ([comparing](../research/method/protocol/comparing.md#in-anomaly-detection-does-the-win-rest-on-one-anomaly)).
+
+### Keeping the models safe
+
+Several experiments read the same original models and task vectors. On the cluster they are in `/work`, which has no backup. If they were lost, models trained again might not be identical, and new merges would no longer match the scores already recorded.
+
+1. **When an experiment ends,** its Base runs and its separate fine-tuning runs are pulled with their models, `scripts/cluster/pull.sh --checkpoints <experiment>`, and copied to the second place used for backups ([running](running.md#safety-net)). About 20 GB in all.
+2. **Every saved model has a checksum** (SHA-256), written next to it when it is saved. A program that reads a model checks it first, and stops if it differs.
+
 ### The results table
 
 Each score is one record of [`metrics.json`](runs.md#resultsmetricsjson-what-the-run-measured), which gains these fields, all optional. `run.write_metrics()` and [runs.md](runs.md) are extended when the first program is written:
@@ -95,16 +105,17 @@ The estimates are in [compute and storage](compute-and-storage.md).
 | What | Checked by |
 |---|---|
 | The split | the row counts of every dataset equal those in [segment sizes](../research/method/protocol/segment-sizes.md) |
-| No leakage | no training window touches a held-out tail or the test block; the scaler sees only the base segment |
+| No leakage | no training window touches a held-out tail or the test block; the scaler sees only the base segment; changing the 24 steps to predict doesn't change the forecast |
 | Merging | hand-computed cases; all weights at zero gives back the original model; one task vector with weight 1 gives back its fine-tuned model |
-| Metrics | hand-computed cases |
+| Metrics | hand-computed cases; repeating the last value gets the same MASE (mean absolute scaled error) with two different scalers |
+| Random draws | two methods with the same seed get the same faults and the same scoring masks |
 | Each program | a complete run on a small synthetic series, on the CPU (central processing unit) |
 
 The PyTorch pitfalls to avoid are in [pytorch.md](pytorch.md).
 
 ## The order of writing
 
-1. The cleaning in `datasets.py`, and `split.py`, with their tests.
+1. The cleaning in `datasets.py`, `split.py` and `protocol_numbers.py`, with their tests.
 2. The masked autoencoder, `training.py`, `evaluation.py`, the new fields of the results table, `base.py`: one real run, to measure time and size.
 3. `tune.py`, `methods.py`, `update.py`, then experiment 1.
 4. `merging.py`, `merge.py`, `geometry.py`, `analyze.py`, then experiments 2 and 3.

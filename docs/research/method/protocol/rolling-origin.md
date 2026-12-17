@@ -31,7 +31,7 @@ The window is 80% of the series because that is what the earliest cut leaves.
 
 **Every forecasting run uses it,** including the experiments that use one cut only, which take the window ending at 100%. The reason is the two-step comparison of the [update methods](../update-methods.md#how-they-are-compared):
 
-1. the forms of a method are ranked against each other, with one cut;
+1. the forms of a method are ranked against each other; the comparison reported uses one cut, and each cut then uses the form chosen on its own validation tails ([choosing the best form](../how-experiments-run.md#choosing-the-best-form));
 2. the best form is compared with the other methods, with three cuts.
 
 If step 1 used the whole series and step 2 the shorter windows, the forms would be ranked with more data dumps (15 for ETTh1) than the comparison that follows (11). A form that is best after 15 updates isn't necessarily best after 11, so step 2 could test the wrong winner. With one window length everywhere, both steps see the same data. The price is that the experiments with one cut never use the first 20% of each series.
@@ -41,7 +41,7 @@ If step 1 used the whole series and step 2 the shorter windows, the forms would 
 | Comparison | Cuts | Why |
 |---|---|---|
 | Forecasting, final comparisons: the standard form and the best form against the other methods, in every scenario | 3 | the claims of the thesis rest on them |
-| Forecasting, forms against each other, and the data dump size sweeps | 1, the window ending at 100% | many configurations; one cut ranks them, and the final comparisons check the result |
+| Forecasting, forms against each other, and the data dump size sweeps | 1, the window ending at 100% | many configurations; one cut compares them, and the final comparisons check the result. To choose the form that goes forward, they also run at the other two cuts |
 | Anomaly detection | none | the test file is given: there is no cut to move |
 
 "All the data seen so far" is less exposed than the test block: it is measured on the test tails of every data dump, spread over the window.

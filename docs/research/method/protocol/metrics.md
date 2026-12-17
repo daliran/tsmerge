@@ -8,7 +8,7 @@
 ## Words used here
 
 - **Deciding metric:** the one metric, per task, that says which method is better. Every comparison in this work is made on it ([when a difference is real](comparing.md)).
-- **For comparison with papers:** a metric reported only so a result can be set next to a published number. Some of these are known to be flawed, and are labeled so.
+- **For comparison with papers:** the metric most papers report, so a reader can place a result. The numbers themselves aren't comparable with published ones, since the horizon and the split differ ([the library's doc](../time-series-library.md#how-it-is-useful-here)). Some of these are known to be flawed, and are labeled so.
 - **Extra metric:** reported next to the deciding one, to show the same result from another angle.
 - **Baseline:** a trivial method scored the same way. A real method that doesn't beat it has learned nothing useful.
 
@@ -21,7 +21,12 @@
 | MAE (mean absolute error) | the average of the absolute errors, on the scaled data | comparison with papers |
 | The last value repeated | a forecast that copies the last value it saw | baseline |
 
-The errors are taken on the scaled series, with the compression of large values undone ([scaling](scaling.md#values-beyond-10-compress-them)), on the predicted steps of the evaluation windows ([windows](windows.md)), and averaged over steps, channels and windows.
+**The units of each metric:**
+
+- **MASE is computed in the series' original units:** the compression of large values is undone, then the scaler ([scaling](scaling.md)), and the divisor is measured on the original series. With the default sizes this gives the same number as on the scaled series. It matters when the base segment is shorter ([little history](segment-sizes.md#little-history)): the scaler is then learned on other rows, and a channel's standard deviation can be from 0.39 to 1.6 times the usual one (both on Traffic). Errors on two different scales, divided by the same divisor, couldn't be compared.
+- **MSE and MAE are computed on the scaled series,** with the compression undone, as papers do. So they can't be compared between two lengths of the base segment.
+
+Errors are taken on the predicted steps of the evaluation windows ([windows](windows.md)), and averaged over steps, channels and windows.
 
 ### How MASE is divided
 
@@ -31,6 +36,7 @@ Each channel's average absolute error is divided by that channel's **divisor**, 
 
 - **The same 24 steps the models predict,** so a MASE near 1 means "about as good as repeating the last value".
 - **All the training parts, not only the base segment's:** some channels barely move in the base segment, so a divisor taken there is tiny and one channel decides the score.
+- **It is measured on the clean series,** also where a fault is injected ([a faulty data dump](../scenarios.md#a-faulty-data-dump)).
 - **One divisor per dataset and cut, the same for every method.** It always comes from the default [segment sizes](segment-sizes.md), also when the size of a data dump or of the base segment is varied, so those scores can be compared.
 - **It includes later data dumps,** but only to weigh the channels: no model sees it.
 
@@ -70,16 +76,25 @@ The goals of the [setting](../research-questions.md#the-goals), turned into numb
 | The most recent data | MASE on the latest data dump's test tail | the test file |
 | The data that arrives next | MASE on the test block | the test file |
 | Forgetting | how much a data dump's MASE rises between just after it was learned and the end, read off the [transfer matrix](../../knowledge/learning/continual-learning/transfer-matrix.md) | — |
-| Stable | each update's score against the model before it, on the same goal | the same |
+| Stable | each update's model against the model before it, both scored on the same tails: those of the data seen before the update | the test file |
 
 In anomaly detection only the test file has labels, so every goal is measured on it, after each update ([segmented split](segmented-split.md#which-layout-is-used-where)).
 
 ## Cost
 
-Every run records, for each update:
+Cluster runs may land on any of eight GPU (graphics processing unit) models, whose speeds differ, so seconds from different runs can't be compared. The cost of a method is therefore reported in two parts:
 
-- **training time,** wall clock, on the same kind of GPU (graphics processing unit);
-- **peak GPU memory;**
-- **bytes stored** between updates: models, task vectors and kept data.
+**1. The work, recorded by every run,** for each update:
+
+- **training steps** and **windows processed,** forward and backward;
+- **bytes stored** between updates: models, task vectors and kept data. For a method that keeps several chains or a buffer, all of them count ([choosing a setting](../how-experiments-run.md#choosing-a-setting-for-each-scenario)).
+
+**2. The speed, measured once** for each model, dataset and batch size, on one GPU model, the RTX 2080 Ti (11 GB):
+
+- the time of 200 training steps, after 20 steps of warm-up, repeated 3 times, taking the median;
+- the same for scoring 200 batches;
+- **peak GPU memory.**
+
+**Time = steps × measured time per step.** So a method's cost doesn't depend on where its runs happened to land. The wall-clock time of every run is still recorded, to plan jobs.
 
 These make the scenarios' limits comparable with real numbers ([scenarios](../scenarios.md)).

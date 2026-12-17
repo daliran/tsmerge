@@ -38,6 +38,8 @@ Layout C: every segment ends with a validation tail and a test tail, and the dat
 
 ### How the parts are computed
 
+*Every percentage below is rounded down to whole rows.*
+
 1. **Take the window:** 80% of the series, ending at the end of the series by default, or at an earlier cut ([rolling origin](rolling-origin.md)).
 2. **Set aside the test block:** the last 20% of the window.
 3. **Take the base segment** from the start of what is left.
@@ -72,6 +74,27 @@ Every forecasting run uses 80% of the series, so 20% is left out of each run ([w
 | Weather | 10,540 of 52,696 | 3,485 |
 | Exchange rate | 1,518 of 7,588 | 111 |
 | Traffic | 3,509 of 17,544 | 428 |
+
+### The exact rows at each cut
+
+First and last row, counted from 0, after cleaning:
+
+| Dataset | Cut | Window | Base segment | Test block |
+|---|---|---|---|---|
+| ETTh1, ETTh2 | 100% | 3,484 to 17,419 | 3,833 to 6,712 | 14,633 to 17,419 |
+| | 90% | 1,742 to 15,677 | 2,091 to 4,970 | 12,891 to 15,677 |
+| | 80% | 0 to 13,935 | 349 to 3,228 | 11,149 to 13,935 |
+| Weather | 100% | 10,539 to 52,694 | 14,024 to 22,663 | 44,264 to 52,694 |
+| | 90% | 5,269 to 47,424 | 8,754 to 17,393 | 38,994 to 47,424 |
+| | 80% | 0 to 42,155 | 3,485 to 12,124 | 33,725 to 42,155 |
+| Exchange rate | 100% | 1,518 to 7,587 | 1,629 to 2,723 | 6,374 to 7,587 |
+| | 90% | 759 to 6,828 | 870 to 1,964 | 5,615 to 6,828 |
+| | 80% | 0 to 6,069 | 111 to 1,205 | 4,856 to 6,069 |
+| Traffic | 100% | 3,509 to 17,543 | 3,937 to 6,816 | 14,737 to 17,543 |
+| | 90% | 1,754 to 15,788 | 2,182 to 5,061 | 12,982 to 15,788 |
+| | 80% | 0 to 14,034 | 428 to 3,307 | 11,228 to 14,034 |
+
+The data dumps fill the rows between the base segment and the test block.
 
 ### Inside one segment
 
@@ -140,6 +163,29 @@ The run that reproduces published numbers uses the Time-Series-Library's own spl
 - The 70% and 20% are rounded down to whole rows; validation takes what remains.
 - In forecasting, the first validation and test inputs reach back into the part before them.
 
+## Little history
+
+In [little history at the start](../scenarios.md#little-history-at-the-start) the base segment is a quarter of the usual one, half for Exchange rate. The rule:
+
+1. The usual data dumps stay where they are.
+2. The rows between the new, shorter base segment and them become extra data dumps of the usual size, as many whole ones as fit, ending where the usual base segment ended.
+3. The new base segment comes right before the first extra data dump. The rows left over, at the start of the usual base segment, aren't used.
+
+| Dataset | Base segment, rows | Extra data dumps | Data dumps in all | Rows unused | Base segment starts at row | Starting over after data dump |
+|---|---|---|---|---|---|---|
+| ETTh1, ETTh2 | 720 | 3 | 14 | 0 | 3,833 | 5 or 9 |
+| Weather | 2,160 | 1 | 6 | 2,160 | 16,184 | 2 or 4 |
+| Exchange rate | 547 | 1 | 11 | 183 | 1,812 | 4 or 7 |
+| Traffic | 720 | 3 | 14 | 0 | 3,937 | 5 or 9 |
+| PSM | 5,040 | 1 | 12 | 5,040 | 6,481 | 4 or 8 |
+| SMD 3-11, 3-9, 3-1 | 1,440 | 1 | 8 | 1,440 | 4,215; 4,233; 4,220 | 3 or 5 |
+| SMD 3-4, 1-6 | 1,440 | 1 | 7 | 1,440 | 2,087; 2,088 | 2 or 5 |
+| SWaT | 43,200 | 3 | 8 | 0 | 28,743 | 3 or 5 |
+
+- Forecasting rows are at the 100% cut, the only one used here. Rows are counted from 0, after the cleaning above.
+- **Why the usual data dumps don't move:** their tails are then the same as in the usual setting, and the two can be compared on them.
+- **"After a third" and "after two thirds"** of the data dumps are rounded to the nearest whole one: the last column.
+
 ## The size of a data dump
 
 How large a data dump should be is a question of its own (sub-question 5 of the [research questions](../research-questions.md#the-sub-questions)), so the size is also varied, always keeping at least 5 data dumps:
@@ -153,5 +199,6 @@ How large a data dump should be is a question of its own (sub-question 5 of the 
 
 - **The base segment never moves:** it stays where the default size puts it, so every size starts from the same original model and scaler. The data dumps end where the test block, or the training file, does; the rows left over, fewer than one data dump, are dropped between the base segment and the first data dump.
 - **The time covered stays about the same,** so the number of data dumps changes with the size.
-- **A second variant keeps the number fixed:** the last 5 data dumps at every size, so that size and number aren't confused.
+- **A second variant keeps the number fixed:** the last 5 data dumps at every size, so that size and number aren't confused. It covers less time when the data dumps are short: on ETTh1, 2.5, 5 and 10 months.
+- **How sizes are compared:** the test tails are the last 10% of each data dump, so they fall on other rows when the size changes, some easier to predict than others. A trend across sizes is therefore read in two ways that don't mix the two: on the **test block,** which is the same rows at every size, and as each method's **gap to joint training** at the same size, on the same tails. The tails alone only compare methods within one size. In anomaly detection the test file is always the same.
 - **Exchange rate isn't tried at half a year:** its tails would be 18 rows, shorter than the 24 steps to predict.

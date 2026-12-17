@@ -54,11 +54,16 @@ The same budget for every method that fine-tunes: windowed fine-tuning, sequenti
 
 | Setting | Forecasting | Anomaly detection |
 |---|---|---|
-| Learning rate | a tenth of the original model's | the same rule |
+| Learning rate | a tenth of the original model's, unless the [check in e0001](../experiments/e0001-references-and-headroom.md#the-fine-tuning-learning-rate) finds a third or the whole better | the same rule |
 | Epochs, at most | 30 | 50 |
 | Early stopping | after 10 epochs without improvement, on the validation tail of the data it trains on | the same |
 
-Everything else is as for the original model. Joint training uses the original model's recipe, on all the training parts kept, stopping on all their tails together.
+**One epoch** is one pass over the windows of the new data: the current data dump, or the pooled ones in windowed fine-tuning.
+
+- **In experience replay** half of each batch is old data, so one pass over the new windows takes twice the steps of sequential fine-tuning: 8 instead of 4 on one ETTh1 data dump. The alternative, the same number of steps, would show it only half of the new windows. Both methods see the new data equally often; what replay costs more is shown in its [cost](metrics.md#cost).
+- **The number of steps** and of windows processed is recorded for every run.
+
+Everything else is as for the original model. Joint training uses the original model's recipe, on all the training parts kept, stopping on the average error of their validation tails, each tail counting the same.
 
 ## Each method's own settings
 
@@ -77,15 +82,15 @@ $$\theta = \theta_0 + \alpha \sum_{i=1}^{n} w_i \tau_i, \qquad w_i \propto \gamm
 | Method | What is tuned | Values tried |
 |---|---|---|
 | Task arithmetic, standard form | total strength $\alpha$; recency factor $\gamma$ | 10 values of $\alpha$ from 0.1 to $n$, evenly spaced on a log scale; $\gamma$ = 1, 0.9, 0.7 or 0.5 |
-| Running merge | total strength $\alpha$ | the same 10 strengths, with equal weights: only the sum and the number of task vectors are stored, so they can't be weighed by age |
+| Running merge | total strength $\alpha$ | the same 10 strengths, with equal weights, so it gives the same models as the form with equal weights and is run only once: only the sum and the number of task vectors are stored, so they can't be weighed by age |
 | TIES | total strength | keeps the 20% largest changes of each task vector, and tries the same 10 strengths as the standard form |
 | TSV | total strength | keeps $1/n$ of each task vector's singular components, and tries 10 strengths from 0.1 to 3, evenly spaced on a log scale |
 | OPCM | the projection threshold | 0.3, 0.5 or 0.7; it computes its own strength |
 | The coefficient of BECAME | none: its formula gives the weight | — |
 | DARE | the share of changes dropped, on top of the standard form | 0.3, 0.5, 0.7 or 0.9; it needs small changes in the weights, so the size of our task vectors is measured first ([yu2024language](../../literature/yu2024language.md)). It is tried even if they are larger, and the result says so |
-| L2-SP and EWC | the strength $\lambda$ of the penalty | 0.001, 0.01, 0.1 or 1, each kept for the whole sequence of updates, then compared on the tails the scenario allows ([below](#the-penalty-and-the-importance-of-each-weight)) |
+| L2-SP and EWC | the strength $\lambda$ of the penalty | 0.001, 0.01, 0.1 or 1, one chain of models per value ([how it is chosen](../how-experiments-run.md#choosing-a-setting-for-each-scenario); [below](#the-penalty-and-the-importance-of-each-weight)) |
 | Running-average fine-tuning | the weight $w$ of the newest model in the average | 0.2, 0.5 or 0.8; the higher, the more the average follows the latest data dump |
-| Experience replay | none: half of each batch comes from the buffer, 10% of the old rows | — ([scenarios](../scenarios.md#the-limits-in-numbers)) |
+| Experience replay | none: half of each batch comes from the buffer, 10% of the old windows | — ([scenarios](../scenarios.md#the-limits-in-numbers)) |
 
 ### Where the merging values come from
 
@@ -101,12 +106,31 @@ L2-SP and EWC add $\frac{\lambda}{2} \sum_j F_j (\theta_j - \theta_j^{\text{prev
 - **In EWC** it is the [Fisher information](../../knowledge/learning/continual-learning/model-merging/fisher-information.md), rescaled so that its average over the weights is 1. The same $\lambda$ then means about the same in both.
 - **How the Fisher information is measured,** for EWC and BECAME: on up to 1,000 training windows of the data dump, drawn at random, the gradient of the error is taken one window at a time and squared, then averaged. BECAME uses it without rescaling.
 - **With several data dumps,** EWC adds up the importances measured on the base segment and on every data dump seen so far, so only one sum is stored, then rescales it.
-- **BECAME's formula** merges a model trained from the previous merge. Here the new model is the original one fine-tuned on the data dump, so each step moves the merge toward it: $\theta_t = (1 - \lambda_t)\,\theta_{t-1} + \lambda_t\,(\theta_0 + \tau_t)$, with $\lambda_t$ from the paper's Eq. 20, computed on the difference between the two ([li2025became](../../literature/li2025became.md)). This is an adaptation, reported as such.
-- **Why one $\lambda$ for the whole sequence:** chosen anew at each update, the choice would change the model the next update starts from, and every scenario, with its own validation tails, would need its own runs.
-- **The range of $\lambda$ has no source:** it is this work's starting guess. It is checked on ETTh1 first. If the best value is at one end of the range, one more value beyond that end is tried.
+- **Why one chain per $\lambda$:** if every update started from the chain chosen last, the choice would change what is trained next, and every scenario, with its own validation tails, would need its own runs.
+- **The range of $\lambda$ has no source:** it is this work's starting guess. It is checked on ETTh1 first, and extended by one value if the best is at an end ([the rule](../how-experiments-run.md#choosing-a-setting-for-each-scenario)).
+
+### BECAME's coefficient, step by step
+
+The paper merges a model trained from the previous merge into that merge ([li2025became](../../literature/li2025became.md), Eq. 20). Here the new model is the original one fine-tuned on the data dump, $\theta_0 + \tau_t$, so that it uses the same task vectors as the other forms. This is an adaptation, and is reported as one.
+
+Starting from $\theta^{(0)} = \theta_0$, after each data dump $t$:
+
+1. $\Delta_t = (\theta_0 + \tau_t) - \theta^{(t-1)}$: the way from the last merge to the new model.
+2. $F_t$: the Fisher information of data dump $t$, measured at the new model $\theta_0 + \tau_t$.
+3. $\Lambda_{t-1} = \sum_{i=0}^{t-1} F'_i$: the Fisher information of everything before, each measured at the merge of its own time, $\theta^{(i)}$. The first term, $F'_0$, is the **base segment's,** at $\theta_0$.
+4. The coefficient: $$\lambda_t = \frac{\Delta_t^\top F_t \, \Delta_t}{\Delta_t^\top (F_t + \Lambda_{t-1}) \, \Delta_t}$$
+5. The merge: $\theta^{(t)} = \theta^{(t-1)} + \lambda_t \Delta_t$.
+
+- **Why the base segment counts as the first task:** without its term, $\Lambda_0$ would be zero and $\lambda_1 = 1$: the first merge would simply be the model fine-tuned on the first data dump, and the original model would be forgotten.
+- **Two measurements per data dump:** $F_t$ at the new model, for step 4, and $F'_t$ at the merge, for the later sums. Both use the data dump while it is still there, so the form also works when no old data is kept.
+- **$F$ is the diagonal only,** one number per weight, so each product is a sum over the weights of $F_j \Delta_j^2$.
 
 In anomaly detection without labels, every choice is made on the reconstruction error of the validation tails; with a few labels, on how well those are found ([scenarios](../scenarios.md#labels-for-anomaly-detection)).
 
 ## Seeds
 
-The same seed fixes the starting weights, the order of the batches and the hidden patches. Five seeds for single-cut comparisons and in anomaly detection; three per cut in the final forecasting comparisons ([when a difference is real](comparing.md)).
+Which seeds are used, what each one controls and whether a run repeats exactly are in [seeds and repeatability](seeds.md).
+
+## A limit: the model's size
+
+The original model's size is tuned on the base segment, then used for every method, joint training included, which trains on several times more data. A larger model might serve joint training better, so its score may be a little lower than it could be. It is kept, because task vectors and joint training can be compared only on the same architecture.

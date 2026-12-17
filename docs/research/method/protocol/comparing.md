@@ -36,9 +36,36 @@ The number of wins needed is set by the sign test: if the two methods were equal
 | Final forecasting comparisons: the standard and the best form against the other methods | 3 cuts × 3 seeds = 9 | 8 out of 9 |
 | The same, if the budget allows only 2 cuts | 2 cuts × 3 seeds = 6 | 6 out of 6 |
 
+**How often luck gives a winner.** It depends on whether the direction was fixed before the runs:
+
+| Rule | One method was expected to win | Either may win |
+|---|---|---|
+| 5 of 5 | 3.1% | 6.25% |
+| 6 of 6 | 1.6% | 3.1% |
+| 8 of 9 | 2.0% | 3.9% |
+
+Asking whether an update method beats the original model has a direction. Comparing two methods, or two forms, usually has none, so there 5 of 5 is slightly above the 5% aimed at. It is kept, since a sixth seed would cost about 20% more runs; the table with the results gives the right column, and no conclusion rests on one such win.
+
 **A limit of the 9 pairs:** the test assumes independent pairs, but the three windows overlap and the seeds of one cut share its data. So 8 out of 9 is weaker evidence than nine independent runs, and the wins are also reported cut by cut.
 
 Three seeds alone are never enough: even 3 wins out of 3 happen by luck 12.5% of the time.
+
+## In anomaly detection: does the win rest on one anomaly?
+
+The five seeds repeat the training, not the anomalies. Every seed is scored on the same test file, and some hold very few anomalous stretches: 3 on SMD's (Server Machine Dataset) machine 3-11, 4 on 3-9 and on 3-1. Ranking a single one of them better can win all five seeds.
+
+So every win in anomaly detection is checked again:
+
+1. Leave out one anomalous stretch: its steps, and the 50 steps on each side that the tolerance of VUS-PR covers ([metrics](metrics.md#anomaly-detection)), are removed from the scores and the labels.
+2. Compute the 5 pairs again.
+3. Repeat for every stretch.
+
+- **If the winner still wins 5 of 5 whichever stretch is left out,** the result is "better".
+- **If not,** it is "better, but it depends on one anomaly", and names it. It doesn't count as a win in any conclusion.
+- **The number of anomalous stretches** is shown next to every anomaly-detection result.
+- **On SMD,** a conclusion needs the same winner on at least 3 of the 5 machines.
+
+It needs no new run: only the scores of each step, which every final comparison saves.
 
 ## How results are reported
 

@@ -18,5 +18,6 @@ Each doc starts with the idea in one sentence, its status, and the docs it build
 | [scaling.md](scaling.md) | Which data the scaler is learned on: the base segment only, then kept fixed | chosen |
 | [windows.md](windows.md) | The input and predicted lengths, and which windows train and which are scored | chosen |
 | [training.md](training.md) | The original model's search, the shared fine-tuning budget, and how each method's settings are tuned | chosen |
+| [seeds.md](seeds.md) | Which seeds are used, what each one controls, and whether a run repeats exactly | chosen |
 | [metrics.md](metrics.md) | The common and the newer metrics, what each goal is measured on, and cost | chosen |
 | [comparing.md](comparing.md) | When a difference between two methods is real: paired runs and the sign test | chosen |

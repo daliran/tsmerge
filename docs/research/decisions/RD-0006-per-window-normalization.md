@@ -33,12 +33,14 @@ Whether to add the second, per-window normalization.
 **C, with a smaller version of D:**
 
 - **Main runs: on for both models,** done the same way.
-- **Off as a variant,** for the main model only, on the final comparisons: it shows how much the differences between methods depend on it, at a fraction of the cost of D.
+- **Off as a variant,** for the main model only, on the final comparisons: it shows how much the differences between methods depend on it, at a fraction of the cost of D. The variant is **tuned on its own,** with the same 12 combinations: with settings chosen for "on", "off" could look worse only because it wasn't tuned. This adds at most 5 GPU-hours. Each dataset's settings file keeps the two sets apart ([conventions](../../engineering/conventions.md#settings)).
 - **Anomaly detection is checked first:** in [experiment 1](../method/experiment-plan.md#1-references-and-headroom), the original model is trained with and without per-window normalization, on five SMD (Server Machine Dataset) machines that no experiment uses ([which, and why](../method/experiments/e0001-references-and-headroom.md#the-machines-used-only-for-choices)); if it detects the labeled anomalies really better without it on most of them ([when a difference is real](../method/protocol/comparing.md)), anomaly detection runs without it, for both models. For TimesNet that means a version without its normalization steps, written in this work's own code.
 
 ## Consequences
 
-- The masked autoencoder gets a per-window normalization step equal to TimesNet's.
+- **The masked autoencoder gets the same per-window normalization as TimesNet.** Since it hides part of its window, which steps give the mean and standard deviation must be said:
+  - **Forecasting: the 96 input steps only.** Statistics over the whole window of 120 would include the 24 steps to predict, and so tell the model their level: a leak of the future into every forecast.
+  - **Anomaly detection: all 100 steps,** hidden ones included, as TimesNet does. Nothing is leaked from the future, since the whole window is known when it is scored; but the model does learn the level and spread of what it must fill in, which is stated with the results. With the visible steps only, 20 of 100, a channel that is flat there would be divided by almost nothing.
 - Every result states whether per-window normalization was on.
 - If anomaly detection runs without it, TimesNet runs without those steps too, and the results say so.
 - RQ-0001 is closed.

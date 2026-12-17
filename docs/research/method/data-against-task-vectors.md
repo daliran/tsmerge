@@ -40,4 +40,4 @@ Each is tested in a scenario, not assumed:
 
 ## What it changes in the protocol
 
-A replay buffer as large as the task vectors would hold all the old data on every dataset except SWaT, so it would no longer be a small sample. The buffer therefore holds a fixed share of the old rows ([the limits in numbers](scenarios.md#the-limits-in-numbers)), and the bytes of both are reported with the results ([cost](protocol/metrics.md#cost)).
+A replay buffer as large as the task vectors would hold all the old data on every dataset except SWaT, so it would no longer be a small sample. The buffer therefore holds a fixed share of the old windows ([the limits in numbers](scenarios.md#the-limits-in-numbers)), and the bytes of both are reported with the results ([cost](protocol/metrics.md#cost)).

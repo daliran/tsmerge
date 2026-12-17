@@ -19,7 +19,21 @@ Many published benchmark numbers come from it, so its defaults are, in practice,
 - **A link to published numbers.** TimesNet is run once in an unmodified clone of the library, outside this repository, to check that the published numbers can be reproduced. Only the result enters the repository.
 - **The datasets the papers used.** Its copies are the files behind the benchmark numbers ([datasets](datasets/README.md#where-the-data-comes-from)).
 
-We use its **model code only**. Data handling and evaluation are ours, the same for every model, because of the problems below. Results then show, side by side, the paper's value, the library's own run, and our protocol: the gap between the last two is what the evaluation choices alone change.
+We use its **model code only**. Data handling and evaluation are ours, the same for every model, because of the problems below. Its own run is shown next to the paper's value, and answers one question: can the published numbers be reproduced?
+
+**This work's results are shown apart, never as a third column,** because too much differs for the gap to mean anything:
+
+| | The library's run | This work |
+|---|---|---|
+| Steps predicted | 96 to 720 | 24 |
+| Training data, ETTh1 | 8,640 rows | 2,304 in the base segment, 576 in each data dump |
+| Epochs, at most | 10, or 3 on PSM and SWaT | 100 in forecasting, 300 in anomaly detection, with early stopping |
+| Learning rate over time | halved after every epoch | warmup, then cosine decay |
+| Calendar features | given | not given |
+| SMD | one model for the 28 machines | one model per machine, 5 machines |
+| Scores | its own evaluation, with the problems listed below | [metrics](protocol/metrics.md) |
+
+So no claim is made about how much the evaluation alone changes, and this work's MSE and MAE can't be set next to published ones either.
 
 ## How it splits and scales the data
 
@@ -58,6 +72,7 @@ grep -v CUDA_VISIBLE_DEVICES scripts/long_term_forecast/ETT_script/TimesNet_ETTh
 - **Why `grep -v`:** every script chooses a fixed GPU (graphics processing unit) number of the authors' machine, such as 2 or 6. On a machine with one GPU that hides it. Skipping the line leaves the clone unmodified.
 - **The scripts:** `scripts/long_term_forecast/` for ETTh1, ETTh2, Weather and Exchange rate, four horizons each (96, 192, 336 and 720 steps); `scripts/anomaly_detection/` for PSM, SMD and SWaT. Of SWaT's eight runs, only the one this work uses is needed, with 2 layers and width 64 ([models](models.md#timesnet)).
 - **The results** are added to `result_long_term_forecast.txt` (MSE, mean squared error, and MAE, mean absolute error) and `result_anomaly_detection.txt` (point-adjusted F1) in the clone.
+- **Its environment is recorded too:** next to the results go the output of `uv pip freeze`, the GPU and its driver, and the date, since some of the library's dependencies aren't pinned.
 - **Where they go:** into the results of [e0001](experiments/e0001-references-and-headroom.md), next to the paper's numbers ([wu2023timesnet](../literature/wu2023timesnet.md)). Nothing else enters this repository.
 
 ## Problems found

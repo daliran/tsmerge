@@ -135,6 +135,7 @@ How each measure is defined: [how we measured](how-we-measured.md#the-measuremen
   - 77,457 rows (21.5 hours): until AIT401 starts reading, 15.6% of the training file.
   - **Recommended: 77,457**, the first point where every channel behaves as it does for the rest of the file.
 - **Channels constant in train** ([finding 3](#what-we-found)), chosen: dropped. Kept, they would fire in test.
+- **The gap of 81 seconds** in the test file ([finding 6](#what-we-found)): chosen, windows may cross it. It touches about 100 of the 449,820 scoring windows, and joining the two sides changes less than splitting the file would.
 - **Report how much of a score comes from the longest attack** ([finding 2](#what-we-found)).
 
 ## Reference

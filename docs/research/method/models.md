@@ -19,7 +19,7 @@ Neither model is shared across datasets or tasks: each dataset gets its own orig
 
 ## What goes in and what comes out
 
-Every model reads a window of the series with all its channels, after the scaler learned on the base segment, the compression of very large values ([scaling](protocol/scaling.md)) and the per-window normalization ([RD-0006](../decisions/RD-0006-per-window-normalization.md)).
+Every model reads a window of the series with all its channels, after the scaler learned on the base segment, the compression of very large values ([scaling](protocol/scaling.md)) and the per-window normalization ([RD-0006](../decisions/RD-0006-per-window-normalization.md)). The mean and standard deviation of a window come from its 96 input steps in forecasting, never from the steps to predict, and from all its 100 steps in anomaly detection.
 
 | Task | Reads | Outputs |
 |---|---|---|

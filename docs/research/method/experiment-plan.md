@@ -33,13 +33,13 @@ Eight experiments. Each one uses what the earlier ones found:
 
 **SWaT runs last,** after every experiment is done on the other datasets. It is the most expensive one, about a third of all the GPU (graphics processing unit) hours ([compute](../../engineering/compute-and-storage.md#swat-runs-last)), and no other dataset waits for its results.
 
-1. Its first runs are experiment 1 only: the original model against joint training.
+1. Its first runs are experiment 1 only: the original model against joint training, windowed and sequential fine-tuning.
 2. If that shows no room to improve, SWaT stops there and is reported so, as for any anomaly-detection dataset ([references and headroom](#1-references-and-headroom)).
 3. If there is room, its other experiments run with the hours left.
 
 ## The experiments
 
-**Cuts and seeds:** one cut and 5 seeds, unless an experiment says otherwise; only the final forecasting comparisons of experiment 5 use 3 cuts × 3 seeds.
+**Cuts and seeds:** one cut and 5 seeds, unless an experiment says otherwise; only the final forecasting comparisons of experiment 5 use 3 cuts × 3 seeds, and experiment 4 prepares them by choosing a form at each cut.
 
 Each experiment says what it asks, what runs, what is looked at, and what it passes on.
 
@@ -48,11 +48,12 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
 - **Doc:** [e0001](experiments/e0001-references-and-headroom.md).
 - **Asks:** what does no update score, what does retraining on everything score, and is there anything between them to win?
 - **Runs:**
-  - on every dataset, the original model and joint training, with the masked autoencoder;
+  - on every dataset, the original model and joint training, with the masked autoencoder; in anomaly detection, windowed and sequential fine-tuning too;
+  - a check of the fine-tuning learning rate ([e0001](experiments/e0001-references-and-headroom.md#the-fine-tuning-learning-rate));
   - TimesNet in an unmodified clone of the Time-Series-Library, with the library's own split ([time-series-library.md](time-series-library.md)).
 - **Looks at:**
   - the two reference scores, for every later comparison;
-  - in anomaly detection, the [headroom](../knowledge/learning/continual-learning/headroom.md): if joint training isn't really better than the original model ([when a difference is real](protocol/comparing.md)), no update method can be, and the dataset is reported as having no room to improve;
+  - in anomaly detection, the [headroom](../knowledge/learning/continual-learning/headroom.md): if neither joint training, nor windowed or sequential fine-tuning, is really better than the original model ([when a difference is real](protocol/comparing.md)), the dataset is reported as having shown no room to improve ([why](experiments/e0001-references-and-headroom.md#why-joint-training-alone-isnt-enough));
   - whether the library reproduces TimesNet's published numbers;
   - in anomaly detection, the original model with and without per-window normalization, on five SMD machines no other experiment uses: if it detects the labeled anomalies really better without it, anomaly detection runs without it ([RD-0006](../decisions/RD-0006-per-window-normalization.md)).
 - **Passes on:** the references, the list of anomaly-detection datasets worth continuing with, and whether anomaly detection uses per-window normalization.
@@ -73,12 +74,12 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
 - **Looks at:**
   - where the best $\alpha$ and $\gamma$ are, and how flat the score is around them;
   - whether the values chosen on validation are close to the best on test.
-- **Passes on:** how standard task arithmetic is tuned in the later experiments.
+- **Passes on:** nothing that changes a later experiment, except one case: if the best $\alpha$ on validation is at an end of its range, one more value is added beyond it ([the rule](how-experiments-run.md#choosing-a-setting-for-each-scenario)). The test scores of the grid only answer the question: narrowing the range because it looked flat on test would be a choice made on test.
 
 ### 4. Forms of the methods
 
 - **Asks:** sub-question 3. Do the merging methods developed for images beat plain task arithmetic? And do L2-SP (L2 penalty toward the starting point) or EWC (elastic weight consolidation) help sequential fine-tuning?
-- **Runs:** every form against its standard method ([update methods](update-methods.md#forms-of-the-methods)), in the scenario where all data is kept and only fine-tuning is allowed, with one cut and 5 seeds. Two forms belong to a scenario of their own and are compared there: the running merge in [no old data kept](scenarios.md#no-old-data-kept), starting over in experiment 7.
+- **Runs:** every form against its standard method ([update methods](update-methods.md#forms-of-the-methods)), in the scenario where all data is kept and only fine-tuning is allowed: 5 seeds at the 100% cut, where the forms are compared with each other, and 3 seeds at the 90% and 80% cuts, only to choose the form those cuts use. Two forms belong to a scenario of their own and are compared there: the running merge in [no old data kept](scenarios.md#no-old-data-kept), starting over in experiment 7.
 - **Looks at:** which forms beat their standard method by the [comparison rule](protocol/comparing.md), and the [analyses](#the-analyses) that explain why.
 - **Passes on:** the best form of each method, which goes into the final comparisons. It is chosen on validation scores ([why and how](how-experiments-run.md#choosing-the-best-form)).
 
@@ -86,7 +87,7 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
 
 - **Asks:** sub-questions 4, 7, 8 and 9. How close does task arithmetic get to joint training, does choosing, weighting or removing task vectors help, are specialists better than one merge, and under which constraints is task arithmetic the right choice?
 - **Runs:** in every [scenario](scenarios.md), every method it allows, with the forms from experiment 4. The final forecasting comparisons use 3 cuts × 3 seeds ([rolling origin](protocol/rolling-origin.md)).
-- **Also runs:** the final comparisons of the main model again without per-window normalization ([RD-0006](../decisions/RD-0006-per-window-normalization.md)), to see how much the results depend on it.
+- **Also runs:** the final comparisons of the main model again without per-window normalization, with a model tuned for it ([RD-0006](../decisions/RD-0006-per-window-normalization.md)), to see how much the results depend on it.
 - **Looks at:** in each scenario, the winner, or "no clear difference".
 - **Passes on:** the core of the results, read scenario by scenario.
 
@@ -94,12 +95,12 @@ Each experiment says what it asks, what runs, what is looked at, and what it pas
 
 - **Asks:** sub-question 5. Does it matter how large each data dump is?
 - **Runs:** standard task arithmetic, sequential fine-tuning, running-average fine-tuning and experience replay, with joint training as the reference, at every size of the sweep, on the datasets that have one (ETTh1, ETTh2, Weather, Exchange rate, Traffic, PSM), in the scenario where all data is kept and only fine-tuning is allowed ([segment sizes](protocol/segment-sizes.md#the-size-of-a-data-dump)); and once more with the number of data dumps fixed instead.
-- **Looks at:** how each method's score changes with the size, and separately with the number, of data dumps.
+- **Looks at:** how each method's score changes with the size, and separately with the number, of data dumps: on the test block, and as the gap to joint training at the same size ([why not on the test tails](protocol/segment-sizes.md#the-size-of-a-data-dump)).
 
 ### 7. Little history and starting over
 
 - **Asks:** sub-question 6. When should a new original model be trained instead of adding more task vectors?
-- **Runs:** the [little history at the start](scenarios.md#little-history-at-the-start) scenario, starting over after a third or after two thirds of the data dumps, against never starting over.
+- **Runs:** the [little history at the start](scenarios.md#little-history-at-the-start) scenario, starting over after a third or after two thirds of the data dumps ([exactly when](protocol/segment-sizes.md#little-history)), against never starting over.
 - **Looks at:** whether task arithmetic still works from a weak original model, and from how many data dumps a new one pays off.
 
 ### 8. The second architecture
